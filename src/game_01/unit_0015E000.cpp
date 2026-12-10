@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game_00/unit_0012DF10.h"
 
 class Sub_0015E000 {
 public:
@@ -24,6 +25,8 @@ typedef struct Obj4 {
 
 extern "C" s32 func_0015E000(Obj_0015E000 *o, Obj4 *p);
 
+extern "C" s32 func_0015E070(Vec *a, Quad *b, Vec *c, Obj4 *p, Quad *out);
+
 s32 func_0015E000(Obj_0015E000 *o, Obj4 *p)
 {
     Vec v;
@@ -48,7 +51,31 @@ s32 func_0015E000(Obj_0015E000 *o, Obj4 *p)
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0015E000", func_0015E070);
+/* Calls the sixth virtual of the object behind p with b (its w set to 1.0) and c. When it
+   returns nonzero, out[0] gets the vector it wrote, out[1] the negated vector
+   func_0012E8E0 writes for c, and out[2].x a scalar computed from the three. */
+s32 func_0015E070(Vec *a, Quad *b, Vec *c, Obj4 *p, Quad *out)
+{
+    Quad v;
+    Quad n;
+    Vec m;
+    f32 t;
+    f32 s;
+
+    v = *b;
+    v.vec0.w = 1.0f;
+    if (p->unk_0->m5(&v.vec0, c, &n.vec0)) {
+        s = func_0012E8E0(c, &m);
+        t = -func_0012E970(&n.vec0, &v.vec0);
+        out[2].vec0.x = s - t / func_0012E950(&n.vec0, &m);
+        out[1].vec0.x = -m.x;
+        out[1].vec0.y = -m.y;
+        out[1].vec0.z = -m.z;
+        out[0] = n;
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0015E000", func_0015E160);
 

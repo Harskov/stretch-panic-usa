@@ -1,9 +1,10 @@
 #include "common.h"
+#include "game_01/obj_006A6B88.h"
+#include "obj_006A6730.h"
 #include "types.h"
+#include "vec.h"
 
-extern s32 D_006A6730;
-
-void func_00127BA0();
+extern "C" {
 
 typedef struct Obj_0017DF40 {
     s32 *unk_0;
@@ -21,20 +22,15 @@ void func_0017DFC0(Obj_0017DF40 *, s32, f32);
 
 extern s32 D_0069D4B0;
 
-void func_00172E80();
+void func_00172E80(void *arg0, s32 arg1);
 
 void __dl__FPv(void *);
 
-typedef struct Obj_006A6B88 {
-    u8 pad_0[0x140];
-    /* 0x140 */ Quad unk_140;
-} Obj_006A6B88;
-
 typedef struct Elem_0017DBF0 {
     u8 pad_0[0x4];
-    /* 0x04 */ f32 counter_4;
+    /* 0x04 */ f32 unk_4;
     u8 pad_8[0xC];
-    /* 0x14 */ f32 counter_14;
+    /* 0x14 */ f32 unk_14;
     u8 pad_18[0x8];
 } Elem_0017DBF0;
 
@@ -49,42 +45,34 @@ typedef struct Obj_0017DBF0 {
     /* 0x807C */ f32 unk_807C;
 } Obj_0017DBF0;
 
-extern Obj_006A6B88 *D_006A6B88;
-
 void func_0017DE30(Obj_0017DBF0 *, Elem_0017DBF0 *);
 
 void func_0013E050(s32);
 
-void func_00127930(s32, s32);
+typedef struct Obj_0017E890 {
+    u8 unk_0[0x10];
+    /* 0x10 */ Vec unk_10;
+    u8 unk_20[0x40];
+    /* 0x60 */ f32 unk_60;
+} Obj_0017E890;
 
-void func_001277C0(s32, s32);
+extern Vec D_006B3890;
 
-typedef struct Obj_00178990 {
-    u8 unk_0[0x70];
-    /* 0x070 */ u64 unk_70;
-    u8 unk_78[0x18];
-    /* 0x090 */ u8 unk_90;
-    u8 unk_91[0x2BF];
-    /* 0x350 */ u32 unk_350;
-    u8 unk_354[0xC];
-    /* 0x360 */ u32 unk_360;
-} Obj_00178990;
+extern Vec D_006B38A0;
 
-// stores a new word at +0x360: bits 12 and 13 are mirrored into bits 0 and 14 of the
-// 64-bit word at +0x70 (the byte at +0x90 set before each), and the low four bits that
-// changed are recorded, shifted up by four, in the word at +0x350
-static inline void Obj_00178990_SetUnk360(Obj_00178990 *o, u32 v)
-{
-    o->unk_90 = 1;
-    o->unk_70 = (u64)((v & 0x1000) >> 12) | (o->unk_70 & ~1);
-    o->unk_90 = 1;
-    o->unk_70 = (u64)(((v & 0x2000) >> 13) << 14) | (o->unk_70 & ~0x4000);
-    o->unk_350 |= ((v ^ o->unk_360) & 0xF) << 4;
-    o->unk_360 = v;
-}
+class Sub_0017E640 {
+public:
+    virtual ~Sub_0017E640();
+};
 
-/* Moves all 0x400 entries down by 4.0 (the field depends on bit 0x1 of unk_58), then counts
-   unk_58 down; once it runs out, unk_807C falls by 1/128 a call and at zero func_0013E050 is
+struct Obj_0017E640 {
+    s32 *unk_0;
+    u8 unk_4[0x4C];
+    Sub_0017E640 *unk_50;
+};
+
+/* Subtracts 4.0 from each of the 0x400 entries (from unk_4 or unk_14, by bit 0x1 of counter),
+   then counts counter down; once it runs out, unk_807C falls by 1/128 a call and at zero func_0013E050 is
    called and 0 returned. Probably a per-frame update; 1 means keep going. */
 s32 func_0017DBF0(Obj_0017DBF0 *arg0)
 {
@@ -96,15 +84,15 @@ s32 func_0017DBF0(Obj_0017DBF0 *arg0)
     e = arg0->unk_60;
     if (!(arg0->counter & 1)) {
         for (i = 0; i != 0x400; i++) {
-            if (e->counter_4 <= arg0->unk_54) {
+            if (e->unk_4 <= arg0->unk_54) {
                 func_0017DE30(arg0, e);
             }
-            e->counter_4 -= 4.0f;
+            e->unk_4 -= 4.0f;
             e++;
         }
     } else {
         for (i = 0; i != 0x400; i++) {
-            e->counter_14 -= 4.0f;
+            e->unk_14 -= 4.0f;
             e++;
         }
     }
@@ -120,6 +108,26 @@ s32 func_0017DBF0(Obj_0017DBF0 *arg0)
     }
     return 1;
 }
+
+class Sub_0017E200 {
+public:
+    virtual void m0();
+    virtual void m1();
+    virtual void m2();
+};
+
+struct Obj_0017E200 {
+    u8 pad_0[0x50];
+    Sub_0017E200 *unk_50;
+    s32 unk_54;
+    f32 unk_58;
+    f32 unk_5C;
+    f32 unk_60;
+};
+
+extern "C" void func_00121B10(s32, f32);
+
+extern "C" s32 func_0017E200(Obj_0017E200 *arg0);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017DBF0", func_0017DD30);
 
@@ -141,7 +149,20 @@ INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017DBF0", func_0017DFC0);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017DBF0", func_0017E150);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017DBF0", func_0017E200);
+// steps the object's +0x5C value by its +0x60 step and reports whether it is still above zero
+s32 func_0017E200(Obj_0017E200 *arg0)
+{
+    s32 result;
+
+    arg0->unk_50->m2();
+    func_00121B10(arg0->unk_54, arg0->unk_58);
+    result = 1;
+    arg0->unk_5C += arg0->unk_60;
+    if (arg0->unk_5C <= 0.0f) {
+        result = 0;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017DBF0", func_0017E270);
 
@@ -151,8 +172,8 @@ void func_0017E3A0(void)
 {
     func_00127930(D_006A6730, 0);
     func_00127930(D_006A6730, 5);
-    Obj_00178990_SetUnk360((Obj_00178990 *)D_006A6730, ((Obj_00178990 *)D_006A6730)->unk_360 | 0x400);
-    Obj_00178990_SetUnk360((Obj_00178990 *)D_006A6730, ((Obj_00178990 *)D_006A6730)->unk_360 & ~0x900);
+    inline_00178990(D_006A6730, D_006A6730->unk_360 | 0x400);
+    inline_00178990(D_006A6730, D_006A6730->unk_360 & ~0x900);
     func_001277C0(D_006A6730, 1);
 }
 
@@ -163,11 +184,53 @@ void func_0017E4F0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017DBF0", func_0017E520);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017DBF0", func_0017E640);
+extern "C" {
+extern s32 D_0069D480;
+void func_00172E80(void *, int);
+void __dl__FPv(void *);
+Obj_0017E640 *func_0017E640(Obj_0017E640 *self, s16 flags);
+}
+
+Obj_0017E640 *func_0017E640(Obj_0017E640 *self, s16 flags)
+{
+    if (self != 0) {
+        self->unk_0 = &D_0069D480;
+        delete self->unk_50;
+        func_00172E80(self, 0);
+        if (flags > 0) {
+            __dl__FPv(self);
+        }
+    }
+    return self;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017DBF0", func_0017E6C0);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017DBF0", func_0017E890);
+/* Sends two points: the position at +0x10 plus, then minus, the sum of the two global
+   vectors, each scaled by half of +0x60. */
+void func_0017E890(Obj_0017E890 *arg0)
+{
+    Vec scaled0;
+    Vec scaled1;
+
+    inline_00156B40_4(&scaled0, &D_006B3890, 0.5f * arg0->unk_60);
+    inline_00156B40_4(&scaled1, &D_006B38A0, 0.5f * arg0->unk_60);
+
+    func_001250F0(D_006A6730, 6);
+    inline_00156B40_3(D_006A6730, 0.5f, 0.5f, 0.5f, 0.8f);
+
+    inline_00156B40(D_006A6730, 0.0f, 1.0f);
+    inline_00156B40_2(D_006A6730, arg0->unk_10.x + (scaled0.x + scaled1.x),
+                      arg0->unk_10.y + (scaled0.y + scaled1.y),
+                      arg0->unk_10.z + (scaled0.z + scaled1.z));
+
+    inline_00156B40(D_006A6730, 1.0f, 0.0f);
+    inline_00156B40_2(D_006A6730, arg0->unk_10.x + (-scaled0.x - scaled1.x),
+                      arg0->unk_10.y + (-scaled0.y - scaled1.y),
+                      arg0->unk_10.z + (-scaled0.z - scaled1.z));
+
+    func_00125260(D_006A6730);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017DBF0", func_0017EA30);
 
@@ -187,3 +250,5 @@ s32 **func_0017EC20(s32 **self, s16 flags) {
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017DBF0", func_0017EC80);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017DBF0", func_0017ED50);
+
+}

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game_01/obj_006A6B88.h"
 #include "game_00/unit_0012DF10.h"
 
 typedef struct Obj {
@@ -61,7 +62,7 @@ typedef struct Obj_0014ED70 {
     u8 pad_0[0xB8];
     /* 0xB8 */ f32 unk_B8;
     u8 pad_BC[0x570 - 0xBC];
-    /* 0x570 */ s32 counter_570;
+    /* 0x570 */ s32 unk_570;
     /* 0x574 */ f32 counter_574;
     u8 pad_578[0x580 - 0x578];
     /* 0x580 */ Vec unk_580;
@@ -76,13 +77,6 @@ void func_0012EE90(Vec *a, Vec *b, Vec *out, f32 t);
 
 void func_0012EDF0(Vec *a, Vec *b, f32 t);
 
-typedef struct Obj_006A6B88 {
-    u8 pad_0[0x140];
-    /* 0x140 */ Quad unk_140;
-} Obj_006A6B88;
-
-extern Obj_006A6B88 *D_006A6B88;
-
 typedef struct Obj_0014EC30 {
     u8 pad_0[0x10];
     /* 0x10 */ Vec unk_10;
@@ -90,10 +84,6 @@ typedef struct Obj_0014EC30 {
     /* 0x1C0 */ Vec unk_1C0;
     /* 0x1D0 */ Vec unk_1D0;
 } Obj_0014EC30;
-
-f32 func_0012E950(Vec *a, Vec *b);
-
-void func_0012E9E0(Vec *a, Vec *b, Vec *out, f32 t);
 
 void func_0014EB90(void *arg0, Vec *in, register Vec *out)
 {
@@ -167,23 +157,23 @@ INCLUDE_ASM("asm/nonmatchings/game_01/unit_0014EB90", func_0014ECF0);
    blend of the vectors at 0x580 and 0x590, probably a fade in and out. */
 void func_0014ED70(Obj_0014ED70 *arg0)
 {
-    switch (arg0->counter_570) {
+    switch (arg0->unk_570) {
     case 0:
         if (arg0->unk_B8 > 75.0f)
-            arg0->counter_570++;
+            arg0->unk_570++;
         break;
     case 1:
         arg0->counter_574 += 0.0625f;
         if (arg0->counter_574 > 1.0f) {
             arg0->counter_574 = 1.0f;
-            arg0->counter_570++;
+            arg0->unk_570++;
         }
         break;
     case 2:
         arg0->counter_574 -= 0.0625f;
         if (arg0->counter_574 < 0.0f) {
             arg0->counter_574 = 0.0f;
-            arg0->counter_570--;
+            arg0->unk_570--;
         }
         break;
     }

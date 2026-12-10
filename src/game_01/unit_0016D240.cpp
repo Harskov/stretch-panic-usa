@@ -2,6 +2,8 @@
 #include "game_01/scratchpad.h"
 #include "types.h"
 
+extern "C" {
+
 /* A vtable accessor: six function-pointer tables (D_0069CE00, D_0069D0E0, D_0069D1B0,
    D_0069D2B0, D_0069D320, D_0069D4B0) hold its address, and it returns the address of
    whatever sits at +0xA0 in the object it is called on. No function written so far
@@ -71,10 +73,42 @@ typedef struct Dst_0016D250 {
     s32 unk_C0;
 } Dst_0016D250;
 
+typedef struct Sub_0016D560 {
+    unsigned char unk_00[0x54];
+    /* 0x54 */ s32 unk_54;
+} Sub_0016D560;
+
+typedef struct Src_0016D560 {
+    unsigned char unk_00[0x80];
+    /* 0x80 */ f32 unk_80;
+    unsigned char unk_84[0x3C];
+    /* 0xC0 */ s32 unk_C0;
+    /* 0xC4 */ Sub_0016D560 *unk_C4;
+} Src_0016D560;
+
+class Obj_0016D2A0 {
+public:
+    virtual void unk_08();
+    virtual void unk_0C();
+    virtual void unk_10();
+    virtual void unk_14();
+    virtual void unk_18();
+    virtual void unk_1C();
+    virtual void unk_20();
+    virtual void unk_24();
+    virtual void unk_28();
+    virtual void unk_2C();
+    virtual void unk_30();
+    virtual s32 unk_34(Src_0016D560 *arg1);
+    virtual s32 unk_38(Src_0016D560 *arg1);
+    virtual void unk_3C(Src_0016D560 *arg1);
+};
+
 /* Stores 2 at +0x134 and 1.0f at +0x138 and passes +0x10, +0x260 and +0x140 on, as
    Obj_0016D360's do; whether the two are one object is still open. */
-typedef struct Obj_0016D560 {
-    unsigned char unk_00[0x10];
+class Obj_0016D560 : public Obj_0016D2A0 {
+public:
+    unsigned char unk_04[0xC];
     /* 0x010 */ Quad unk_10;
     unsigned char unk_20[0xD8];
     /* 0x0F8 */ void *unk_F8;
@@ -87,19 +121,7 @@ typedef struct Obj_0016D560 {
     /* 0x160 */ f32 unk_160;
     unsigned char unk_164[0xFC];
     /* 0x260 */ unsigned char unk_260[0x4];
-} Obj_0016D560;
-
-typedef struct Sub_0016D560 {
-    unsigned char unk_00[0x54];
-    /* 0x54 */ s32 unk_54;
-} Sub_0016D560;
-
-typedef struct Src_0016D560 {
-    unsigned char unk_00[0x80];
-    /* 0x80 */ f32 unk_80;
-    unsigned char unk_84[0x40];
-    /* 0xC4 */ Sub_0016D560 *unk_C4;
-} Src_0016D560;
+};
 
 extern s32 func_00131B30(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4);
 
@@ -146,6 +168,12 @@ extern void func_00132970(s32 arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4, vo
 
 extern void func_0016BED0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4);
 
+extern "C" s32 func_0016D3D0(Obj_0016D560 *arg0, Src_0016D560 *arg1);
+
+extern "C" s32 func_0016D2A0(Obj_0016D560 *arg0, Src_0016D560 *arg1);
+
+s32 func_0016D560(Obj_0016D560 *arg0, Src_0016D560 *arg1);
+
 void *func_0016D240(ObjA0 *o) {
     return &o->unk_A0;
 }
@@ -162,7 +190,25 @@ void func_0016D250(Obj_0016D250 *arg0, Dst_0016D250 *arg1)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016D240", func_0016D2A0);
+/* Dispatches on the state word at +0xC0 of the second object: two states go to
+   functions of this file's neighbourhood, three to virtual members of the first. */
+s32 func_0016D2A0(Obj_0016D560 *arg0, Src_0016D560 *arg1)
+{
+    switch (arg1->unk_C0) {
+    case 3:
+        return func_0016D3D0(arg0, arg1);
+    case 4:
+        return arg0->unk_34(arg1);
+    case 5:
+        return arg0->unk_38(arg1);
+    case 0:
+        return func_0016D560(arg0, arg1);
+    case 6:
+        arg0->unk_3C(arg1);
+        break;
+    }
+    return 0;
+}
 
 void func_0016D360(Obj_0016D360 *arg0, Src_0016D360 *arg1)
 {
@@ -270,3 +316,5 @@ void func_0016D6B0(Obj_0016D6B0 *arg0) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016D240", func_0016D6E0);
+
+}

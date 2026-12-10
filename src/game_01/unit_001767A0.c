@@ -1,4 +1,6 @@
 #include "common.h"
+#include "obj_006A6730.h"
+#include "game_00/obj_006A6700.h"
 
 #include "types.h"
 
@@ -23,10 +25,6 @@ typedef struct Ent {
 } Ent;
 
 void func_00172DA0(Ent *, s32, s32);
-
-extern s32 D_006A6730;
-
-void func_00127BA0();
 
 void func_00172E80();
 
@@ -53,7 +51,36 @@ typedef struct Obj_00176BB0 {
     s32 unk_C8;
 } Obj_00176BB0;
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_001767A0", func_001767A0);
+typedef struct Obj_001767A0 {
+    /* 0x00 */ u8 pad_0[0x50];
+    /* 0x50 */ s32 unk_50;
+    /* 0x54 */ s32 unk_54;
+    /* 0x58 */ u8 pad_58[0x4];
+    /* 0x5C */ f32 unk_5C;
+    /* 0x60 */ u8 pad_60[0x20];
+    /* 0x80 */ Elem_006A6730 unk_80;
+} Obj_001767A0;
+
+/* pushes the object's 0x50-byte block onto the stack of D_006A6730 that unk_378 selects,
+   calls func_00127040 with the three words func_00121C10 returns, then pops the block */
+void func_001767A0(Obj_001767A0 *arg0)
+{
+    f32 f;
+    Obj_006A6730 *p;
+    Obj_006A6700 *v;
+
+    f = arg0->unk_5C;
+    func_00127840(D_006A6730, 0, 1, 2, 1, f);
+    p = D_006A6730;
+    p->cursor[p->unk_378][1] = arg0->unk_80;
+    p->cursor[p->unk_378]++;
+    p->unk_350 |= 0x100 << p->unk_378;
+    v = func_00121C10(arg0->unk_54);
+    func_00127040(D_006A6730, arg0->unk_50, v->unk_0, v->unk_4, 0, v->unk_8);
+    p = D_006A6730;
+    p->cursor[p->unk_378]--;
+    p->unk_350 |= 0x100 << p->unk_378;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_001767A0", func_001768B0);
 

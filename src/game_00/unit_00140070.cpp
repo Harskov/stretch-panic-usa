@@ -2,7 +2,7 @@
 
 class Sub_00140F10 {
 public:
-    virtual void m0(int);
+    virtual ~Sub_00140F10();
 };
 
 struct Obj_00140F10 {
@@ -54,13 +54,9 @@ INCLUDE_ASM("asm/nonmatchings/game_00/unit_00140070", func_00140D70);
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00140070", func_00140E20);
 
-// registers: sub = the object held at unk_280, called through its vtable
 void func_00140F10(Obj_00140F10 *arg0)
 {
-    Sub_00140F10 *sub = arg0->unk_280;
-    if (sub != 0) {
-        sub->m0(1);
-    }
+    delete arg0->unk_280;
 }
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00140070", func_00140F40);

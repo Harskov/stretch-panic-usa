@@ -1,5 +1,8 @@
 #include "common.h"
+#include "obj_006A6730.h"
 #include "game_01/obj2F8.h"
+
+extern "C" {
 
 typedef struct Obj {
     u8 unk_00[0x10];
@@ -17,20 +20,18 @@ typedef struct Obj16C {
     /* 0x16C */ s32 unk_16C;
 } Obj16C;
 
-void func_00179E80();
+void func_00179E80(Obj2F8 *arg0);
 
 void func_0016E760(Obj2F8 *arg0);
 
-void func_0017AFC0();
-
-void func_0016E760(Obj2F8 *);
+void func_0017AFC0(...);
 
 typedef struct Obj4E8 {
     u8 pad0[0x4E8];
     u8 unk_4E8;
 } Obj4E8;
 
-s32 func_0016CF10();
+s32 func_0016CF10(...);
 
 typedef struct Obj_0017C370 {
     u8 unk_0[0x260];
@@ -38,7 +39,7 @@ typedef struct Obj_0017C370 {
     f32 unk_4EC;
 } Obj_0017C370;
 
-f32 func_0012E850();
+f32 func_0012E850(...);
 
 void func_0012E9A0(void *, void *, void *, f32);
 
@@ -53,14 +54,6 @@ typedef struct Obj_0017C4A0 {
     f32 unk_4F4;
 } Obj_0017C4A0;
 
-typedef struct Sub_0017BBA0 {
-    /* 0x00 */ u128 unk_0;
-    /* 0x10 */ u128 unk_10;
-    /* 0x20 */ u128 unk_20;
-    /* 0x30 */ u128 unk_30;
-    /* 0x40 */ u128 unk_40;
-} Sub_0017BBA0;
-
 typedef struct Obj_0017BBA0 {
     u8 unk_0[0xD0];
     /* 0x0D0 */ s32 unk_D0;
@@ -68,21 +61,10 @@ typedef struct Obj_0017BBA0 {
     u8 unk_D8[0x4];
     /* 0x0DC */ s32 unk_DC;
     u8 unk_E0[0xB0];
-    /* 0x190 */ Sub_0017BBA0 unk_190;
+    /* 0x190 */ Elem_006A6730 unk_190;
 } Obj_0017BBA0;
 
-typedef struct Obj_006A6730 {
-    u8 unk_0[0x350];
-    /* 0x350 */ s32 unk_350;
-    u8 unk_354[0x24];
-    /* 0x378 */ s32 unk_378;
-    u8 unk_37C[0x184];
-    /* 0x500 */ Sub_0017BBA0 *cursor[8];
-} Obj_006A6730;
-
-extern Obj_006A6730 *D_006A6730;
-
-void func_00132690();
+void func_00132690(...);
 
 typedef struct Obj_0017C3C0 {
     u8 unk_0[0x10];
@@ -115,7 +97,7 @@ extern Quad D_00699240;
 
 extern Quad D_00699250;
 
-void func_0012CA60(Sub_0017BBA0 *, Vec *, Vec *);
+void func_0012CA60(Elem_006A6730 *, Vec *, Vec *);
 
 typedef struct Obj_0017BC80 {
     u8 unk_0[0x30];
@@ -144,7 +126,7 @@ void func_00179E20(Obj *o)
     zero = 0.0f;
     if (o->unk_2F0 != zero && o->unk_2E4 > 0.7f) {
         o->unk_120 = o->unk_10;
-        func_00179E80(o);
+        func_00179E80((Obj2F8 *)o);
     }
 }
 
@@ -159,8 +141,42 @@ void func_00179E80(Obj2F8 *arg0)
     arg0->unk_64 = 0;
     arg0->unk_68 = 0;
     arg0->unk_4E9 = 0;
-    arg0->unk_510 = arg0->unk_10;
+    arg0->unk_510 = arg0->unk_10.unk_0;
 }
+
+typedef struct Elem_001A0880 {
+    /* 0x00 */ f32 unk_0;
+    /* 0x04 */ f32 unk_4;
+    /* 0x08 */ f32 unk_8;
+    u8 unk_C[0x4];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    u8 unk_18[0x8];
+} Elem_001A0880;
+
+class Sub_0017BA40 {
+public:
+    virtual void unk_08();
+    virtual void unk_0C();
+    virtual void unk_10();
+    virtual void unk_14();
+    virtual void unk_18();
+    virtual void unk_1C();
+    virtual void unk_20();
+    virtual void unk_24();
+    virtual void unk_28();
+};
+
+class Obj_0017BA40 : public Sub_0017BA40 {
+public:
+    u8 unk_4[0x108];
+    /* 0x10C */ s32 unk_10C;
+    u8 unk_110[0x54];
+    /* 0x164 */ s32 unk_164;
+    /* 0x168 */ s32 unk_168;
+    u8 unk_16C[0x24];
+    /* 0x190 */ s32 unk_190;
+};
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00179E20", func_00179EC0);
 
@@ -275,7 +291,41 @@ s32 func_0017B930(Obj4E8 *arg0)
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00179E20", func_0017B960);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00179E20", func_0017BA40);
+extern "C" {
+extern Elem_001A0880 D_001A0880[];
+void func_00172D10(s32, void *);
+void func_0017BA40(Obj_0017BA40 *arg0);
+}
+
+/* When bit 0 of +0x168 is set, the virtual call at 0x28 runs between two func_00127930 and two
+   func_00127BA0 calls on D_006A6730, with bit 0x100 set in its word at +0x360 and the values of
+   one D_001A0880 entry handed over first; then +0x10C and +0x190 go to func_00172D10. */
+void func_0017BA40(Obj_0017BA40 *arg0)
+{
+    if (arg0->unk_168 & 1) {
+        Elem_001A0880 *entry;
+        Obj_006A6730 *obj;
+        f32 val10;
+        f32 val14;
+
+        func_00127930(D_006A6730, 0);
+        func_00127930(D_006A6730, 10);
+        inline_00178990(D_006A6730, D_006A6730->unk_360 | 0x100);
+        entry = &D_001A0880[arg0->unk_164];
+        obj = D_006A6730;
+        val10 = entry->unk_10;
+        val14 = entry->unk_14;
+        obj->unk_18A0 = val10;
+        obj->unk_18A4 = val14;
+        func_00127570(obj, entry->unk_0, entry->unk_4, entry->unk_8);
+        arg0->unk_28();
+        func_00127BA0(D_006A6730);
+        func_00127BA0(D_006A6730);
+    } else {
+        arg0->unk_28();
+    }
+    func_00172D10(arg0->unk_10C, &arg0->unk_190);
+}
 
 /* Copies the object's five-quad block one slot past the current list entry, advances the
    entry over it for the call, then steps it back; both changes set the entry's bit at 0x100. */
@@ -330,7 +380,7 @@ void func_0017BEE0(Obj16C *arg0)
    from the vector at +0x10. */
 void func_0017BEF0(Obj_0017BEF0 *arg0, s32 arg1)
 {
-    Sub_0017BBA0 *entry;
+    Elem_006A6730 *entry;
     Quad in0;
     Vec out0;
     Quad in1;
@@ -450,4 +500,6 @@ s32 func_0017C4A0(Obj_0017C4A0 *arg0)
         return 1;
     }
     return 0;
+}
+
 }

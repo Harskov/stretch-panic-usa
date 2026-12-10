@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game_00/unit_0012DF10.h"
+#include "game_01/obj_006A6B80.h"
 #include "types.h"
 
 class Sub_0016DCF0 {
@@ -45,22 +47,6 @@ typedef struct Obj184 {
 
 extern "C" void func_0016DD60(Obj184 *o);
 
-class Obj_006A6B80 {
-public:
-    virtual void m0();
-    virtual void m1();
-    virtual void m2();
-    virtual void m3();
-    virtual void m4();
-    virtual void m5();
-    virtual void m6();
-    virtual void m7();
-    virtual void m8();
-    virtual void m9();
-    virtual void m10();
-    virtual Quad *m11(Quad *);
-};
-
 typedef struct Obj2E0 {
     u8 unk_00[0x10];
     Quad unk_10;
@@ -69,10 +55,6 @@ typedef struct Obj2E0 {
     u8 unk_40[0x290];
     Quad unk_2D0;
 } Obj2E0;
-
-extern Obj_006A6B80 *D_006A6B80;
-
-extern "C" void func_0012E9A0(Vec *a, Vec *b, Vec *out, f32 t);
 
 extern "C" void func_0016DDD0(Obj2E0 *o, f32 t);
 
@@ -95,6 +77,6 @@ void func_0016DD60(Obj184 *o) {
 }
 
 void func_0016DDD0(Obj2E0 *o, f32 t) {
-    o->unk_2D0 = *D_006A6B80->m11(&o->unk_10);
+    o->unk_2D0 = *D_006A6B80->m11(&o->unk_10.vec0);
     func_0012E9A0(&o->unk_30.vec0, &o->unk_2D0.vec0, &o->unk_30.vec0, t);
 }

@@ -1,5 +1,7 @@
 #include "common.h"
 
+extern "C" {
+
 typedef struct Obj_00131800 {
     unsigned char unk_00[0x10];
     u8 unk_10;
@@ -49,6 +51,13 @@ extern Obj_001318C0 *D_006A6C10[];
 
 extern Obj_001318C0 *D_006A6CB0;
 
+class Sub_00131870 {
+public:
+    virtual ~Sub_00131870();
+};
+
+extern "C" void func_00131870(void);
+
 /* A slot of the function-pointer table D_0069C480. Only the member's address is
    taken, so its type is not known. */
 void *func_00131800(Obj_00131800 *o) {
@@ -59,9 +68,61 @@ void func_00131810(Obj_00131810 *o) {
     o->unk_10 = *o->unk_30;
 }
 
+class Sub_00132240 {
+public:
+    virtual void m0();
+    virtual void m1();
+    virtual void m2();
+};
+
+struct Obj_00132240 {
+    u8 unk_00[4];
+    u32 unk_04;
+    Sub_00132240 **unk_08;
+};
+
+extern "C" void func_00132240(Obj_00132240 *o);
+
+class Sub_001322B0 {
+public:
+    virtual void m0(int);
+    virtual void m1(int);
+    virtual void m2(int);
+    virtual void m3(int);
+};
+
+struct Obj_001322B0 {
+    u8 unk_0[4];
+    u32 unk_4;
+    Sub_001322B0 **unk_8;
+};
+
+extern "C" void func_001322B0(Obj_001322B0 *o, s32 arg1);
+
+class Sub_00132330 {
+public:
+    virtual void m0(s32);
+    virtual void m1(s32);
+    virtual void m2(s32);
+    virtual void m3(s32);
+    virtual void m4(s32);
+};
+
+struct Obj_00132330 {
+    u8 unk_0[4];
+    u32 unk_4;
+    Sub_00132330 **unk_8;
+};
+
+extern "C" void func_00132330(Obj_00132330 *arg0, s32 arg1);
+
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00131800", func_00131820);
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_00131800", func_00131870);
+void func_00131870(void) {
+    while (D_006A6C08 != 0) {
+        delete (Sub_00131870 *)D_006A6C08;
+    }
+}
 
 Obj_001318C0 *func_001318C0(Obj_001318C0 *o, s32 arg1, Obj_001318C0 *arg2) {
     o->unk_00 = &D_0069C4B0;
@@ -106,11 +167,32 @@ INCLUDE_ASM("asm/nonmatchings/game_00/unit_00131800", func_00131B30);
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00131800", func_00132220);
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_00131800", func_00132240);
+void func_00132240(Obj_00132240 *o)
+{
+    u32 i;
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_00131800", func_001322B0);
+    for (i = 0; i < o->unk_04; i++) {
+        o->unk_08[i]->m2();
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_00131800", func_00132330);
+void func_001322B0(Obj_001322B0 *o, s32 arg1)
+{
+    u32 i;
+
+    for (i = 0; i < o->unk_4; i++) {
+        o->unk_8[i]->m3(arg1);
+    }
+}
+
+void func_00132330(Obj_00132330 *arg0, s32 arg1)
+{
+    u32 i;
+
+    for (i = 0; i < arg0->unk_4; i++) {
+        arg0->unk_8[i]->m4(arg1);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00131800", func_001323B0);
 
@@ -132,4 +214,6 @@ s32 **func_00132630(s32 **arg0, s16 arg1)
         }
     }
     return arg0;
+}
+
 }

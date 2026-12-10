@@ -1,20 +1,22 @@
 #include "common.h"
 
+extern "C" {
+
 extern s32 D_006A6D00;
 
 extern void *__nw__FUi(u32 size);
 
-void func_00135C70();
+void func_00135C70(...);
 
 extern s32 D_0069C5D0;
 
-void func_001355E0();
+void func_001355E0(...);
 
 void __dl__FPv(void *);
 
 extern s32 D_0069C5B0;
 
-void func_00135570();
+void func_00135570(...);
 
 typedef struct Obj_0013AC50 {
     s32 *unk_0;
@@ -35,21 +37,21 @@ typedef struct Obj_0013A880 {
     f32 unk_4C;
 } Obj_0013A880;
 
-void func_00136CA0(void *, s32, s32, f32, f32);
+typedef struct Sub_0013AFE0 {
+    /* 0x00 */ f32 unk_0;
+    /* 0x04 */ f32 unk_4;
+    /* 0x08 */ f32 unk_8;
+    /* 0x0C */ f32 unk_C;
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ f32 unk_1C;
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ f32 unk_24;
+} Sub_0013AFE0;
 
 typedef struct Elem_0013AC90 {
-    /* 0x00 */ struct Sub_0013AFE0 {
-        /* 0x00 */ f32 unk_0;
-        /* 0x04 */ f32 unk_4;
-        /* 0x08 */ f32 unk_8;
-        /* 0x0C */ f32 unk_C;
-        /* 0x10 */ f32 unk_10;
-        /* 0x14 */ f32 unk_14;
-        /* 0x18 */ f32 unk_18;
-        /* 0x1C */ f32 unk_1C;
-        /* 0x20 */ f32 unk_20;
-        /* 0x24 */ f32 unk_24;
-    } unk_0;
+    /* 0x00 */ Sub_0013AFE0 unk_0;
     /* 0x28 */ struct Elem_0013AC90 *next;
 } Elem_0013AC90;
 
@@ -61,6 +63,13 @@ typedef struct Obj_0013A940 {
     f32 unk_48;
     f32 unk_4C;
 } Obj_0013A940;
+
+class Obj_0013B0D0 {
+public:
+    virtual ~Obj_0013B0D0();
+};
+
+extern "C" void func_0013B0D0(Obj_0013B0D0 *arg0);
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013A120", func_0013A120);
 
@@ -166,12 +175,12 @@ INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013A120", func_0013AD40);
 
 /* Pushes a new 0x2C-byte node on the list headed at +0x24: the node takes a copy of
    the ten floats at src and links to the previous head. */
-void func_0013AFE0(Obj_0013AC50 *self, struct Sub_0013AFE0 *src)
+void func_0013AFE0(Obj_0013AC50 *self, Sub_0013AFE0 *src)
 {
     Elem_0013AC90 *prev;
 
     prev = self->unk_24;
-    self->unk_24 = __nw__FUi(0x2C);
+    self->unk_24 = (Elem_0013AC90 *)__nw__FUi(0x2C);
     self->unk_24->unk_0 = *src;
     self->unk_24->next = prev;
 }
@@ -186,26 +195,9 @@ void *func_0013B080(void)
     return obj;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013A120", func_0013B0D0);
-
-void *func_0013B100(void)
+void func_0013B0D0(Obj_0013B0D0 *arg0)
 {
-    void *obj;
-
-    if ((obj = __nw__FUi(0x78)) != 0) {
-        func_00136CA0(obj, D_006A6D00 + 0x100, D_006A6D00 + 0x11C, -240.0f, -144.0f);
-    }
-    return obj;
+    delete arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013A120", func_0013B160);
-
-void *func_0013B190(void)
-{
-    void *obj;
-
-    if ((obj = __nw__FUi(0x78)) != 0) {
-        func_00136CA0(obj, D_006A6D00 + 0x100, D_006A6D00 + 0x11C, 240.0f, 144.0f);
-    }
-    return obj;
 }

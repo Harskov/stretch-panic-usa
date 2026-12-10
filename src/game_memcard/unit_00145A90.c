@@ -63,6 +63,14 @@ s32 func_001463A0(void);
 
 s32 func_001463B0(void);
 
+void func_00146C60(void);
+
+void func_00146D00(void);
+
+void func_00146D80(void);
+
+void func_00146E90(void);
+
 void func_00145A90(s32 arg0)
 {
     D_006AEE70 = arg0;
@@ -188,7 +196,26 @@ void func_00145F00(void)
     D_006AEF80 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_memcard/unit_00145A90", func_00145FC0);
+/* Calls the handler for the memory-card state in D_006AEEF8, then adds one to the call
+   count in D_006AEEF0. */
+void func_00145FC0(void)
+{
+    switch (D_006AEEF8) {
+    case 0:
+        func_00146C60();
+        break;
+    case 1:
+        func_00146D80();
+        break;
+    case 2:
+        func_00146D00();
+        break;
+    case 3:
+        func_00146E90();
+        break;
+    }
+    D_006AEEF0++;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_memcard/unit_00145A90", func_00146060);
 

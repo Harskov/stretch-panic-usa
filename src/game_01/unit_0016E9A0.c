@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game_00/unit_0012DF10.h"
 #include "game_01/scratchpad.h"
 
 typedef struct Obj {
@@ -48,10 +49,6 @@ typedef struct Obj_0016F480 {
     u8 unk_00[0x30];
     /* 0x30 */ Vec unk_30;
 } Obj_0016F480;
-
-f32 func_0012E950(Vec *a, Vec *b);
-
-void func_0012E9A0(Vec *d, Vec *a, Vec *b, f32 s);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016E9A0", func_0016E9A0);
 

@@ -1,6 +1,9 @@
 #include "common.h"
+#include "obj_006A6730.h"
 #include "game_01/pool70.h"
 #include "game_01/unit_00157CC0.h"
+
+extern "C" {
 
 typedef struct Obj {
     unsigned char unk_00[0x54];
@@ -11,7 +14,7 @@ extern void func_00158130(Obj270 *p, s32 i);
 
 extern s32 D_0069C9A0;
 
-void func_00172E80();
+void func_00172E80(void *arg0, s32 arg1);
 
 void __dl__FPv(void *);
 
@@ -20,20 +23,11 @@ typedef struct Obj_00158690 {
     int unk_50;
 } Obj_00158690;
 
-typedef struct Obj_006A6730 {
-    unsigned char unk_0[0x378];
-    int unk_378;
-    unsigned char unk_37C[0x184];
-    int unk_500[1];
-} Obj_006A6730;
-
-extern Obj_006A6730 *D_006A6730;
-
 extern int D_006A6D18;
 
-void func_0013BD20();
+void func_0013BD20(...);
 
-void func_0013BFB0();
+void func_0013BFB0(...);
 
 typedef struct Elem_001584D0 {
     /* 0x00 */ s32 unk_0;
@@ -66,7 +60,7 @@ void func_0013BB20(s32 *, s32);
 
 s32 func_0013DF50(s32, s32, s32, s32, s32, s32);
 
-void func_00172DA0();
+void func_00172DA0(...);
 
 extern s32 D_0069C9D0;
 
@@ -96,6 +90,19 @@ typedef struct Obj_00157CC0 {
 void func_00157EA0(Obj_00157CC0 *self);
 
 void func_001580D0(Obj270 *p, int i);
+
+class Sub_001585F0 {
+public:
+    virtual ~Sub_001585F0();
+};
+
+typedef struct Obj_001585F0 {
+    /* 0x00 */ s32 *unk_0;
+    u8 unk_4[0x4C];
+    /* 0x50 */ Sub_001585F0 *unk_50;
+} Obj_001585F0;
+
+extern "C" Obj_001585F0 *func_001585F0(Obj_001585F0 *self, s16 flags);
 
 Obj_00157CC0 *func_00157CC0(Obj_00157CC0 *self, Src10 *src)
 {
@@ -189,14 +196,14 @@ s32 **func_00158470(s32 **self, s16 flags) {
 // !FAKE: the reference keeps this in a stack slot and reloads it on every use, as a C++ constructor's this would be; volatile is the C spelling that reproduces the reloads
 Obj_001584D0 *func_001584D0(Obj_001584D0 *volatile self, Sub_001584D0 *desc)
 {
-    void *part;
+    Obj70 *part;
     Obj70 *owned;
 
     func_00172DA0(self, 0x38, 0);
     self->unk_0 = &D_0069C9D0;
     self->unk_10 = desc->unk_0;
-    if ((part = __nw__FUi(0x70)) != 0) {
-        func_0013BB20(part, 1);
+    if ((part = (Obj70 *)__nw__FUi(0x70)) != 0) {
+        func_0013BB20((s32 *)part, 1);
     }
     self->unk_50 = part;
     self->unk_50->unk_60->unk_10 = 12.566371f * (desc->unk_10 * desc->unk_10);
@@ -209,17 +216,32 @@ Obj_001584D0 *func_001584D0(Obj_001584D0 *volatile self, Sub_001584D0 *desc)
     return self;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00157CC0", func_001585F0);
+/* Probably a destructor: restores the vtable, destroys the owned part through its
+   virtual slot, runs the base clean-up and frees the object when the flag is positive. */
+Obj_001585F0 *func_001585F0(Obj_001585F0 *self, s16 flags)
+{
+    if (self != 0) {
+        self->unk_0 = &D_0069C9D0;
+        delete self->unk_50;
+        func_00172E80(self, 0);
+        if (flags > 0) {
+            __dl__FPv(self);
+        }
+    }
+    return self;
+}
 
 int func_00158670(Obj *o) {
     return o->count-- > 0;
 }
 
 void func_00158690(Obj_00158690 *arg0) {
-    func_0013BD20(arg0->unk_50, D_006A6730->unk_500[D_006A6730->unk_378]);
+    func_0013BD20(arg0->unk_50, D_006A6730->cursor[D_006A6730->unk_378]);
     func_0013BFB0(D_006A6D18, arg0->unk_50);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00157CC0", func_001586E0);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00157CC0", func_00158B70);
+
+}

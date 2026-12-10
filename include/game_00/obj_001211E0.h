@@ -14,7 +14,15 @@ typedef struct Obj_001211E0 {
     /* 0x1C */ s32 unk_1C;
 } Obj_001211E0;
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern Obj_001211E0 *D_006A66F8;
 
 Obj_001211E0 *func_001211E0(Obj_001211E0 *o);
+
+#ifdef __cplusplus
+}
+#endif
 #endif

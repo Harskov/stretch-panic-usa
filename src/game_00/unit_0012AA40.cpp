@@ -1,6 +1,8 @@
 #include "common.h"
 #include "game_00/obj90.h"
 
+extern "C" {
+
 extern s32 D_0069C300;
 
 void __dl__FPv(void *);
@@ -14,7 +16,7 @@ typedef struct Obj_0012B1F0 {
     s32 unk_D8;
 } Obj_0012B1F0;
 
-void func_0012B6D0();
+void func_0012B6D0(...);
 
 extern s32 D_0069C270;
 
@@ -37,17 +39,15 @@ typedef struct Obj_0012AF20 {
     s32 unk_14;
     s32 unk_18;
     s32 unk_1C;
-    s32 unk_20;
+    void *unk_20;
     u8 unk_24;
     u8 unk_25;
     u8 unk_26;
 } Obj_0012AF20;
 
-s32 func_001006F0(s32 size);
+void *func_001006F0(s32 size);
 
 extern s32 D_0069C330;
-
-void __dl__FPv();
 
 extern s32 D_0069C510;
 
@@ -58,6 +58,22 @@ typedef struct Obj_0012B0F0 {
     u8 unk_4[0x1C];
     void *unk_20;
 } Obj_0012B0F0;
+
+class Sub_0012B260 {
+public:
+    virtual void m0();
+    virtual void m1();
+    virtual void m2();
+};
+
+struct Obj_0012B260 {
+    u8 unk_00[0xB8];
+    u32 unk_B8;
+    u8 unk_BC[0x10];
+    Sub_0012B260 **unk_CC;
+};
+
+extern "C" void func_0012B260(Obj_0012B260 *o);
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012AA40", func_0012AA40);
 
@@ -129,7 +145,14 @@ void func_0012B1F0(Obj_0012B1F0 *o)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012AA40", func_0012B260);
+void func_0012B260(Obj_0012B260 *o)
+{
+    u32 i;
+
+    for (i = 0; i < o->unk_B8; i++) {
+        o->unk_CC[i]->m2();
+    }
+}
 
 /* Copies the object's word at 0xE4 out through arg1. */
 void func_0012B2D0(Obj90 *o, s32 *arg1)
@@ -154,4 +177,6 @@ INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012AA40", func_0012B930);
 
 void *func_0012BA70(Obj90 *o) {
     return &o->unk_90;
+}
+
 }

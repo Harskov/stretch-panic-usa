@@ -1,4 +1,5 @@
 #include "common.h"
+#include "obj_006A6730.h"
 #include "types.h"
 
 typedef struct M128 {
@@ -11,12 +12,6 @@ typedef struct Obj {
     unsigned char unk_110[0x3C];
     /* 0x14C */ unsigned char unk_14C;
 } Obj;
-
-extern s32 D_006A6730;
-
-void func_00125260();
-
-void func_00127BA0();
 
 extern s32 D_0069C7B0;
 

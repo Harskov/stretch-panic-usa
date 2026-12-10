@@ -14,5 +14,14 @@ typedef struct Sub_001584D0 {
 } Sub_001584D0;
 
 struct Obj_001584D0;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 struct Obj_001584D0 *func_001584D0(struct Obj_001584D0 *self, Sub_001584D0 *desc);
+
+#ifdef __cplusplus
+}
+#endif
 #endif

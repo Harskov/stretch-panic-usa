@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game_00/unit_0012DF10.h"
 
 typedef struct Obj_0012D430 {
     u8 unk_0[0x40];
@@ -24,8 +25,6 @@ extern Vec *D_006A6BC8;
 extern Vec *D_006A6BD8;
 
 extern Vec *D_006A6BB8;
-
-void func_0012E8A0(Vec *arg0);
 
 void func_0012C810(register Vec *src, register Vec *dst)
 {

@@ -1,20 +1,8 @@
 #include "common.h"
-
-typedef struct Obj_00132690_2 {
-    /* 0x00 */ u128 unk_0;
-    /* 0x10 */ u128 unk_10;
-    /* 0x20 */ u128 unk_20;
-    /* 0x30 */ u128 unk_30;
-} Obj_00132690_2;
-
-typedef struct Obj_00132690_3 {
-    /* 0x00 */ Obj_00132690_2 unk_0;
-    /* 0x40 */ u128 unk_40;
-} Obj_00132690_3;
+#include "obj_006A6730.h"
 
 typedef struct Slot {
-    /* 0x00 */ Obj_00132690_2 unk_0;
-    /* 0x40 */ u128 unk_40;
+    /* 0x00 */ Elem_006A6730 unk_0;
     /* 0x50 */ Vec unk_50;
     /* 0x60 */ f32 unk_60;
 } Slot;
@@ -48,7 +36,7 @@ void func_00132B50();
 
 void func_00132E10();
 
-extern Obj_00132690_3 *D_006A6BA0;
+extern Elem_006A6730 *D_006A6BA0;
 
 s32 func_00133640(Obj_00132690 *o, s32 arg1);
 
@@ -57,6 +45,8 @@ s32 func_00133A30(Obj_00132690 *o, s32 arg1);
 s32 func_00133CE0(Obj_00132690 *o, s32 arg1);
 
 s32 func_001340F0(Obj_00132690 *o, s32 arg1);
+
+void func_001330F0(Obj_00132690 *o, s32 arg1);
 
 void func_00132690(Obj_00132690 *o, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
 {
@@ -85,19 +75,32 @@ void func_00132700(Obj_00132690 *o, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_00132690", func_00132780);
+void func_00132780(Obj_00132690 *o, Elem_006A6730 *arg1, s32 arg2, s32 arg3)
+{
+    Obj_006A6730 *obj;
+    s32 i;
+
+    func_00127930(D_006A6730, 2);
+    o->unk_10 = arg2;
+    o->unk_3C = arg3;
+    D_006A6730->unk_378 = 0;
+    obj = D_006A6730;
+    *obj->cursor[obj->unk_378] = *arg1;
+    obj->unk_350 |= 0x100 << obj->unk_378;
+    for (i = o->unk_8[0]; i != 0; i--) {
+        func_001330F0(o, o->unk_8[i]);
+    }
+    func_00127BA0(D_006A6730);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00132690", func_00132880);
 
 /* Each list walk runs from the last entry down and stops at the first callee that returns nonzero. */
-void func_00132970(Obj_00132690 *o, s32 arg1, Obj_00132690_3 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6)
+void func_00132970(Obj_00132690 *o, s32 arg1, Elem_006A6730 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6)
 {
-    Obj_00132690_3 *dst;
     s32 i;
 
-    dst = D_006A6BA0;
-    dst->unk_0 = arg2->unk_0;
-    dst->unk_40 = arg2->unk_40;
+    *D_006A6BA0 = *arg2;
     o->unk_38 = arg1;
     o->unk_10 = arg3;
     o->unk_1C = arg4;
@@ -114,14 +117,11 @@ void func_00132970(Obj_00132690 *o, s32 arg1, Obj_00132690_3 *arg2, s32 arg3, s3
 }
 
 /* Each list walk runs from the last entry down and stops at the first callee that returns nonzero. */
-void func_00132A60(Obj_00132690 *o, s32 arg1, Obj_00132690_3 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6)
+void func_00132A60(Obj_00132690 *o, s32 arg1, Elem_006A6730 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6)
 {
-    Obj_00132690_3 *dst;
     s32 i;
 
-    dst = D_006A6BA0;
-    dst->unk_0 = arg2->unk_0;
-    dst->unk_40 = arg2->unk_40;
+    *D_006A6BA0 = *arg2;
     o->unk_38 = arg1;
     o->unk_10 = arg3;
     o->unk_1C = arg4;
@@ -157,14 +157,10 @@ INCLUDE_ASM("asm/nonmatchings/game_00/unit_00132690", func_00134520);
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00132690", func_00134660);
 
-void func_00134880(Obj_00134880 *arg0, Obj_00132690_3 *arg1, Vec *arg2, f32 arg3)
+void func_00134880(Obj_00134880 *arg0, Elem_006A6730 *arg1, Vec *arg2, f32 arg3)
 {
-    Slot *dst;
-
     arg0->unk_24 = 1;
-    dst = arg0->unk_28;
-    dst->unk_0 = arg1->unk_0;
-    dst->unk_40 = arg1->unk_40;
+    arg0->unk_28->unk_0 = *arg1;
     arg0->unk_28->unk_50 = *arg2;
     arg0->unk_28->unk_60 = arg3;
     arg0->unk_28 = arg0->unk_28 + 1;

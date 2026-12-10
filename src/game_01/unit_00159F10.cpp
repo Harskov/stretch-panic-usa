@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game_01/obj_006A6988.h"
 
 #include "game_01/obj1F0.h"
 
@@ -7,21 +8,64 @@
 #include "game_01/scratchpad.h"
 
 #include "game_01/unit_00157CC0.h"
+#include "vec.h"
+#include "game_00/unit_0012DF10.h"
+#include "game_01/obj_006A6B80.h"
+
+extern "C" {
+
+/* The object held at +0x90: its vtable carries the call at +0x10, and its word at +0x28
+   is pointed at its own bytes from +0x30. */
+class Sub_0015A4A0 {
+public:
+    virtual void m0();
+    virtual void m1();
+    virtual void m2();
+};
+
+class Obj_0015A4A0 : public Sub_0015A4A0 {
+public:
+    u8 unk_04[0x20];
+    u8 unk_24;
+    u8 unk_25[3];
+    void *unk_28;
+    u8 unk_2C[4];
+    u8 unk_30[0x10];
+};
 
 typedef struct Obj {
     u8 unk_00[0x10];
-    u128 unk_10;
-    u8 unk_20[0x10];
-    u128 unk_30;
-    u8 unk_40[0x20];
+    Quad unk_10;
+    Quad unk_20;
+    Quad unk_30;
+    Quad unk_40;
+    u8 unk_50[0x10];
     u32 unk_60;
-    u8 unk_64[0x174];
+    u32 unk_64;
+    u32 unk_68;
+    u8 unk_6C[0x24];
+    Obj_0015A4A0 *unk_90;
+    u8 unk_94[0x1C];
+    u8 unk_B0[0xC0];
+    Quad unk_170;
+    Quad unk_180;
+    f32 unk_190;
+    u8 unk_194[0x2C];
+    s32 unk_1C0;
+    s32 unk_1C4;
+    s32 unk_1C8;
+    s32 unk_1CC;
+    s32 unk_1D0;
+    s32 unk_1D4;
     /* 0x1D8 */ u32 flags;
     u8 unk_1DC[0x14];
-    u128 unk_1F0;
-    u128 unk_200;
-    u8 unk_210[0x40];
+    Quad unk_1F0;
+    Quad unk_200;
+    u8 unk_210[0x10];
+    s32 unk_220;
+    u8 unk_224[0x2C];
     u8 unk_250[0x10];
+    s32 unk_260;
 } Obj;
 
 extern s32 func_00131B30(Obj *arg0, void *arg1, f32 *arg2, ObjC8 *arg3, void *arg4);
@@ -35,13 +79,6 @@ typedef struct Obj_0015BA80 {
     u8 unk_00[0x10];
     /* 0x10 */ Quad unk_10;
 } Obj_0015BA80;
-
-typedef struct Obj_006A6988 {
-    s32 unk_0;
-    s32 unk_4;
-} Obj_006A6988;
-
-extern Obj_006A6988 *D_006A6988;
 
 extern u8 D_006A69D8;
 
@@ -71,7 +108,100 @@ INCLUDE_ASM("asm/nonmatchings/game_01/unit_00159F10", func_00159F30);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00159F10", func_0015A3C0);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00159F10", func_0015A4A0);
+extern "C" {
+void * __nw__FUi(u32);
+
+extern Quad D_005AFBC0;
+extern Quad D_005AFBD0;
+void func_0012DD20(void *arg0, void *arg1);
+void func_0015AD60(Obj *arg0, Quad *arg1, Quad *arg2);
+void func_0015AFB0(Obj *arg0, Quad *arg1, Quad *arg2);
+void func_0015B2C0(Obj *arg0, Quad *arg1, Quad *arg2);
+void func_00163A90(void *arg0, Quad *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32 arg6);
+void func_0016BE10(s32 arg0);
+
+bool func_0015A4A0(Obj *arg0);
+}
+
+// One step of the object: runs the handler +0x1C4 selects on two stack quads, folds them into
+// +0x30/+0x40 and those into +0x10/+0x20, builds a 0x80-byte object every fourth step and sets
+// the flag words; returns whether bit 0x10000 of +0x60 is clear.
+bool func_0015A4A0(Obj *arg0)
+{
+    Quad quad0 = D_005AFBC0;
+    Quad quad1 = D_005AFBD0;
+    Quad quad2;
+    Obj_0015A4A0 *sub;
+
+    arg0->unk_90->m2();
+    sub = arg0->unk_90;
+    sub->unk_24 = 0;
+    sub->unk_28 = sub->unk_30;
+    arg0->unk_180 = *D_006A6B80->m12(&arg0->unk_10.vec0);
+
+    if (arg0->unk_1C4 != arg0->unk_1C8) {
+        arg0->unk_1C8 = arg0->unk_1C4;
+        arg0->unk_1CC = 0;
+        arg0->unk_1D0 = 0;
+        arg0->unk_1D4 = 0;
+    }
+
+    switch (arg0->unk_1C4) {
+    case 0:
+        func_0015AD60(arg0, &quad0, &quad1);
+        break;
+    case 1:
+        func_0015AFB0(arg0, &quad0, &quad1);
+        break;
+    case 2:
+        func_0015B2C0(arg0, &quad0, &quad1);
+        break;
+    }
+    arg0->unk_1D4++;
+
+    func_0012E9E0(&quad0.vec0, &arg0->unk_30.vec0, &quad0.vec0, 0.0625f);
+    func_0012E9E0(&quad1.vec0, &arg0->unk_40.vec0, &quad1.vec0, 0.25f);
+
+    inline_0015A4A0(&arg0->unk_30.vec0, &quad0.vec0);
+    inline_0015A4A0(&arg0->unk_40.vec0, &quad1.vec0);
+    inline_0015A4A0(&arg0->unk_10.vec0, &arg0->unk_30.vec0);
+    inline_0015A4A0(&arg0->unk_20.vec0, &arg0->unk_40.vec0);
+
+    func_0012DD20(arg0->unk_B0, &arg0->unk_40);
+    // pi / 32 per step
+    arg0->unk_190 += 3.14159265f / 32.0f;
+
+    if ((arg0->unk_1D4 & 3) == 0) {
+        s32 sel;
+        void *mem;
+
+        func_0012E9A0(&arg0->unk_10.vec0, &arg0->unk_170.vec0, &quad2.vec0, -0.5f);
+        sel = (arg0->unk_1C0 & 1) ? 0 : 3;
+        mem = __nw__FUi(0x80);
+        if (mem != 0) {
+            func_00163A90(mem, &quad2, 1, sel, 3, 12, 0.5f);
+        }
+        arg0->unk_1C0++;
+    }
+
+    if (arg0->flags & 1) {
+        arg0->unk_64 |= 1;
+        arg0->unk_68 |= 0x19;
+    } else {
+        arg0->unk_64 &= ~1;
+        arg0->unk_68 &= ~0x19;
+    }
+
+    if (arg0->flags & 2) {
+        arg0->unk_220 = 3;
+    } else {
+        arg0->unk_220 = 1;
+    }
+
+    func_0016BE10(arg0->unk_260);
+    arg0->unk_60 &= ~0x06080000;
+    return !(arg0->unk_60 & 0x10000);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00159F10", func_0015A780);
 
@@ -192,7 +322,7 @@ void func_0015BA00(Obj1F0 *arg0, ObjCC *arg1) {
 void func_0015BA80(Obj_0015BA80 *arg0)
 {
     Sub_001584D0 params;
-    void *obj;
+    struct Obj_001584D0 *obj;
 
     params.unk_0 = *SPR_QUAD;
     params.unk_10 = 10.0f;
@@ -211,9 +341,11 @@ void func_0015BA80(Obj_0015BA80 *arg0)
     params.unk_1C = 0;
     params.unk_20 = 0x12;
     params.unk_24 = 0x78;
-    if ((obj = __nw__FUi(0x60)) != 0) {
+    if ((obj = (struct Obj_001584D0 *)__nw__FUi(0x60)) != 0) {
         func_001584D0(obj, &params);
     }
 }
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00159F10", func_0015BBB0);
+
+}

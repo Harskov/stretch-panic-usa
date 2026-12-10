@@ -1,4 +1,5 @@
 #include "common.h"
+#include "obj_006A6730.h"
 #include "types.h"
 
 /* The object the global pointer D_006A6B90 holds. Only this function reaches it so
@@ -23,10 +24,6 @@ typedef struct Obj6A6B90 {
 extern Obj6A6B90 *D_006A6B90;
 
 extern s32 D_00601BB0;
-
-extern s32 D_006A6730;
-
-void func_00127BA0();
 
 void func_00172410(f32 x0, f32 x1, f32 x2, f32 x3, f32 x4, f32 x5, f32 x6, f32 x7);
 

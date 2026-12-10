@@ -1,4 +1,7 @@
 #include "common.h"
+#include "obj_006A6730.h"
+#include "vec.h"
+#include "game_00/obj_006A6700.h"
 
 class Obj_001784A0 {
 public:
@@ -13,10 +16,6 @@ struct Obj {
     unsigned char unk_54[0x495];
     unsigned char unk_4E9;
 };
-
-extern "C" s32 D_006A6730;
-
-extern "C" void func_00127BA0(s32);
 
 extern "C" s32 func_0016FA80(s32);
 
@@ -92,33 +91,41 @@ struct Obj_00178520 {
     /* 0xE0 */ Obj50 unk_E0;
 };
 
-extern "C" void func_00127930(s32, s32);
-
-extern "C" void func_001277C0(s32, s32);
-
-struct Obj_00178990 {
-    unsigned char unk_0[0x70];
-    /* 0x070 */ u64 unk_70;
-    unsigned char unk_78[0x18];
-    /* 0x090 */ u8 unk_90;
-    unsigned char unk_91[0x2BF];
-    /* 0x350 */ u32 unk_350;
-    unsigned char unk_354[0xC];
-    /* 0x360 */ u32 unk_360;
+class Sub_00178810 {
+public:
+    virtual void m0();
+    virtual void m1();
+    virtual void m2();
 };
 
-// stores a new word at +0x360: bits 12 and 13 are mirrored into bits 0 and 14 of the
-// 64-bit word at +0x70 (the byte at +0x90 set before each), and the low four bits that
-// changed are recorded, shifted up by four, in the word at +0x350
-static inline void Obj_00178990_SetUnk360(Obj_00178990 *o, u32 v)
-{
-    o->unk_90 = 1;
-    o->unk_70 = (u64)((v & 0x1000) >> 12) | (o->unk_70 & ~1);
-    o->unk_90 = 1;
-    o->unk_70 = (u64)(((v & 0x2000) >> 13) << 14) | (o->unk_70 & ~0x4000);
-    o->unk_350 |= ((v ^ o->unk_360) & 0xF) << 4;
-    o->unk_360 = v;
-}
+typedef struct Obj_00178810 {
+    u8 unk_0[0x50];
+    Sub_00178810 *unk_50;
+    s32 unk_54;
+    f32 unk_58;
+    f32 unk_5C;
+    f32 unk_60;
+    unsigned char unk_64[0x1C];
+    /* 0x80 */ Elem_006A6730 unk_80;
+} Obj_00178810;
+
+extern "C" void func_00121B10(s32, f32);
+
+extern "C" s32 func_00178810(Obj_00178810 *e);
+
+typedef struct Obj_001790E0 {
+    u8 unk_0[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    u8 unk_1C[0x40];
+    /* 0x5C */ f32 unk_5C;
+    /* 0x60 */ f32 unk_60;
+} Obj_001790E0;
+
+extern "C" Vec D_006B3890;
+
+extern "C" Vec D_006B38A0;
 
 extern "C" s32 **func_001784A0(s32 **volatile arg0, s32 arg1, s32 arg2, f32 arg3)
 {
@@ -158,9 +165,41 @@ INCLUDE_ASM("asm/nonmatchings/game_01/unit_001784A0", func_00178630);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_001784A0", func_00178770);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_001784A0", func_00178810);
+// steps the float at 0x5C by the one at 0x60 after the two calls; 1 while the sum stays above zero
+extern "C" s32 func_00178810(Obj_00178810 *e)
+{
+    s32 ret;
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_001784A0", func_00178880);
+    e->unk_50->m2();
+    func_00121B10(e->unk_54, e->unk_58);
+    ret = 1;
+    e->unk_5C += e->unk_60;
+    if (e->unk_5C <= 0.0f) {
+        ret = 0;
+    }
+    return ret;
+}
+
+/* pushes the object's 0x50-byte block onto the stack of D_006A6730 that unk_378 selects,
+   calls func_00127040 with the three words func_00121C10 returns, then pops the block */
+extern "C" void func_00178880(Obj_00178810 *e)
+{
+    f32 f;
+    Obj_006A6730 *p;
+    Obj_006A6700 *v;
+
+    f = e->unk_5C;
+    func_00127840(D_006A6730, 0, 1, 2, 1, f);
+    p = D_006A6730;
+    p->cursor[p->unk_378][1] = e->unk_80;
+    p->cursor[p->unk_378]++;
+    p->unk_350 |= 0x100 << p->unk_378;
+    v = func_00121C10(e->unk_54);
+    func_00127040(D_006A6730, (s32)e->unk_50, v->unk_0, v->unk_4, 0, v->unk_8);
+    p = D_006A6730;
+    p->cursor[p->unk_378]--;
+    p->unk_350 |= 0x100 << p->unk_378;
+}
 
 // probably a mode switch on the global object: two calls with 0 and 5, bit 0x400 set,
 // then bits 0x900 cleared, then the closing call
@@ -168,8 +207,8 @@ extern "C" void func_00178990(void)
 {
     func_00127930(D_006A6730, 0);
     func_00127930(D_006A6730, 5);
-    Obj_00178990_SetUnk360((Obj_00178990 *)D_006A6730, ((Obj_00178990 *)D_006A6730)->unk_360 | 0x400);
-    Obj_00178990_SetUnk360((Obj_00178990 *)D_006A6730, ((Obj_00178990 *)D_006A6730)->unk_360 & ~0x900);
+    inline_00178990(D_006A6730, D_006A6730->unk_360 | 0x400);
+    inline_00178990(D_006A6730, D_006A6730->unk_360 & ~0x900);
     func_001277C0(D_006A6730, 1);
 }
 
@@ -264,7 +303,46 @@ INCLUDE_ASM("asm/nonmatchings/game_01/unit_001784A0", func_00178EF0);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_001784A0", func_00178FC0);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_001784A0", func_001790E0);
+/* Probably emits a quad of four corners around the object's position at +0x10:
+   the two global vectors are scaled by half of +0x5C and added or subtracted per corner. */
+extern "C" void func_001790E0(Obj_001790E0 *arg0)
+{
+    Vec scaled0;
+    Vec scaled1;
+
+    inline_00156B40_4(&scaled0, &D_006B3890, 0.5f * arg0->unk_5C);
+    inline_00156B40_4(&scaled1, &D_006B38A0, 0.5f * arg0->unk_5C);
+
+    func_001250F0(D_006A6730, 4);
+
+    inline_00156B40_3(D_006A6730, 0.5f, 0.5f, 0.5f, arg0->unk_60);
+
+    inline_00156B40(D_006A6730, 0.0f, 1.0f);
+    inline_00156B40_2(D_006A6730,
+                      arg0->unk_10 + (scaled0.x + scaled1.x),
+                      arg0->unk_14 + (scaled0.y + scaled1.y),
+                      arg0->unk_18 + (scaled0.z + scaled1.z));
+
+    inline_00156B40(D_006A6730, 0.0f, 0.0f);
+    inline_00156B40_2(D_006A6730,
+                      arg0->unk_10 + (scaled0.x - scaled1.x),
+                      arg0->unk_14 + (scaled0.y - scaled1.y),
+                      arg0->unk_18 + (scaled0.z - scaled1.z));
+
+    inline_00156B40(D_006A6730, 1.0f, 1.0f);
+    inline_00156B40_2(D_006A6730,
+                      arg0->unk_10 + (-scaled0.x + scaled1.x),
+                      arg0->unk_14 + (-scaled0.y + scaled1.y),
+                      arg0->unk_18 + (-scaled0.z + scaled1.z));
+
+    inline_00156B40(D_006A6730, 1.0f, 0.0f);
+    inline_00156B40_2(D_006A6730,
+                      arg0->unk_10 + (-scaled0.x - scaled1.x),
+                      arg0->unk_14 + (-scaled0.y - scaled1.y),
+                      arg0->unk_18 + (-scaled0.z - scaled1.z));
+
+    func_00125260(D_006A6730);
+}
 
 extern "C" s32 **func_00179360(s32 **self, s16 flags)
 {

@@ -1,8 +1,10 @@
 #include "common.h"
 
-void func_0012CA30();
+extern "C" {
 
-void func_0012CA60();
+void func_0012CA30(...);
+
+void func_0012CA60(...);
 
 typedef struct Obj_0012EEC0 {
     u8 pad_0[0x10];
@@ -26,6 +28,64 @@ typedef struct Obj_0012F440 {
 } Obj_0012F440;
 
 f32 func_0012E970(Vec *a, Elem_0012F440 *b);
+
+class Sub_0012F730 {
+public:
+    virtual void m0();
+    virtual s32 m1();
+    s32 unk_4;
+};
+
+typedef struct Obj_0012F730 {
+    u8 pad_0[0xC];
+    Vec unk_C;
+} Obj_0012F730;
+
+extern void (*D_001A0A90[])(Vec *, s32);
+
+extern "C" void func_0012F730(Obj_0012F730 *a, Sub_0012F730 *b);
+
+class Sub_0012F790 {
+public:
+    virtual void m0();
+    virtual s32 m1();
+    s32 unk_4;
+};
+
+struct Obj_0012F790 {
+    u8 pad_0[0xC];
+    Vec unk_C;
+};
+
+extern void (*D_001A0AA0[])(Vec *, s32, s32, s32);
+
+extern "C" void func_0012F790(Obj_0012F790 *arg0, Sub_0012F790 *arg1, s32 arg2, s32 arg3);
+
+class Sub_0012F0B0 {
+public:
+    virtual void m0();
+    virtual s32 m1();
+    s32 unk_4;
+};
+
+typedef void (*Handler_0012F0B0)(Vec *, s32);
+
+extern Handler_0012F0B0 D_001A0A70[];
+
+extern "C" void func_0012F0B0(Obj_0012EEC0 *a, Sub_0012F0B0 *b);
+
+class Obj_0012F110 {
+public:
+    virtual void m0();
+    virtual s32 m1();
+    s32 unk_4;
+};
+
+typedef void (*Handler_0012F110)(Vec *, s32, s32, s32);
+
+extern Handler_0012F110 D_001A0A80[];
+
+extern "C" void func_0012F110(Obj_0012EEC0 *a, Obj_0012F110 *o, s32 b, s32 c);
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012ED30", func_0012ED30);
 
@@ -118,9 +178,18 @@ INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012ED30", func_0012EEF0);
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012ED30", func_0012EF40);
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012ED30", func_0012F0B0);
+void func_0012F0B0(Obj_0012EEC0 *a, Sub_0012F0B0 *b)
+{
+    s32 idx = b->unk_4;
+    s32 r = b->m1();
+    D_001A0A70[idx](&a->unk_10, r);
+}
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012ED30", func_0012F110);
+void func_0012F110(Obj_0012EEC0 *a, Obj_0012F110 *o, s32 b, s32 c)
+{
+    s32 kind = o->unk_4;
+    D_001A0A80[kind](&a->unk_10, o->m1(), b, c);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012ED30", func_0012F190);
 
@@ -140,6 +209,18 @@ s32 func_0012F440(Obj_0012F440 *a, Vec *b)
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012ED30", func_0012F4E0);
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012ED30", func_0012F730);
+void func_0012F730(Obj_0012F730 *a, Sub_0012F730 *b)
+{
+    s32 i = b->unk_4;
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012ED30", func_0012F790);
+    D_001A0A90[i](&a->unk_C, b->m1());
+}
+
+void func_0012F790(Obj_0012F790 *arg0, Sub_0012F790 *arg1, s32 arg2, s32 arg3)
+{
+    s32 i = arg1->unk_4;
+
+    D_001A0AA0[i](&arg0->unk_C, arg1->m1(), arg2, arg3);
+}
+
+}

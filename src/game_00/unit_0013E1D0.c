@@ -1,4 +1,5 @@
 #include "common.h"
+#include "obj_006A6730.h"
 
 typedef struct Obj_0013E690 {
     /* 0x000 */ u8 unk_0[0x1AC];
@@ -25,6 +26,21 @@ void func_00140F10();
 
 void __dl__FPv(void *);
 
+typedef struct Obj_0013E530 {
+    /* 0x000 */ u8 pad_0[0x90];
+    /* 0x090 */ Elem_006A6730 unk_90;
+    /* 0x0E0 */ u8 pad_E0[0x50];
+    /* 0x130 */ s32 unk_130;
+} Obj_0013E530;
+
+void func_0013E6C0(Obj_0013E530 *o);
+
+void func_001404D0(Obj_0013E530 *o);
+
+void func_0013FD20(Obj_0013E530 *o);
+
+void func_00141000(Obj_0013E530 *o);
+
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013E1D0", func_0013E1D0);
 
 // probably a destructor written out by hand: the table word is reset, the parts are torn
@@ -47,7 +63,27 @@ Obj_0013E350 *func_0013E350(Obj_0013E350 *o, s16 arg1)
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013E1D0", func_0013E3E0);
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013E1D0", func_0013E530);
+/* pushes the object's five-quad record onto the current stack of D_006A6730, runs the
+   four passes over the object, then pops it again; the bit set in unk_350 is probably
+   a dirty flag for that stack */
+void func_0013E530(Obj_0013E530 *o)
+{
+    Obj_006A6730 *g;
+
+    if (o->unk_130 < 4) {
+        g = D_006A6730;
+        g->cursor[g->unk_378][1] = o->unk_90;
+        g->cursor[g->unk_378]++;
+        g->unk_350 |= 0x100 << g->unk_378;
+        func_0013E6C0(o);
+        func_001404D0(o);
+        func_0013FD20(o);
+        func_00141000(o);
+        g = D_006A6730;
+        g->cursor[g->unk_378]--;
+        g->unk_350 |= 0x100 << g->unk_378;
+    }
+}
 
 void func_0013E620(void) {
 }

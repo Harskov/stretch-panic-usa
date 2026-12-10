@@ -1,6 +1,9 @@
 #include "common.h"
 
 #include "game_01/objC0.h"
+#include "game_00/unit_0012DF10.h"
+
+extern "C" {
 
 typedef struct Obj {
     unsigned char unk_00[0x60];
@@ -14,7 +17,28 @@ typedef struct Obj {
 
 extern void func_001683F0(void *arg0, ObjC0 *arg1);
 
-extern void func_00168470(void);
+class Sub_00168470 {
+public:
+    virtual void unk_08();
+    virtual void unk_0C();
+    virtual void unk_10();
+    virtual void unk_14();
+    virtual void unk_18();
+    virtual s32 unk_1C(Vec *a, Vec *b, Vec *out);
+};
+
+typedef struct Obj_00168470 {
+    u8 unk_00[0x10];
+    Vec unk_10;
+    u8 unk_20[0x10];
+    Vec unk_30;
+    u8 unk_40[0x70];
+    u8 unk_B0;
+    u8 unk_B1[0xF];
+    Quad unk_C0;
+} Obj_00168470;
+
+void func_00168470(Obj_00168470 *o, ObjC0 *arg1);
 
 typedef struct Obj_00168DE0 {
     unsigned char unk_00[0xE0];
@@ -38,12 +62,11 @@ void func_00168360(void *arg0, ObjC0 *arg1)
     }
 }
 
-/* The first parameter is not read. */
-s32 func_001683A0(void *arg0, ObjC0 *o)
+s32 func_001683A0(Obj_00168470 *arg0, ObjC0 *o)
 {
     switch (o->unk_C0) {
     case 6:
-        func_00168470();
+        func_00168470(arg0, o);
         break;
     }
     return 0;
@@ -54,7 +77,25 @@ void func_001683E0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00167ED0", func_001683F0);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00167ED0", func_00168470);
+extern "C" {
+void func_00168470(Obj_00168470 *o, ObjC0 *arg1);
+}
+
+/* Asks the object at arg1's first word for a vector against o's two vectors; when it
+   answers, both are adjusted by it and the answer is kept at +0xC0 with the byte at
+   +0xB0 set. What the vectors stand for is not yet evidenced. */
+void func_00168470(Obj_00168470 *o, ObjC0 *arg1)
+{
+    Quad v;
+
+    if (arg1->unk_00->unk_1C(&o->unk_10, &o->unk_30, &v.vec0)) {
+        f32 len = func_0012E820(&o->unk_30);
+        func_0012E9A0(&o->unk_10, &v.vec0, &o->unk_10, len - func_0012E970(&o->unk_10, &v.vec0));
+        func_0012E9E0(&o->unk_30, &v.vec0, &o->unk_30, 1.25f * func_0012E950(&o->unk_30, &v.vec0));
+        o->unk_B0 = 1;
+        o->unk_C0 = v;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00167ED0", func_00168530);
 
@@ -88,3 +129,5 @@ void func_00168E20(void) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00167ED0", func_00168E30);
+
+}

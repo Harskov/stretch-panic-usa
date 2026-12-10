@@ -1,4 +1,11 @@
 #include "common.h"
+#include "game_00/unit_0012DF10.h"
+#include "obj_006A6730.h"
+#include "game_01/obj2F8.h"
+#include "vec.h"
+#include "game_01/obj_006A6B80.h"
+
+extern "C" {
 
 typedef struct Obj_0017C7A0 {
     /* 0x000 */ s32 *unk_0;
@@ -8,32 +15,21 @@ typedef struct Obj_0017C7A0 {
 
 extern s32 D_0069D320;
 
-void func_0017B170();
+void func_0017B170(...);
 
-void func_0017B7A0();
+void func_0017B7A0(...);
 
 void __dl__FPv(void *);
 
 extern s32 D_0069D390;
 
-void func_00172E80();
+void func_00172E80(...);
 
 extern s32 D_0069D3C0;
 
 extern s32 D_0069D3F0;
 
 extern s32 D_0069D420;
-
-typedef struct Obj_00174DD0 {
-    u8 unk_0[0x16A0];
-    /* 0x16A0 */ Vec unk_16A0;
-    /* 0x16B0 */ f32 unk_16B0;
-    /* 0x16B4 */ f32 unk_16B4;
-} Obj_00174DD0;
-
-extern Obj_00174DD0 *D_006A6730;
-
-void func_00125350();
 
 typedef struct Elem_0017CAB0 {
     /* 0x00 */ Vec unk_0;
@@ -60,11 +56,58 @@ typedef struct Obj_0017CAB0 {
     /* 0x3090 */ s32 unk_3090;
 } Obj_0017CAB0;
 
-void func_0012E9A0(Vec *arg0, void *arg1, Vec *arg2, f32 arg3);
-
 void func_0012D5E0(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017C510", func_0017C510);
+s32 func_0016FA80(s32);
+
+void func_0017A5B0(Obj2F8 *arg0);
+
+void func_0017A640(Obj2F8 *arg0);
+
+void func_0017A950(Obj2F8 *arg0);
+
+typedef struct Obj_0017D0A0 {
+    /* 0x000 */ u8 pad_0[0x10];
+    /* 0x010 */ Vec unk_10;
+    /* 0x020 */ Vec unk_20;
+    /* 0x030 */ u8 pad_30[0x20];
+    /* 0x050 */ u8 unk_50[0x50];
+    /* 0x0A0 */ u8 unk_A0[0x50];
+    /* 0x0F0 */ u8 unk_F0[0x8C];
+    /* 0x17C */ f32 unk_17C;
+    /* 0x180 */ f32 unk_180;
+} Obj_0017D0A0;
+
+typedef struct Obj_0017D5C0 {
+    /* 0x000 */ u8 pad_0[0x10];
+    /* 0x010 */ Vec unk_10;
+    /* 0x020 */ Vec unk_20;
+    /* 0x030 */ u8 pad_30[0x20];
+    /* 0x050 */ u8 unk_50[0x50];
+    /* 0x0A0 */ u8 unk_A0[0x50];
+    /* 0x0F0 */ u8 unk_F0[0x8C];
+    /* 0x17C */ f32 unk_17C;
+    /* 0x180 */ f32 unk_180;
+} Obj_0017D5C0;
+
+void func_0017C510(Obj2F8 *arg0)
+{
+    switch (func_0016FA80(3)) {
+    case 0:
+        func_0017A5B0(arg0);
+        break;
+    case 1:
+        func_0017A640(arg0);
+        break;
+    case 2:
+        func_0017A950(arg0);
+        break;
+    case 3:
+        func_0017A640(arg0);
+        break;
+    }
+    arg0->unk_4E9 = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017C510", func_0017C5C0);
 
@@ -116,7 +159,7 @@ s32 func_0017CAB0(Obj_0017CAB0 *arg0) {
     n = p->unk_50;
     e = p->unk_60;
     while (n--) {
-        func_0012E9A0(&e->unk_10, (void *)0x70000BB0, &e->unk_10, p->unk_3060);
+        func_0012E9A0(&e->unk_10, (Vec *)0x70000BB0, &e->unk_10, p->unk_3060);
         v = &e->unk_10;
         k = p->unk_3064;
         asm {
@@ -145,37 +188,15 @@ INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017C510", func_0017CBC0);
 
 /* two passes through func_00125350: the point arg1 + (arg2 + arg3) with the pair at +0x16B0 set (0, 1),
    then arg1 - (arg2 + arg3) with the pair set (1, 0) */
-void func_0017CCE0(void *arg0, Vec *arg1, Vec *arg2, Vec *arg3) {
-    Obj_00174DD0 *p;
-    f32 z;
-    f32 y;
-    f32 x;
+void func_0017CCE0(void *arg0, Vec *arg1, Vec *arg2, Vec *arg3)
+{
+    inline_00156B40(D_006A6730, 0.0f, 1.0f);
+    inline_00156B40_2(D_006A6730, arg1->x + (arg2->x + arg3->x), arg1->y + (arg2->y + arg3->y),
+                      arg1->z + (arg2->z + arg3->z));
 
-    p = D_006A6730;
-    p->unk_16B0 = 0.0f;
-    p->unk_16B4 = 1.0f;
-    z = arg1->z + (arg2->z + arg3->z);
-    y = arg1->y + (arg2->y + arg3->y);
-    x = arg1->x + (arg2->x + arg3->x);
-    p = D_006A6730;
-    p->unk_16A0.x = x;
-    p->unk_16A0.y = y;
-    p->unk_16A0.z = z;
-    p->unk_16A0.w = 1.0f;
-    func_00125350(p);
-
-    p = D_006A6730;
-    p->unk_16B0 = 1.0f;
-    p->unk_16B4 = 0.0f;
-    z = arg1->z + (-arg2->z - arg3->z);
-    y = arg1->y + (-arg2->y - arg3->y);
-    x = arg1->x + (-arg2->x - arg3->x);
-    p = D_006A6730;
-    p->unk_16A0.x = x;
-    p->unk_16A0.y = y;
-    p->unk_16A0.z = z;
-    p->unk_16A0.w = 1.0f;
-    func_00125350(p);
+    inline_00156B40(D_006A6730, 1.0f, 0.0f);
+    inline_00156B40_2(D_006A6730, arg1->x + (-arg2->x - arg3->x), arg1->y + (-arg2->y - arg3->y),
+                      arg1->z + (-arg2->z - arg3->z));
 }
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017C510", func_0017CE00);
@@ -191,7 +212,36 @@ s32 **func_0017D040(s32 **self, s16 flags) {
     return self;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017C510", func_0017D0A0);
+extern "C" {
+void func_0012C8F0(void *arg0, void *arg1);
+void func_0012D430(void *arg0);
+void func_0012D450(void *arg0, f32 arg1, f32 arg2, f32 arg3);
+s32 func_0017D0A0(Obj_0017D0A0 *arg0);
+}
+
+/* the vector at +0x10 advanced by the one at +0x20, which then decays by 0.98;
+   the blocks at +0x50/+0xA0/+0xF0 rebuilt around it; returns 0 once +0x17C,
+   stepped by +0x180, is no longer positive */
+s32 func_0017D0A0(Obj_0017D0A0 *arg0) {
+    s32 r;
+
+    func_0012E9A0(&arg0->unk_20, &D_006A6B80->m11(&arg0->unk_10)->vec0, &arg0->unk_20, 0.25f);
+
+    inline_0015A4A0(&arg0->unk_10, &arg0->unk_20);
+    inline_00156B40_4(&arg0->unk_20, &arg0->unk_20, 0.98f);
+
+    func_0012C8F0(arg0->unk_A0, arg0->unk_F0);
+    func_0012D430(arg0->unk_50);
+    func_0012D450(arg0->unk_50, arg0->unk_10.x, arg0->unk_10.y, arg0->unk_10.z);
+    func_0012C8F0(arg0->unk_50, arg0->unk_A0);
+
+    r = 1;
+    arg0->unk_17C += arg0->unk_180;
+    if (arg0->unk_17C <= 0.0f) {
+        r = 0;
+    }
+    return r;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017C510", func_0017D190);
 
@@ -208,7 +258,37 @@ s32 **func_0017D560(s32 **self, s16 flags) {
     return self;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017C510", func_0017D5C0);
+extern "C" {
+void func_0012C8F0(void *arg0, void *arg1);
+void func_0012D430(void *arg0);
+void func_0012D450(void *arg0, f32 arg1, f32 arg2, f32 arg3);
+
+s32 func_0017D5C0(Obj_0017D5C0 *arg0);
+}
+
+/* Probably one step of a moving object: the vector at +0x20 is added into the one at +0x10
+   and scaled by 0.98, the blocks at +0x50 and +0xA0 are rebuilt from the vector at +0x10;
+   returns 0 once the value at +0x17C, stepped by +0x180, falls to zero or below. */
+s32 func_0017D5C0(Obj_0017D5C0 *arg0) {
+    s32 result;
+
+    func_0012E9A0(&arg0->unk_20, &D_006A6B80->m11(&arg0->unk_10)->vec0, &arg0->unk_20, 0.25f);
+
+    inline_0015A4A0(&arg0->unk_10, &arg0->unk_20);
+    inline_00156B40_4(&arg0->unk_20, &arg0->unk_20, 0.98f);
+
+    func_0012C8F0(arg0->unk_A0, arg0->unk_F0);
+    func_0012D430(arg0->unk_50);
+    func_0012D450(arg0->unk_50, arg0->unk_10.x, arg0->unk_10.y, arg0->unk_10.z);
+    func_0012C8F0(arg0->unk_50, arg0->unk_A0);
+
+    result = 1;
+    arg0->unk_17C += arg0->unk_180;
+    if (arg0->unk_17C <= 0.0f) {
+        result = 0;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017C510", func_0017D6B0);
 
@@ -223,4 +303,6 @@ s32 **func_0017DB90(s32 **self, s16 flags) {
         }
     }
     return self;
+}
+
 }

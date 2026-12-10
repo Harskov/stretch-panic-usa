@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game_00/obj_001211E0.h"
 
+extern "C" {
 
 void func_00121250(Obj_001211E0 *o);
 
@@ -15,15 +16,25 @@ typedef struct Sub_001216E0 {
     /* 0x28 */ s32 flags;
     /* 0x2C */ s32 flags_2C;
     /* 0x30 */ u8 unk_30[8];
-    /* 0x38 */ s32 counter;
+    /* 0x38 */ s32 unk_38;
     /* 0x3C */ s32 unk_3C;
 } Sub_001216E0;
+
+/* An object on the list at unk_18: a vtable at +0x0, the list link at +0xC. */
+class Sub_001214F0 {
+public:
+    virtual void m0();
+    virtual void m1();
+    /* 0x04 */ u8 unk_4[8];
+    /* 0x0C */ Sub_001214F0 *unk_C;
+};
 
 typedef struct Obj_001216E0 {
     /* 0x00 */ s32 flags;
     /* 0x04 */ u8 unk_4[0xC];
     /* 0x10 */ s32 count;
     /* 0x14 */ Sub_001216E0 *unk_14;
+    /* 0x18 */ Sub_001214F0 *unk_18;
 } Obj_001216E0;
 
 extern char gFormat_69B3C0[];
@@ -72,7 +83,9 @@ typedef struct Obj_00121100 {
     /* 0x28 */ s32 unk_28;
 } Obj_00121100;
 
-s32 func_00120E70(s32 arg0);
+void func_00120C00(Sub_001216E0 *e);
+
+s32 func_00120E70(Sub_001216E0 *e);
 
 typedef struct Elem_001215E0 {
     /* 0x00 */ u8 unk_0[0x44];
@@ -93,13 +106,13 @@ void *__construct_new_array(void *block, void *ctor, void *dtor, u32 size, s64 n
 
 void *func_001006F0(s32 size);
 
-void func_00120100();
+void func_00120100(...);
 
-void func_00120160();
+void func_00120160(...);
 
-void func_001201D0();
+void func_001201D0(...);
 
-void func_00120270();
+void func_00120270(...);
 
 s32 scePadGetReqState(s32 port, s32 slot);
 
@@ -213,26 +226,24 @@ void func_00120DF0(Sub_001216E0 *e)
     }
 }
 
-void func_00120E30(s32 arg0)
+void func_00120E30(Sub_001216E0 *e)
 {
     do {
-    } while (func_00120E70(arg0) == 0);
+    } while (func_00120E70(e) == 0);
 }
 
 /* One step of the controller's mode setup (main mode, actuator alignment, pressure
    mode): 0 when a step went through and the caller should call again, 1 when it
    should wait; probably the pad library's request states, the caller loops on 0. */
 // registers: sp+0x28 = the six bytes passed as scePadSetActAlign's data (actAlign), a2 = scePadSetMainMode's third argument (offs), a3 = its fourth (lock)
-s32 func_00120E70(s32 arg0)
+s32 func_00120E70(Sub_001216E0 *e)
 {
-    /* the unit and its caller hand the pad entry over as a word */
-    Sub_001216E0 *e = (Sub_001216E0 *)arg0;
     u8 actAlign[6];
     s32 state;
     s32 offs;
     s32 lock;
 
-    switch (e->counter) {
+    switch (e->unk_38) {
     case 0:
         if (scePadGetReqState(e->unk_14, e->unk_18) != 2) {
             if (e->flags_2C & 1) {
@@ -240,21 +251,21 @@ s32 func_00120E70(s32 arg0)
                 e->flags |= 2;
                 e->flags |= 4;
                 e->flags_2C |= 0x10;
-                e->counter = 1;
+                e->unk_38 = 1;
                 return 0;
             }
             if (e->flags_2C & 2) {
                 e->flags_2C &= ~2;
                 e->flags |= 8;
                 e->flags_2C |= 0x10;
-                e->counter = 3;
+                e->unk_38 = 3;
                 return 0;
             }
             if (e->flags_2C & 4) {
                 e->flags_2C &= ~4;
                 e->flags |= 8;
                 e->flags_2C |= 0x10;
-                e->counter = 5;
+                e->unk_38 = 5;
                 return 0;
             }
             if (e->flags_2C & 8) {
@@ -267,7 +278,7 @@ s32 func_00120E70(s32 arg0)
         offs = (e->flags_24 & 1) ? 1 : 0;
         lock = (e->flags_24 & 2) ? 3 : 2;
         if (scePadSetMainMode(e->unk_14, e->unk_18, offs, lock) == 1) {
-            e->counter++;
+            e->unk_38++;
             return 0;
         }
         break;
@@ -276,12 +287,12 @@ s32 func_00120E70(s32 arg0)
     case 6:
         state = scePadGetReqState(e->unk_14, e->unk_18);
         if (state == 1) {
-            e->counter--;
+            e->unk_38--;
             return 0;
         }
         if (state == 0) {
             e->flags_2C &= ~0x10;
-            e->counter = 0;
+            e->unk_38 = 0;
             return 0;
         }
         break;
@@ -293,13 +304,13 @@ s32 func_00120E70(s32 arg0)
         actAlign[4] = 0xFF;
         actAlign[5] = 0xFF;
         if (scePadSetActAlign(e->unk_14, e->unk_18, actAlign) == 1) {
-            e->counter++;
+            e->unk_38++;
             return 0;
         }
         break;
     case 5:
         if (scePadEnterPressMode(e->unk_14, e->unk_18) == 1) {
-            e->counter++;
+            e->unk_38++;
             return 0;
         }
         break;
@@ -375,8 +386,8 @@ void func_001213F0(Obj_001215E0 *o)
 
     if (o->unk_10 > 0) {
         n = o->unk_10;
-        o->unk_1C = __construct_new_array(func_001006F0((s32)(n * 0x44 + 0x10)),
-                                          func_00120100, func_001201D0, 0x44, n);
+        o->unk_1C = (Elem_001215E0 *)__construct_new_array(func_001006F0((s32)(n * 0x44 + 0x10)),
+                                                           func_00120100, func_001201D0, 0x44, n);
     } else {
         o->unk_1C = 0;
     }
@@ -385,18 +396,36 @@ void func_001213F0(Obj_001215E0 *o)
         func_00120270(o->unk_1C + i, i);
     }
 
-    if ((e = __nw__FUi(0x44)) != 0) {
+    if ((e = (Elem_001215E0 *)__nw__FUi(0x44)) != 0) {
         func_00120160(e, -1);
     }
     o->unk_20 = e;
 
-    if ((e = __nw__FUi(0x44)) != 0) {
+    if ((e = (Elem_001215E0 *)__nw__FUi(0x44)) != 0) {
         func_00120100(e);
     }
     o->unk_24 = e;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_00120A70", func_001214F0);
+/* Unless bit 0x1 of flags is set, runs the three per-entry routines over every entry;
+   then calls the second virtual member of each object on the list at unk_18. */
+void func_001214F0(Obj_001216E0 *o)
+{
+    s32 i;
+    Sub_001214F0 *p;
+
+    if ((o->flags & 1) == 0) {
+        for (i = 0; i < o->count; i++) {
+            func_00120A70(&o->unk_14[i]);
+            func_00120C00(&o->unk_14[i]);
+            func_00120E30(&o->unk_14[i]);
+        }
+    }
+
+    for (p = o->unk_18; p != 0; p = p->unk_C) {
+        p->m1();
+    }
+}
 
 /* Entry lookup by index: an index outside 0..count-1 gives no entry. */
 Sub_001216E0 *func_001215A0(Obj_001216E0 *o, s32 i)
@@ -458,4 +487,6 @@ void func_001216E0(Obj_001216E0 *o)
         }
         o->flags &= ~1;
     }
+}
+
 }

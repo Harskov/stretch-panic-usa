@@ -1,4 +1,5 @@
 #include "common.h"
+#include "obj_006A6730.h"
 #include "game_00/unit_0012DF10.h"
 #include "game_01/obj80.h"
 
@@ -81,8 +82,6 @@ typedef struct Obj {
     Vec unk_3A0;
 } Obj;
 
-extern void func_0012E9E0(Vec *a, Vec *b, Vec *out, f32 t);
-
 extern Vec D_006AF4B0;
 
 
@@ -94,13 +93,6 @@ typedef struct Obj_00152640 {
     u128 unk_A0;
 } Obj_00152640;
 
-typedef struct Obj_006A6730 {
-    u8 unk_00[0x378];
-    s32 unk_378;
-    u8 unk_37C[0x184];
-    void *unk_500[1];
-} Obj_006A6730;
-
 typedef struct Obj_00152160 {
     u8 unk_00[0x140];
     Vec unk_140;
@@ -110,8 +102,6 @@ typedef struct Obj_00152160 {
     Vec unk_180;
     Vec unk_190;
 } Obj_00152160;
-
-extern Obj_006A6730 *D_006A6730;
 
 extern void func_0012CA30(void *m, Vec *v);
 
@@ -127,12 +117,12 @@ void func_00152160(Obj_00152160 *o, s32 arg1)
         o->unk_140.y = 0.0f;
         o->unk_140.z = 0.25f;
         o->unk_140.w = 1.0f;
-        func_0012CA30(D_006A6730->unk_500[D_006A6730->unk_378], &o->unk_140);
+        func_0012CA30(D_006A6730->cursor[D_006A6730->unk_378], &o->unk_140);
         o->unk_160.x = 0.0f;
         o->unk_160.y = 0.1f;
         o->unk_160.z = 0.0f;
         o->unk_160.w = 1.0f;
-        func_0012CA30(D_006A6730->unk_500[D_006A6730->unk_378], &o->unk_160);
+        func_0012CA30(D_006A6730->cursor[D_006A6730->unk_378], &o->unk_160);
         break;
     case 3:
         o->unk_170.x = 0.085f;
@@ -147,9 +137,9 @@ void func_00152160(Obj_00152160 *o, s32 arg1)
         o->unk_190.y = 0.3f;
         o->unk_190.z = -1.0f;
         o->unk_190.w = 1.0f;
-        func_0012CA30(D_006A6730->unk_500[D_006A6730->unk_378], &o->unk_170);
-        func_0012CA30(D_006A6730->unk_500[D_006A6730->unk_378], &o->unk_180);
-        func_0012CA30(D_006A6730->unk_500[D_006A6730->unk_378], &o->unk_190);
+        func_0012CA30(D_006A6730->cursor[D_006A6730->unk_378], &o->unk_170);
+        func_0012CA30(D_006A6730->cursor[D_006A6730->unk_378], &o->unk_180);
+        func_0012CA30(D_006A6730->cursor[D_006A6730->unk_378], &o->unk_190);
         break;
     }
 }

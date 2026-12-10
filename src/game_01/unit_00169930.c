@@ -36,25 +36,6 @@ void func_0012CA60(void *, Vec *, Quad *);
 
 void func_00163A90(void *, Quad *, s32, s32, s32, s32, f32);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00169120", func_00169120);
-
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00169120", func_001692B0);
-
-void func_00169590(void) {
-}
-
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00169120", func_001695A0);
-
-void func_001696B0(void) {
-}
-
-void func_001696C0(void) {
-}
-
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00169120", func_001696D0);
-
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00169120", func_00169870);
-
 /* Steps the angle of both elements, places each on its circle (sin, cos) through
    func_0012CA60, and every fourth call spawns a 0x80-byte object at the result. */
 int func_00169930(Obj_00169930 *o)
@@ -99,6 +80,6 @@ int func_00169A70(void) {
 void func_00169A80(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00169120", func_00169A90);
+INCLUDE_ASM("asm/nonmatchings/game_01/unit_00169930", func_00169A90);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00169120", func_00169E00);
+INCLUDE_ASM("asm/nonmatchings/game_01/unit_00169930", func_00169E00);

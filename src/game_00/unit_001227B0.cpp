@@ -1,12 +1,14 @@
 #include "common.h"
 
+extern "C" {
+
 typedef struct Sub_00123370 {
     /* 0x00 */ u32 pad_0 : 6;
     /* 0x00 */ u32 unk_0 : 1;
 } Sub_00123370;
 
 typedef struct Elem_00123370 {
-    /* 0x00 */ void *unk_0;
+    /* 0x00 */ u64 *unk_0;
     /* 0x04 */ u64 *cursor;
 } Elem_00123370;
 
@@ -69,6 +71,15 @@ extern s32 D_006A6718;
 
 s32 func_00123080(Obj_00122FE0 *o, s32 i);
 
+class Elem_00122800 {
+public:
+    virtual void m0();
+    virtual void m1();
+    virtual void m2();
+};
+
+extern "C" void func_00122800(void *arg0, u32 arg1, Elem_00122800 **arg2);
+
 s32 **func_001227B0(s32 **arg0, s16 arg1)
 {
     if (arg0 != 0) {
@@ -80,7 +91,16 @@ s32 **func_001227B0(s32 **arg0, s16 arg1)
     return arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_001227B0", func_00122800);
+void func_00122800(void *arg0, u32 arg1, Elem_00122800 **arg2)
+{
+    u32 i;
+
+    for (i = 0; i < arg1; i++) {
+        if (arg2[i] != 0) {
+            arg2[i]->m2();
+        }
+    }
+}
 
 void func_00122870(Obj_00122870 *o)
 {
@@ -182,8 +202,8 @@ Obj_00123370 *func_00123370(Obj_00123370 *o)
     o->unk_0->unk_0 = 1;
     o->unk_4 = 0;
     o->unk_8 = &o->unk_C[o->unk_4];
-    o->unk_C[0].unk_0 = func_001006F0(0x80000);
-    o->unk_C[1].unk_0 = func_001006F0(0x80000);
+    o->unk_C[0].unk_0 = (u64 *)func_001006F0(0x80000);
+    o->unk_C[1].unk_0 = (u64 *)func_001006F0(0x80000);
     o->unk_C[0].cursor = o->unk_C[0].unk_0;
     o->unk_C[1].cursor = o->unk_C[1].unk_0;
     return o;
@@ -213,4 +233,6 @@ void func_001234E0(Obj_00123370 *o, u32 arg1)
     o->unk_8->cursor[0] = ((u64)arg1 << 32) | 0x50000000;
     o->unk_8->cursor[1] = 0;
     o->unk_8->cursor += 2;
+}
+
 }

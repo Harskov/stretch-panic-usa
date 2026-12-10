@@ -1,4 +1,5 @@
 #include "common.h"
+#include "obj_006A6730.h"
 #include "game_01/obj80.h"
 
 typedef struct Src {
@@ -61,15 +62,6 @@ typedef struct Obj_00161840 {
     /* 0x230 */ Vec unk_230;
     /* 0x240 */ Vec unk_240;
 } Obj_00161840;
-
-typedef struct Obj_006A6730 {
-    u8 unk_0[0x378];
-    /* 0x378 */ s32 unk_378;
-    u8 unk_37C[0x184];
-    /* 0x500 */ s32 unk_500[1];
-} Obj_006A6730;
-
-extern Obj_006A6730 *D_006A6730;
 
 void func_0012CA30();
 
@@ -147,7 +139,7 @@ void func_00161840(Obj_00161840 *o, s32 mode)
         o->unk_210.y = 0.0f;
         o->unk_210.z = 0.25f;
         o->unk_210.w = 1.0f;
-        func_0012CA30(D_006A6730->unk_500[D_006A6730->unk_378], &o->unk_210);
+        func_0012CA30(D_006A6730->cursor[D_006A6730->unk_378], &o->unk_210);
         break;
     case 3:
         o->unk_220.x = 0.085f;
@@ -162,9 +154,9 @@ void func_00161840(Obj_00161840 *o, s32 mode)
         o->unk_240.y = 0.3f;
         o->unk_240.z = -1.0f;
         o->unk_240.w = 1.0f;
-        func_0012CA30(D_006A6730->unk_500[D_006A6730->unk_378], &o->unk_220);
-        func_0012CA30(D_006A6730->unk_500[D_006A6730->unk_378], &o->unk_230);
-        func_0012CA30(D_006A6730->unk_500[D_006A6730->unk_378], &o->unk_240);
+        func_0012CA30(D_006A6730->cursor[D_006A6730->unk_378], &o->unk_220);
+        func_0012CA30(D_006A6730->cursor[D_006A6730->unk_378], &o->unk_230);
+        func_0012CA30(D_006A6730->cursor[D_006A6730->unk_378], &o->unk_240);
         break;
     }
 }

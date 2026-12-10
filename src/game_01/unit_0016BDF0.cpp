@@ -1,6 +1,11 @@
 #include "common.h"
 #include "game_01/rec10.h"
 #include "game_01/obj530.h"
+#include "vec.h"
+#include "game_00/unit_0012DF10.h"
+#include "game_01/obj_006A6B80.h"
+
+extern "C" {
 
 typedef struct Node {
     unsigned char unk_00[0x60];
@@ -19,11 +24,13 @@ extern s32 D_0069CDD0;
 
 extern s32 D_006AF4E8;
 
-void func_001319D0();
+void func_001319D0(...);
 
-void func_00173070();
+void func_00173070(...);
 
 void __dl__FPv(void *);
+
+extern "C" bool func_0016BEB0(s32 *arg0);
 
 Rec10 *func_0016BDF0(Rec10 *arg0) {
     arg0->unk_00 = 0;
@@ -32,6 +39,23 @@ Rec10 *func_0016BDF0(Rec10 *arg0) {
     arg0->unk_0C = 0;
     return arg0;
 }
+
+class Sub_0016C040 {
+public:
+    virtual void unk_8();
+    virtual void unk_C();
+    virtual void unk_10();
+    virtual void unk_14();
+    virtual void unk_18();
+    virtual s32 unk_1C(Quad *, Quad *, Quad *);
+};
+
+typedef struct Obj_0016C040 {
+    /* 0x00 */ Sub_0016C040 *unk_0;
+    u8 unk_4[0xCC];
+} Obj_0016C040;
+
+extern "C" s32 func_0016C040(Quad *arg0, Vec *arg1);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016BDF0", func_0016BE10);
 
@@ -46,7 +70,16 @@ u8 func_0016BEA0(Rec10 *arg0) {
     return arg0->unk_0C;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016BDF0", func_0016BEB0);
+/* true when the word at the pointer is zero */
+bool func_0016BEB0(s32 *arg0)
+{
+    bool r;
+
+    r = true;
+    if (*arg0 != 0)
+        r = false;
+    return r;
+}
 
 void func_0016BED0(s32 mode, u32 flags, Holder *o, s32 idx, f32 v)
 {
@@ -96,7 +129,31 @@ void func_0016BED0(s32 mode, u32 flags, Holder *o, s32 idx, f32 v)
                                           o->unk_60[idx].unk_08);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016BDF0", func_0016C040);
+/* Steps a copy of arg0 by the vector the manager gives, up to 20 times, until the
+   record's object reports a hit; then hands the scaled step to func_0012E9A0. */
+s32 func_0016C040(Quad *arg0, Vec *arg1)
+{
+    Obj_0016C040 rec;
+    Quad cur;
+    Quad step;
+    Quad out;
+    s32 i;
+    f32 num;
+
+    D_006A6B80->m4(&rec);
+    cur = *arg0;
+    step = *D_006A6B80->m12(&cur.vec0);
+    i = 20;
+    do {
+        if (rec.unk_0->unk_1C(&cur, &step, &out)) {
+            num = -func_0012E970(&out.vec0, &cur.vec0);
+            func_0012E9A0(&cur.vec0, &step.vec0, arg1, num / func_0012E950(&out.vec0, &step.vec0));
+            return 1;
+        }
+        inline_0015A4A0(&cur.vec0, &step.vec0);
+    } while (--i > 0);
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016BDF0", func_0016C150);
 
@@ -128,3 +185,5 @@ s32 **func_0016C340(s32 **arg0, s16 arg1)
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016BDF0", func_0016C3B0);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016BDF0", func_0016C480);
+
+}

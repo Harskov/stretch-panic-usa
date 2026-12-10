@@ -1,5 +1,7 @@
 #include "common.h"
 
+extern "C" {
+
 typedef struct Obj0013BD20 {
     u8 pad0[0x10];
     /* 0x10 */ Vec unk_10;
@@ -70,6 +72,21 @@ void func_00136440(void *obj, s32 *a, s32 *b);
 void func_0013A880(void *obj, s32 *a, s32 *b);
 
 void func_0013AC50(void *obj, s32 *a, s32 *b);
+
+class Sub_0013B720 {
+public:
+    virtual ~Sub_0013B720();
+    virtual int m1();
+    u8 pad_4[8];
+    /* 0x0C */ Sub_0013B720 *unk_C;
+};
+
+struct Obj_0013B720 {
+    u8 pad_0[0x100];
+    /* 0x100 */ Sub_0013B720 *unk_100;
+};
+
+extern "C" s32 func_0013B720(Obj_0013B720 *arg0);
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013B1F0", func_0013B1F0);
 
@@ -164,7 +181,21 @@ Obj_0013B350 *func_0013B350(Obj_0013B350 *arg0)
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013B1F0", func_0013B590);
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013B1F0", func_0013B720);
+s32 func_0013B720(Obj_0013B720 *arg0) {
+    Sub_0013B720 *cur = arg0->unk_100;
+    Sub_0013B720 *next;
+
+    if (cur != 0) {
+        do {
+            next = cur->unk_C;
+            if (cur->m1() == 0) {
+                delete cur;
+            }
+            cur = next;
+        } while (next != 0);
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013B1F0", func_0013B7A0);
 
@@ -221,4 +252,6 @@ void func_0013BD20(Obj0013BD20 *o, register Vec *m)
         sqc2 vf4, 0x30(p)
         sqc2 vf5, 0x40(p)
     }
+}
+
 }

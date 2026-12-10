@@ -1,6 +1,7 @@
 #ifndef GAME_01_OBJ2F8_H
 #define GAME_01_OBJ2F8_H
 #include "common.h"
+#include "obj_006A6730.h"
 /* The object with a backup pair for the two words at +0x64/+0x68, agreed by
    func_0016E740 and func_0016E760: func_0016E740 copies +0x64/+0x68 into
    +0x2F8/+0x2FC and func_0016E760 copies them back, so the two functions are the
@@ -21,20 +22,23 @@
    func_0017A220, so it is this layout too. */
 typedef struct Obj2F8 {
     unsigned char unk_00[0x10];
-    u128 unk_10;
+    /* 0x010 */ Quad unk_10;
     /* 0x020 */ Vec unk_20;
     /* 0x030 */ Vec unk_30;
     /* 0x040 */ Vec unk_40;
     unsigned char unk_50[0x14];
     s32 unk_64;
     s32 unk_68;
-    unsigned char unk_6C[0x10C];
+    unsigned char unk_6C[0x68];
+    /* 0x0D4 */ s32 unk_D4;
+    unsigned char unk_D8[4];
+    /* 0x0DC */ s32 unk_DC;
+    unsigned char unk_E0[0x98];
     s32 unk_178;
     unsigned char unk_17C[4];
     s32 unk_180;
     unsigned char unk_184[0xC];
-    /* 0x190 */ Vec unk_190;
-    unsigned char unk_1A0[0x40];
+    /* 0x190 */ Elem_006A6730 unk_190;
     /* 0x1E0 */ Vec unk_1E0;
     unsigned char unk_1F0[0x50];
     /* 0x240 */ Vec unk_240;
@@ -61,4 +65,14 @@ typedef struct Obj2F8 {
     unsigned char unk_508[8];
     u128 unk_510;
 } Obj2F8;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void func_0016E4D0(Obj2F8 *arg0, Elem_006A6730 *arg1, s32 arg2, s32 arg3, s32 arg4);
+
+#ifdef __cplusplus
+}
+#endif
 #endif

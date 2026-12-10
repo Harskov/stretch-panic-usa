@@ -24,6 +24,8 @@ f32 func_00132220(f32, f32, f32);
 
 void func_001384E0(s32, void *, s32, f32, f32);
 
+void func_0016BE80(s32, s32);
+
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0014AE50", func_0014AE50);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0014AE50", func_0014B020);
@@ -73,4 +75,17 @@ void func_0014DDF0(Obj_0014DDF0 *arg0)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0014AE50", func_0014DEE0);
+/* Adds to unk_B8 a step that func_00132220 computes from the table entry for unk_410, passes
+   the step to func_001384E0, then calls func_0016BE80 with unk_558. */
+void func_0014DEE0(Obj_0014DDF0 *arg0)
+{
+    f32 r;
+
+    if ((arg0->flags & 0x4000000) && func_0016BEB0(arg0->unk_558) != 0) {
+        r = func_00132220(D_001A0920[arg0->unk_410], 1.0f,
+                          arg0->unk_414 * D_001A0920[arg0->unk_410]);
+        arg0->unk_B8 += r;
+        func_001384E0(arg0->unk_55C, arg0->unk_10, arg0->unk_410, arg0->unk_414, r);
+        func_0016BE80(arg0->unk_558, 0x60);
+    }
+}

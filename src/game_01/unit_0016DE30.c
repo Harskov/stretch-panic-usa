@@ -1,4 +1,5 @@
 #include "common.h"
+#include "obj_006A6730.h"
 
 #include "game_00/unit_0012DF10.h"
 
@@ -6,26 +7,11 @@
 
 void func_0016FBE0();
 
-void func_0012D430(Vec *);
+void func_0012D430(Elem_006A6730 *);
 
-void func_0012D450(Vec *, f32, f32, f32);
+void func_0012D450(Elem_006A6730 *, f32, f32, f32);
 
-void func_0012C8F0(Vec *, Vec *);
-
-typedef struct Obj_0016DE30 {
-    /* 0x00 */ u128 unk_0[5];
-} Obj_0016DE30;
-
-typedef struct Obj_0016DE30_2 {
-    u8 unk_0[0x350];
-    s32 unk_350;
-    u8 unk_354[0x24];
-    s32 unk_378;
-    u8 unk_37C[0x184];
-    /* 0x500 */ Obj_0016DE30 *cursor[4];
-} Obj_0016DE30_2;
-
-extern Obj_0016DE30_2 *D_006A6730;
+void func_0012C8F0(Elem_006A6730 *, Vec *);
 
 void func_0016E5A0();
 
@@ -34,6 +20,8 @@ void func_0012CA30();
 void func_0012EA20(Vec *, f32, f32);
 
 f32 func_0012E920(Vec *a);
+
+void func_0012DBA0(Elem_006A6730 *, f32, f32, f32);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016DE30", func_0016DE30);
 
@@ -78,7 +66,7 @@ void func_0016DFF0(Obj2F8 *arg0, f32 arg1)
         register Vec *e;
         register Vec *d;
 
-        d = (Vec *)&arg0->unk_10;
+        d = &arg0->unk_10.vec0;
         e = &arg0->unk_30;
         asm {
             lqc2 vf1, 0(d)
@@ -98,7 +86,7 @@ void func_0016E040(Obj2F8 *arg0, f32 arg1)
         register Vec *e;
         register Vec *d;
 
-        d = (Vec *)&arg0->unk_10;
+        d = &arg0->unk_10.vec0;
         e = &arg0->unk_30;
         asm {
             lqc2 vf1, 0(d)
@@ -149,7 +137,7 @@ void func_0016E270(Obj2F8 *arg0, f32 scale, f32 arg2)
         register Vec *e;
         register Vec *d;
 
-        d = (Vec *)&arg0->unk_10;
+        d = &arg0->unk_10.vec0;
         e = &arg0->unk_30;
         asm {
             lqc2 vf1, 0(d)
@@ -165,7 +153,7 @@ INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016DE30", func_0016E2D0);
 void func_0016E340(Obj2F8 *arg0)
 {
     func_0012D430(&arg0->unk_190);
-    func_0012D450(&arg0->unk_190, ((Vec *)&arg0->unk_10)->x, ((Vec *)&arg0->unk_10)->y, ((Vec *)&arg0->unk_10)->z);
+    func_0012D450(&arg0->unk_190, arg0->unk_10.vec0.x, arg0->unk_10.vec0.y, arg0->unk_10.vec0.z);
     func_0012C8F0(&arg0->unk_190, &arg0->unk_1E0);
 }
 
@@ -173,12 +161,32 @@ void func_0016E390(int arg0, int arg1, int arg2) {
     func_0016FBE0(arg1, arg2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016DE30", func_0016E3A0);
-
-void func_0016E4D0(s32 arg0, Obj_0016DE30 *arg1, s32 arg2, s32 arg3, s32 arg4)
+/* Builds the matrix at +0x190 from the vectors at +0x10 and +0x20, pushes a copy of it
+   onto the current stack of D_006A6730 around the call to func_0016E5A0, then pops it. */
+void func_0016E3A0(Obj2F8 *arg0, s32 arg1, s32 arg2, s32 arg3)
 {
-    Obj_0016DE30_2 *s = D_006A6730;
-    Obj_0016DE30_2 *s2;
+    Obj_006A6730 *p;
+
+    func_0012D430(&arg0->unk_190);
+    func_0012D450(&arg0->unk_190, arg0->unk_10.vec0.x, arg0->unk_10.vec0.y, arg0->unk_10.vec0.z);
+    func_0012DBA0(&arg0->unk_190, arg0->unk_20.x, arg0->unk_20.y, arg0->unk_20.z);
+
+    p = D_006A6730;
+    p->cursor[p->unk_378][1] = arg0->unk_190;
+    p->cursor[p->unk_378]++;
+    p->unk_350 |= 0x100 << p->unk_378;
+
+    func_0016E5A0(arg0, arg1, arg2, arg3);
+
+    p = D_006A6730;
+    p->cursor[p->unk_378]--;
+    p->unk_350 |= 0x100 << p->unk_378;
+}
+
+void func_0016E4D0(Obj2F8 *arg0, Elem_006A6730 *arg1, s32 arg2, s32 arg3, s32 arg4)
+{
+    Obj_006A6730 *s = D_006A6730;
+    Obj_006A6730 *s2;
 
     s->cursor[s->unk_378][1] = *arg1;
     s->cursor[s->unk_378] += 1;

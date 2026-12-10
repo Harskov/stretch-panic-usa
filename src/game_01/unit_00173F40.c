@@ -1,5 +1,7 @@
 #include "common.h"
+#include "obj_006A6730.h"
 #include "game_01/obj50.h"
+#include "vec.h"
 
 extern s32 D_0069CF90;
 
@@ -53,16 +55,26 @@ extern s32 D_0069CF30;
 
 void __dla__FPv(void *);
 
-typedef struct Obj_00174DD0 {
-    u8 unk_0[0x16A0];
-    /* 0x16A0 */ Vec unk_16A0;
-    /* 0x16B0 */ f32 unk_16B0;
-    /* 0x16B4 */ f32 unk_16B4;
-} Obj_00174DD0;
+typedef struct Elem_00174A40 {
+    /* 0x00 */ Vec unk_0;
+    /* 0x10 */ Vec unk_10;
+} Elem_00174A40;
 
-extern Obj_00174DD0 *D_006A6730;
+typedef struct Obj_00174A40 {
+    u8 unk_0[0x60];
+    /* 0x60 */ Vec unk_60;
+    /* 0x70 */ s32 unk_70;
+    u8 pad_74[4];
+    /* 0x78 */ Elem_00174A40 *unk_78;
+} Obj_00174A40;
 
-void func_00125350();
+extern Vec D_006B3890;
+
+extern Vec D_006B38A0;
+
+void func_00123F50(Vec *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
+
+void func_00174DD0(void *arg0, Vec *arg1, Vec *arg2, Vec *arg3);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00173F40", func_00173F40);
 
@@ -130,43 +142,50 @@ Obj_00174860 *func_00174860(Obj_00174860 *self, s16 flags) {
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00173F40", func_001748D0);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00173F40", func_00174A40);
+/* Scales the two global vectors by 0.15 and calls func_00174DD0 with them for each of the
+   unk_70 elements at unk_78. */
+void func_00174A40(Obj_00174A40 *arg0)
+{
+    Vec scaled0;
+    Vec scaled1;
+    f32 scale = 0.15f;
+    f32 w;
+    f32 z;
+    f32 y;
+    f32 x;
+    s32 i;
+    Elem_00174A40 *e;
+
+    inline_00156B40_4(&scaled0, &D_006B3890, scale);
+    inline_00156B40_4(&scaled1, &D_006B38A0, scale);
+
+    func_001250F0(D_006A6730, 6);
+    w = arg0->unk_60.w;
+    z = arg0->unk_60.z;
+    y = arg0->unk_60.y;
+    x = arg0->unk_60.x;
+    func_00123F50(&D_006A6730->unk_1690, x, y, z, w);
+    e = arg0->unk_78;
+    for (i = 0; i != arg0->unk_70; i++) {
+        func_00174DD0(arg0, &e->unk_0, &scaled0, &scaled1);
+        e++;
+    }
+    func_00125260(D_006A6730);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00173F40", func_00174B30);
 
 /* two passes through func_00125350: the point arg1 + (arg2 + arg3) with the pair at +0x16B0 set (0, 1),
    then arg1 - (arg2 + arg3) with the pair set (1, 0) */
-void func_00174DD0(void *arg0, Vec *arg1, Vec *arg2, Vec *arg3) {
-    Obj_00174DD0 *p;
-    f32 z;
-    f32 y;
-    f32 x;
+void func_00174DD0(void *arg0, Vec *arg1, Vec *arg2, Vec *arg3)
+{
+    inline_00156B40(D_006A6730, 0.0f, 1.0f);
+    inline_00156B40_2(D_006A6730, arg1->x + (arg2->x + arg3->x), arg1->y + (arg2->y + arg3->y),
+                      arg1->z + (arg2->z + arg3->z));
 
-    p = D_006A6730;
-    p->unk_16B0 = 0.0f;
-    p->unk_16B4 = 1.0f;
-    z = arg1->z + (arg2->z + arg3->z);
-    y = arg1->y + (arg2->y + arg3->y);
-    x = arg1->x + (arg2->x + arg3->x);
-    p = D_006A6730;
-    p->unk_16A0.x = x;
-    p->unk_16A0.y = y;
-    p->unk_16A0.z = z;
-    p->unk_16A0.w = 1.0f;
-    func_00125350(p);
-
-    p = D_006A6730;
-    p->unk_16B0 = 1.0f;
-    p->unk_16B4 = 0.0f;
-    z = arg1->z + (-arg2->z - arg3->z);
-    y = arg1->y + (-arg2->y - arg3->y);
-    x = arg1->x + (-arg2->x - arg3->x);
-    p = D_006A6730;
-    p->unk_16A0.x = x;
-    p->unk_16A0.y = y;
-    p->unk_16A0.z = z;
-    p->unk_16A0.w = 1.0f;
-    func_00125350(p);
+    inline_00156B40(D_006A6730, 1.0f, 0.0f);
+    inline_00156B40_2(D_006A6730, arg1->x + (-arg2->x - arg3->x), arg1->y + (-arg2->y - arg3->y),
+                      arg1->z + (-arg2->z - arg3->z));
 }
 
 Obj_00174EF0 *func_00174EF0(Obj_00174EF0 *arg0, void *arg1, u128 *arg2, f32 arg6, u128 *arg3, u128 *arg4, f32 arg7, s32 arg5) {

@@ -126,7 +126,9 @@ void func_001247B0();
 typedef struct Obj_001249B0 {
     u8 pad_0[0x350];
     /* 0x350 */ s32 unk_350;
-    u8 pad_354[0x2C];
+    u8 pad_354[0x8];
+    /* 0x35C */ u32 unk_35C;
+    u8 pad_360[0x20];
     /* 0x380 */ u128 unk_380;
     /* 0x390 */ u128 unk_390;
     u8 pad_3A0[0x16C];
@@ -176,6 +178,15 @@ void func_00124E10(Obj_001250F0 *arg0);
 extern s32 D_0019F300[];
 
 extern s32 D_0019F380[];
+
+typedef union Obj_00125530 {
+    /* 0x00 */ u128 q0;
+    /* 0x00 */ u64 w0[2];
+} Obj_00125530;
+
+void func_00123400(Obj_001249B0 *arg0, s32 arg1, s32 arg2, u128 *arg3);
+
+extern u128 D_0019F810[][2];
 
 /* Sends the current buffer when it holds anything: clears the ID bits (28-30) of the last
    tag written, flushes the data cache, and starts the transfer on the object's channel. */
@@ -455,4 +466,28 @@ void func_00125260(Obj_00125260 *arg0)
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00123520", func_00125350);
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_00123520", func_00125530);
+/* Builds a packet of one header quadword followed by arg1 blocks of three quadwords
+   copied from arg2. The header is probably a GIF tag for three registers a block (0x412:
+   ST, RGBAQ, XYZF2). */
+void func_00125530(Obj_001249B0 *arg0, u32 arg1, u128 *arg2)
+{
+    u32 n;
+    Obj_00125530 *pkt;
+    u32 i;
+
+    func_00123400(arg0, 0, 2, D_0019F810[arg0->unk_35C]);
+    n = arg1 * 3 + 1;
+    pkt = func_001006F0((u64)n * 16);
+    func_00123480(arg0, 1, ((u64)n << 48) | ((u64)0x6C008000 << 32), n, &pkt->q0);
+    func_00123480(arg0, 0, (u64)0x17000000 << 32, 0, 0);
+    pkt->w0[0] = (u64)arg1 | 0x8000 | ((u64)((arg0->unk_35C & 7) | 0x250) << 47) | ((u64)0x30000000 << 32);
+    pkt->w0[1] = 0x412;
+    pkt++;
+    for (i = 0; i < arg1; i++) {
+        pkt[0].q0 = arg2[0];
+        pkt[1].q0 = arg2[1];
+        pkt[2].q0 = arg2[2];
+        pkt += 3;
+        arg2 += 3;
+    }
+}

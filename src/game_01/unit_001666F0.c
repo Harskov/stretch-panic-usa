@@ -1,4 +1,5 @@
 #include "common.h"
+#include "obj_006A6730.h"
 
 typedef struct Obj {
     unsigned char unk_00[0xA8];
@@ -32,32 +33,9 @@ void func_00172E80();
 
 void __dl__FPv(void *);
 
-typedef struct Sub_005C1370 {
-    /* 0x00 */ u128 unk_0;
-    /* 0x10 */ u128 unk_10;
-    /* 0x20 */ u128 unk_20;
-    /* 0x30 */ u128 unk_30;
-    /* 0x40 */ u128 unk_40;
-} Sub_005C1370;
-
-typedef struct Obj_006A6730 {
-    u8 pad_0[0x350];
-    /* 0x350 */ u32 unk_350;
-    u8 pad_354[0x378 - 0x354];
-    /* 0x378 */ s32 unk_378;
-    u8 pad_37C[0x500 - 0x37C];
-    /* 0x500 */ Sub_005C1370 *cursor[1];
-    u8 pad_504[0x16C0 - 0x504];
-    /* 0x16C0 */ Sub_005C1370 unk_16C0;
-} Obj_006A6730;
-
-extern Sub_005C1370 D_005C1370;
-
-extern Obj_006A6730 *D_006A6730;
+extern Elem_006A6730 D_005C1370;
 
 extern s32 D_005A5660;
-
-void func_00125D20(Obj_006A6730 *, s32, s32 *);
 
 void func_00167810(s32, s32, s32);
 
@@ -69,7 +47,7 @@ typedef struct Sub_001666F0 {
 
 typedef struct Obj_001666F0 {
     u8 pad_0[0x50];
-    /* 0x50 */ Sub_005C1370 unk_50;
+    /* 0x50 */ Elem_006A6730 unk_50;
     u8 pad_A0[0x4];
     /* 0xA4 */ f32 unk_A4;
     u8 pad_A8[0x8];
@@ -87,7 +65,7 @@ void func_001668D0(Obj_001666F0 *o);
 
 f32 func_001152E0(f32 x);
 
-void func_0012D9E0(f32 a, Sub_005C1370 *m);
+void func_0012D9E0(f32 a, Elem_006A6730 *m);
 
 void func_001669A0(Obj_001666F0 *o);
 

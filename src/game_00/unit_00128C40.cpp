@@ -1,5 +1,7 @@
 #include "common.h"
 
+extern "C" {
+
 extern s32 D_001A0970[];
 
 extern s32 D_006A6980;
@@ -16,13 +18,13 @@ void __dl__FPv(void *);
 
 extern u8 D_006A6A00[];
 
-void func_0012A8C0();
+void func_0012A8C0(...);
 
 extern u8 D_001A0850[];
 
 extern u8 D_001A0851[];
 
-s32 rand();
+s32 rand(...);
 
 // loads overlay D_006A6990 (an index into the table at D_001A0970) only when it is not the one D_006A6998
 // records as loaded; a failed load is repeated until it succeeds
@@ -35,9 +37,21 @@ void func_00128C40(void)
     }
 }
 
+class Obj_00129010 {
+public:
+    virtual ~Obj_00129010();
+};
+
+extern Obj_00129010 *D_006A6988;
+
+extern "C" void func_00129010(void);
+
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00128C40", func_00128CB0);
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_00128C40", func_00129010);
+void func_00129010(void)
+{
+    delete D_006A6988;
+}
 
 /* Selects the overlay func_00128C40 loads next. */
 void func_00129050(s32 arg0)
@@ -98,3 +112,5 @@ INCLUDE_ASM("asm/nonmatchings/game_00/unit_00128C40", func_0012A8C0);
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00128C40", func_0012A910);
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00128C40", func_0012AA10);
+
+}

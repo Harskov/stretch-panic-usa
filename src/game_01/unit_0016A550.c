@@ -11,10 +11,6 @@ typedef struct Obj_0016B1D0 {
     Vec unk_170;
 } Obj_0016B1D0;
 
-f32 func_0012E950(Vec *a, Vec *b);
-
-void func_0012E9E0(Vec *a, Vec *b, Vec *c, f32 t);
-
 typedef struct Obj_0016B170 {
     u8 unk_0[0x1A8];
     f32 unk_1A8;
@@ -23,7 +19,72 @@ typedef struct Obj_0016B170 {
 
 extern f32 sinf(f32);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016A550", func_0016A550);
+typedef struct Obj_0016A550 {
+    u8 pad_0[0x20];
+    /* 0x020 */ Vec unk_20;
+    u8 pad_30[0x10];
+    /* 0x040 */ Vec unk_40;
+    u8 pad_50[0x50];
+    /* 0x0A0 */ u8 unk_A0[0xE0];
+    /* 0x180 */ s32 unk_180;
+    u8 pad_184[4];
+    /* 0x188 */ s32 unk_188;
+    /* 0x18C */ u32 unk_18C;
+    u8 pad_190[4];
+    /* 0x194 */ f32 unk_194;
+} Obj_0016A550;
+
+void func_0012D430(void *a);
+
+void func_0012DBA0(void *a, f32 x, f32 y, f32 z);
+
+/* Runs the stage that unk_188 selects and counts its calls in unk_18C: unk_194 moves a quarter
+   of the way to 1.5, then to 1.0, while unk_40 is added to unk_20. After 16 calls the second
+   stage sets unk_180 and writes the block at +0xA0 instead. */
+void func_0016A550(Obj_0016A550 *arg0) {
+    switch (arg0->unk_188) {
+    case 0:
+        /* pi / 2 */
+        arg0->unk_40.z = 1.5707964f;
+        arg0->unk_18C = 0;
+        arg0->unk_188++;
+        /* fallthrough */
+    case 1:
+        if (arg0->unk_18C >= 8) {
+            arg0->unk_18C = 0;
+            arg0->unk_188++;
+        } else {
+            arg0->unk_194 += 0.25f * (1.5f - arg0->unk_194);
+            arg0->unk_18C++;
+        }
+        break;
+    case 2:
+        if (arg0->unk_18C >= 16) {
+            arg0->unk_180 = 1;
+            func_0012D430(arg0->unk_A0);
+            func_0012DBA0(arg0->unk_A0, arg0->unk_20.x, arg0->unk_20.y, arg0->unk_20.z);
+            return;
+        }
+        arg0->unk_194 += 0.25f * (1.0f - arg0->unk_194);
+        arg0->unk_18C++;
+        break;
+    }
+
+    /* t = 1/6 */
+    func_0012E9E0(&arg0->unk_40, &arg0->unk_40, &arg0->unk_40, 0.16666667f);
+    {
+        register Vec *src;
+        register Vec *dst;
+        dst = &arg0->unk_20;
+        src = &arg0->unk_40;
+        asm {
+            lqc2 vf1, 0(dst)
+            lqc2 vf2, 0(src)
+            vadd.xyz vf1, vf1, vf2
+            sqc2 vf1, 0(dst)
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016A550", func_0016A6C0);
 

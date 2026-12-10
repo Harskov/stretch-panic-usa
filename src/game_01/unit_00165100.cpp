@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game_00/unit_0012DF10.h"
+#include "game_01/obj_006A6B80.h"
 
 typedef struct Obj_00165090 {
     /* 0x00 */ s32 *unk_0;
@@ -17,26 +19,7 @@ typedef struct Obj32 {
     /* 0x10 */ Vec unk_10;
 } Obj32;
 
-class Obj_006A6B80 {
-public:
-    virtual void m0();
-    virtual void m1();
-    virtual void m2();
-    virtual void m3();
-    virtual void m4();
-    virtual void m5();
-    virtual void m6();
-    virtual void m7();
-    virtual void m8();
-    virtual void m9();
-    virtual void m10();
-    virtual Vec *m11(Vec *v);
-};
-
 extern "C" {
-extern Obj_006A6B80 *D_006A6B80;
-void func_0012E9A0(Vec *out, Vec *a, Vec *b, f32 s);
-void func_0012E9E0(Vec *out, Vec *a, Vec *b, f32 s);
 s32 func_00165100(Obj_00165090 *self);
 }
 
@@ -49,7 +32,7 @@ s32 func_00165100(Obj_00165090 *self)
 
     e = (Obj32 *)self->unk_84;
     for (i = 0; i < self->unk_80; i++) {
-        Vec *v = D_006A6B80->m11(&self->unk_10);
+        Vec *v = &D_006A6B80->m11(&self->unk_10)->vec0;
 
         func_0012E9A0(&e->unk_10, v, &e->unk_10, self->unk_54);
         func_0012E9E0(&e->unk_10, &e->unk_10, &e->unk_10, 0.03125f);

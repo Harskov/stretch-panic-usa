@@ -2,7 +2,7 @@
 
 class Sub {
 public:
-    virtual void m0(int);
+    virtual ~Sub();
 };
 
 struct Obj {
@@ -16,10 +16,7 @@ extern "C" Obj *func_001603F0(Obj *self, s16 flags);
 Obj *func_001603F0(Obj *self, s16 flags)
 {
     if (self != 0) {
-        Sub *sub = self->unk_0;
-        if (sub != 0) {
-            sub->m0(1);
-        }
+        delete self->unk_0;
         if (flags > 0) {
             __dl__FPv(self);
         }

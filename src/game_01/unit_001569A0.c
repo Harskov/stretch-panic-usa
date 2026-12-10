@@ -1,4 +1,6 @@
 #include "common.h"
+#include "obj_006A6730.h"
+#include "vec.h"
 #include "game_01/pool70.h"
 
 typedef struct Slot {
@@ -36,11 +38,64 @@ void func_00157690(Obj *arg0);
 
 void func_001578C0(Obj270 *p, int i);
 
+typedef struct Obj_00156B40 {
+    u8 unk_0[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    u8 unk_1C[0x40];
+    /* 0x5C */ f32 unk_5C;
+    /* 0x60 */ f32 unk_60;
+} Obj_00156B40;
+
+extern Vec D_006B3890;
+
+extern Vec D_006B38A0;
+
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_001569A0", func_001569A0);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_001569A0", func_00156A70);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_001569A0", func_00156B40);
+/* Probably emits a quad of four corners around the object's position at +0x10:
+   the two global vectors are scaled by half of +0x5C and added or subtracted per corner. */
+void func_00156B40(Obj_00156B40 *arg0)
+{
+    Vec scaled0;
+    Vec scaled1;
+
+    inline_00156B40_4(&scaled0, &D_006B3890, 0.5f * arg0->unk_5C);
+    inline_00156B40_4(&scaled1, &D_006B38A0, 0.5f * arg0->unk_5C);
+
+    func_001250F0(D_006A6730, 4);
+
+    inline_00156B40_3(D_006A6730, 0.5f, 0.5f, 0.5f, arg0->unk_60);
+
+    inline_00156B40(D_006A6730, 0.0f, 1.0f);
+    inline_00156B40_2(D_006A6730,
+                      arg0->unk_10 + (scaled0.x + scaled1.x),
+                      arg0->unk_14 + (scaled0.y + scaled1.y),
+                      arg0->unk_18 + (scaled0.z + scaled1.z));
+
+    inline_00156B40(D_006A6730, 0.0f, 0.0f);
+    inline_00156B40_2(D_006A6730,
+                      arg0->unk_10 + (scaled0.x - scaled1.x),
+                      arg0->unk_14 + (scaled0.y - scaled1.y),
+                      arg0->unk_18 + (scaled0.z - scaled1.z));
+
+    inline_00156B40(D_006A6730, 1.0f, 1.0f);
+    inline_00156B40_2(D_006A6730,
+                      arg0->unk_10 + (-scaled0.x + scaled1.x),
+                      arg0->unk_14 + (-scaled0.y + scaled1.y),
+                      arg0->unk_18 + (-scaled0.z + scaled1.z));
+
+    inline_00156B40(D_006A6730, 1.0f, 0.0f);
+    inline_00156B40_2(D_006A6730,
+                      arg0->unk_10 + (-scaled0.x - scaled1.x),
+                      arg0->unk_14 + (-scaled0.y - scaled1.y),
+                      arg0->unk_18 + (-scaled0.z - scaled1.z));
+
+    func_00125260(D_006A6730);
+}
 
 s32 **func_00156DC0(s32 **self, s16 flags) {
     if (self != 0) {

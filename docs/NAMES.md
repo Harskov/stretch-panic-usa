@@ -13,9 +13,9 @@ Classes of evidence:
 |---|---|
 | Game functions | 2 of 1351 (1349 placeholders, 0 awaiting evidence) |
 | Functions, library included | 598 of 2062 (1464 placeholders, 0 awaiting evidence) |
-| Types | 3 of 363 (360 placeholders, 0 awaiting evidence) |
-| Members the matched code reaches | 97 of 1254 (1157 placeholders, 0 awaiting evidence) |
-| Globals the matched code reaches | 11 of 294 (283 placeholders, 0 awaiting evidence) |
+| Types | 3 of 437 (434 placeholders, 0 awaiting evidence) |
+| Members the matched code reaches | 91 of 1451 (1360 placeholders, 0 awaiting evidence) |
+| Globals the matched code reaches | 11 of 315 (304 placeholders, 0 awaiting evidence) |
 
 ## Functions
 
@@ -640,8 +640,6 @@ Classes of evidence:
 | `Elem_00123370.cursor` | 0x4 | behavioural | cursor — checked: func_00123400 steps it by a constant; func_001234E0 steps it by a constant |
 | `Elem_00131630.count` | 0x0 | behavioural | bound — checked: func_00131630 bounds the index i with it |
 | `Elem_0013AC90.next` | 0x28 | behavioural | self-link — checked: it points to another Elem_0013AC90 |
-| `Elem_0017DBF0.counter_14` | 0x14 | behavioural | counter — checked: func_0017DBF0 steps it by a constant |
-| `Elem_0017DBF0.counter_4` | 0x4 | behavioural | counter — checked: func_0017DBF0 steps it by a constant |
 | `Node@unit_0016BDF0.next` | 0x74 | behavioural | self-link — checked: it points to another Node@unit_0016BDF0 |
 | `Obj1F0.flags` | 0x1D8 | behavioural | mask-test — checked: func_0015BA00 tests it against 0x2 |
 | `Obj4E0.flags` | 0x60 | behavioural | the member's name already given, with the facts that support it — checked: func_0014DF80 tests it against 0x4 |
@@ -700,7 +698,6 @@ Classes of evidence:
 | `Obj_0013BC80.link_68` | 0x68 | behavioural | self-link — checked: it points to another Obj_0013BC80 |
 | `Obj_0013BC80.link_6C` | 0x6C | behavioural | self-link — checked: it points to another Obj_0013BC80 |
 | `Obj_0014DDF0.flags` | 0x60 | behavioural | mask-test — checked: func_0014DDF0 tests it against 0x4000000 |
-| `Obj_0014ED70.counter_570` | 0x570 | behavioural | counter — checked: func_0014ED70 steps it by a constant |
 | `Obj_0014ED70.counter_574` | 0x574 | behavioural | counter — checked: func_0014ED70 steps it by a constant |
 | `Obj_00157CC0.counter` | 0x64 | behavioural | counter — checked: func_00157D60 steps it by a constant |
 | `Obj_00167180.link_A0` | 0xA0 | behavioural | self-link — checked: it points to another Obj_00167180 |
@@ -709,15 +706,12 @@ Classes of evidence:
 | `Obj_00167180.link_AC` | 0xAC | behavioural | self-link — checked: it points to another Obj_00167180 |
 | `Obj_00169930.counter` | 0x140 | behavioural | counter; mask-test — checked: func_00169930 tests it against 0x3; func_00169930 steps it by a constant |
 | `Obj_00169930.flags` | 0x60 | behavioural | mask-test — checked: func_00169930 tests it against 0x10000 |
-| `Obj_0016DE30_2.cursor` | 0x500 | behavioural | cursor — checked: func_0016E4D0 steps it by a constant |
 | `Obj_0017DBF0.counter` | 0x58 | behavioural | counter; mask-test — checked: func_0017DBF0 tests it against 0x1; func_0017DBF0 steps it by a constant |
-| `Obj_006A6730@unit_001666F0.cursor` | 0x500 | behavioural | cursor — checked: func_001667C0 steps it by a constant |
-| `Obj_006A6730@unit_00179E20.cursor` | 0x500 | behavioural | cursor — checked: func_0017BBA0 steps it by a constant |
+| `Obj_006A6730.cursor` | 0x500 | behavioural | func_001667C0, func_0016E4D0 and func_0017BBA0 step the entry by one block to push and back to pop — checked: func_001667C0 steps it by a constant; func_0016E4D0 steps it by a constant; func_0017BBA0 steps it by a constant |
 | `Src@unit_001793C0.v10` | 0x10 |  | no fact the checker can verify supports this name |
 | `Src@unit_001793C0.v20` | 0x20 |  | no fact the checker can verify supports this name |
 | `Src@unit_001793C0.v30` | 0x30 |  | no fact the checker can verify supports this name |
 | `Src_0016D430.flags` | 0x68 | behavioural | mask-test — checked: func_0016D430 tests it against 0x2 |
-| `Sub_001216E0.counter` | 0x38 | behavioural | counter — checked: func_00120E70 steps it by a constant |
 | `Sub_001216E0.flags` | 0x28 | behavioural | mask-test — checked: func_00120DF0 tests it against 0x4 |
 | `Sub_001216E0.flags_24` | 0x24 | behavioural | mask-test — checked: func_00120E70 tests it against 0x1, 0x2 |
 | `Sub_001216E0.flags_2C` | 0x2C | behavioural | mask-test — checked: func_00120E70 tests it against 0x1, 0x2, 0x4, 0x8 |

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game_00/unit_0012DF10.h"
 
 typedef struct Obj_00130A60 {
     Vec unk_0;
@@ -6,19 +7,11 @@ typedef struct Obj_00130A60 {
     f32 unk_14;
 } Obj_00130A60;
 
-f32 func_0012E870();
-
-f32 func_0012E8A0(Vec *arg0);
-
-void func_0012E9A0(Obj_00130A60 *arg0, Vec *arg1, Vec *arg2, f32 arg3);
-
-f32 func_0012E950(Vec *arg0, Vec *arg1);
-
 int func_00130A60(Obj_00130A60 *arg0, Obj_00130A60 *arg1) {
     f32 limit;
 
     limit = arg1->unk_14 + (arg0->unk_14 + 2.0f * arg0->unk_10 * arg1->unk_10);
-    return func_0012E870(arg1, arg0) < limit;
+    return func_0012E870(&arg1->unk_0, &arg0->unk_0) < limit;
 }
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00130A60", func_00130AD0);
@@ -42,7 +35,7 @@ s32 func_00130E10(Obj_00130A60 *arg0, Obj_00130A60 *arg1, void *arg2, Vec *arg3)
     }
     if (!(func_0012E8A0(dst) <= p0->unk_10 + p1->unk_10))
         return 0;
-    func_0012E9A0(p0, dst, &v, p0->unk_10);
+    func_0012E9A0(&p0->unk_0, dst, &v, p0->unk_10);
     dst->w = -func_0012E950(&v, dst);
     return 1;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game_01/obj_006A6988.h"
 #include "game_01/obj1F0.h"
 #include "game_01/actorC4.h"
 #include "game_01/scratchpad.h"
@@ -50,13 +51,6 @@ typedef struct Obj_00159520 {
     u8 unk_00[0x10];
     /* 0x10 */ Quad unk_10;
 } Obj_00159520;
-
-typedef struct Obj_006A6988 {
-    s32 unk_0;
-    s32 unk_4;
-} Obj_006A6988;
-
-extern Obj_006A6988 *D_006A6988;
 
 extern u8 D_006A69D8;
 

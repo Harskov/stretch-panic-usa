@@ -2,7 +2,7 @@
 
 class Sub {
 public:
-    virtual void m0(int);
+    virtual ~Sub();
 };
 
 struct Obj {
@@ -12,11 +12,7 @@ struct Obj {
 
 extern "C" void func_00159EE0(Obj *arg0);
 
-// registers: sub = the object held at unk_B0, called through its vtable
 void func_00159EE0(Obj *arg0)
 {
-    Sub *sub = arg0->unk_B0;
-    if (sub != 0) {
-        sub->m0(1);
-    }
+    delete arg0->unk_B0;
 }

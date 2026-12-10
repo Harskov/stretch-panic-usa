@@ -110,7 +110,20 @@ void func_0013E050(s32 arg0)
     func_0013C420(0x12, (s32)&arg0, 4);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013DE70", func_0013E080);
+s32 func_0013E080(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    Obj_0013E0E0 args;
+    s32 x;
+    s32 y;
+
+    args.unk_0 = arg0;
+    args.unk_4 = arg3;
+    func_0013DF00(arg1, arg2, &x, &y);
+    args.unk_8 = x;
+    args.unk_A = y;
+    func_0013C420(0x14, (s32)&args, 0xC);
+    return arg0;
+}
 
 s32 func_0013E0E0(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "obj_006A6730.h"
 #include "game_00/obj_001211E0.h"
 
 class Obj_006A6988 {
@@ -44,7 +45,6 @@ extern Obj_00546440 D_00546440[];
 extern Obj_005464F0 D_005464F0[];
 extern void *D_006A66E8;
 extern s32 D_006A66F0;
-extern s32 D_006A6730;
 extern Obj_006A6988 *D_006A6988;
 extern u8 D_006A69B8;
 extern u8 D_006A69C0;
@@ -62,8 +62,6 @@ void func_0011FA00(void);
 void func_0011FA50(void);
 void func_00121640(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_001214F0(void *arg0);
-void func_00124080(s32 arg0);
-void func_00124110(s32 arg0);
 void func_00128B90(void);
 void func_00128C00(void);
 void func_00128C40(void);
