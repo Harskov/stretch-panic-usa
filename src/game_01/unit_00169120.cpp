@@ -13,14 +13,14 @@ typedef struct Obj_00169120 {
     /* 0x40 */ Vec unk_40;
     /* 0x50 */ f32 unk_50;
     /* 0x54 */ u8 pad_54[0xC];
-    /* 0x60 */ s32 unk_60;
+    /* 0x60 */ s32 flags;
     /* 0x64 */ u8 pad_64[0x2C];
     /* 0x90 */ f32 unk_90;
     /* 0x94 */ u8 pad_94[4];
     /* 0x98 */ f32 unk_98;
     /* 0x9C */ f32 unk_9C;
-    /* 0xA0 */ s32 unk_A0;
-    /* 0xA4 */ u32 unk_A4;
+    /* 0xA0 */ s32 counter_A0;
+    /* 0xA4 */ u32 counter_A4;
     /* 0xA8 */ u8 pad_A8[8];
     /* 0xB0 */ Vec unk_B0;
     /* 0xC0 */ Vec unk_C0;
@@ -32,7 +32,7 @@ typedef struct Obj_001695A0 {
     /* 0x20 */ u8 pad_20[0x10];
     /* 0x30 */ Vec unk_30;
     /* 0x40 */ u8 pad_40[0x60];
-    /* 0xA0 */ s32 unk_A0;
+    /* 0xA0 */ s32 counter;
     /* 0xA4 */ u8 pad_A4[0xC];
     /* 0xB0 */ Vec unk_B0;
     /* 0xC0 */ Vec unk_C0;
@@ -70,16 +70,16 @@ bool func_00169120(Obj_00169120 *o)
         func_0012E8E0(&o->unk_30, &o->unk_C0);
         inline_00156B40_4(&o->unk_B0, &o->unk_C0, 1.5f * o->unk_90);
     }
-    if (o->unk_A0 != 0) {
+    if (o->counter_A0 != 0) {
         o->unk_98 -= o->unk_9C;
         if (o->unk_98 < 0.0f) {
-            o->unk_60 |= 0x10000;
+            o->flags |= 0x10000;
         }
-    } else if (o->unk_A4 >= 60) {
-        o->unk_A0++;
+    } else if (o->counter_A4 >= 60) {
+        o->counter_A0++;
     }
-    o->unk_A4++;
-    if (o->unk_60 & 0x10000) {
+    o->counter_A4++;
+    if (o->flags & 0x10000) {
         r = false;
     } else {
         r = true;
@@ -111,7 +111,7 @@ int func_001695A0(Obj_001695A0 *arg0, Sub_001695A0 **arg1) {
         func_0012E9E0(&arg0->unk_10, &arg0->unk_C0, &arg0->unk_10,
                       (0.001953125f + a) - b / func_0012E950(&w, &arg0->unk_C0));
         func_0012E9E0(&arg0->unk_30, &w, &arg0->unk_30, 2.0f * func_0012E950(&arg0->unk_30, &w));
-        arg0->unk_A0++;
+        arg0->counter++;
     }
     return 0;
 }

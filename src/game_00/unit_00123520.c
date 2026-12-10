@@ -77,7 +77,7 @@ typedef struct Obj_001243D0 {
 
 typedef struct Obj_00125260 {
     u8 pad_0[0x35C];
-    /* 0x35C */ u32 flags;
+    /* 0x35C */ u32 unk_35C;
     u8 pad_360[0x1D00];
     /* 0x2060 */ u32 unk_2060;
     u8 pad_2064[0xC];
@@ -433,7 +433,7 @@ void func_001250F0(Obj_001250F0 *arg0, s32 arg1)
 
 void func_00125260(Obj_00125260 *arg0)
 {
-    switch (arg0->flags & 7) {
+    switch (arg0->unk_35C & 7) {
     case 0:
         if (arg0->unk_2060 == 0) {
             return;

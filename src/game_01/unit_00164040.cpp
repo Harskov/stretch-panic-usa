@@ -68,7 +68,7 @@ typedef struct Obj_00164100 {
     /* 0x20 */ Vec unk_20;
     u8 pad_30[0x20];
     /* 0x50 */ f32 unk_50;
-    /* 0x54 */ s32 unk_54;
+    /* 0x54 */ s32 counter;
     u8 pad_58[0x8];
     /* 0x60 */ f32 unk_60;
     /* 0x64 */ f32 unk_64;
@@ -97,10 +97,10 @@ s32 func_00164100(Obj_00164100 *o)
     inline_0015A4A0(&o->unk_10.vec0, &o->unk_20);
     o->unk_60 += o->unk_64;
     o->unk_6C = func_0016B6B0(0.8f, 1.4f);
-    if (o->unk_54 <= 0) {
+    if (o->counter <= 0) {
         return 0;
     }
-    o->unk_54--;
+    o->counter--;
     return 1;
 }
 

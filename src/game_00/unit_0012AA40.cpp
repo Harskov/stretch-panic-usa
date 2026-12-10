@@ -68,7 +68,7 @@ public:
 
 struct Obj_0012B260 {
     u8 unk_00[0xB8];
-    u32 unk_B8;
+    /* 0xB8 */ u32 count;
     u8 unk_BC[0x10];
     Sub_0012B260 **unk_CC;
 };
@@ -149,7 +149,7 @@ void func_0012B260(Obj_0012B260 *o)
 {
     u32 i;
 
-    for (i = 0; i < o->unk_B8; i++) {
+    for (i = 0; i < o->count; i++) {
         o->unk_CC[i]->m2();
     }
 }

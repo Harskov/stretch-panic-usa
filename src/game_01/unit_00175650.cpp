@@ -115,7 +115,7 @@ typedef struct Obj_001760D0 {
     /* 0x10 */ Vec unk_10;
     /* 0x20 */ Vec unk_20;
     /* 0x30 */ u8 pad_30[0x24];
-    /* 0x54 */ s32 unk_54;
+    /* 0x54 */ s32 counter;
     /* 0x58 */ f32 unk_58;
     /* 0x5C */ f32 unk_5C;
     /* 0x60 */ f32 unk_60;
@@ -248,7 +248,7 @@ s32 func_001760D0(Obj_001760D0 *arg0)
     inline_0015A4A0(&arg0->unk_10, &arg0->unk_20);
     inline_00156B40_4(&arg0->unk_20, &arg0->unk_20, 0.75f);
 
-    arg0->unk_54++;
+    arg0->counter++;
     arg0->unk_60 *= 1.045f;
     arg0->unk_58 += arg0->unk_5C;
     if (arg0->unk_58 <= 0.00390625f)

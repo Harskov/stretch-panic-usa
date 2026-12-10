@@ -173,7 +173,7 @@ public:
     /* 0x10C */ s32 unk_10C;
     u8 unk_110[0x54];
     /* 0x164 */ s32 unk_164;
-    /* 0x168 */ s32 unk_168;
+    /* 0x168 */ s32 flags;
     u8 unk_16C[0x24];
     /* 0x190 */ s32 unk_190;
 };
@@ -302,7 +302,7 @@ void func_0017BA40(Obj_0017BA40 *arg0);
    one D_001A0880 entry handed over first; then +0x10C and +0x190 go to func_00172D10. */
 void func_0017BA40(Obj_0017BA40 *arg0)
 {
-    if (arg0->unk_168 & 1) {
+    if (arg0->flags & 1) {
         Elem_001A0880 *entry;
         Obj_006A6730 *obj;
         f32 val10;

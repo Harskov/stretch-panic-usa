@@ -77,7 +77,7 @@ public:
 
 struct Obj_00132240 {
     u8 unk_00[4];
-    u32 unk_04;
+    /* 0x04 */ u32 count;
     Sub_00132240 **unk_08;
 };
 
@@ -93,7 +93,7 @@ public:
 
 struct Obj_001322B0 {
     u8 unk_0[4];
-    u32 unk_4;
+    /* 0x04 */ u32 count;
     Sub_001322B0 **unk_8;
 };
 
@@ -110,7 +110,7 @@ public:
 
 struct Obj_00132330 {
     u8 unk_0[4];
-    u32 unk_4;
+    /* 0x04 */ u32 count;
     Sub_00132330 **unk_8;
 };
 
@@ -171,7 +171,7 @@ void func_00132240(Obj_00132240 *o)
 {
     u32 i;
 
-    for (i = 0; i < o->unk_04; i++) {
+    for (i = 0; i < o->count; i++) {
         o->unk_08[i]->m2();
     }
 }
@@ -180,7 +180,7 @@ void func_001322B0(Obj_001322B0 *o, s32 arg1)
 {
     u32 i;
 
-    for (i = 0; i < o->unk_4; i++) {
+    for (i = 0; i < o->count; i++) {
         o->unk_8[i]->m3(arg1);
     }
 }
@@ -189,7 +189,7 @@ void func_00132330(Obj_00132330 *arg0, s32 arg1)
 {
     u32 i;
 
-    for (i = 0; i < arg0->unk_4; i++) {
+    for (i = 0; i < arg0->count; i++) {
         arg0->unk_8[i]->m4(arg1);
     }
 }

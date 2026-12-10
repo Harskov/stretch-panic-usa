@@ -12,7 +12,7 @@ public:
 class Elem_0016C720 : public Obj_0016C720 {
 public:
     unsigned char unk_04[0x44];
-    Elem_0016C720 *unk_48;
+    Elem_0016C720 *next;
 };
 
 extern Elem_0016C720 *D_006B3880;
@@ -23,7 +23,7 @@ int func_0016C720(int arg0, int arg1)
 {
     Elem_0016C720 *p;
 
-    for (p = D_006B3880; p != 0; p = p->unk_48) {
+    for (p = D_006B3880; p != 0; p = p->next) {
         p->m4(arg1);
     }
     return 0;

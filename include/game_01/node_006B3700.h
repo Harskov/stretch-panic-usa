@@ -14,7 +14,7 @@ public:
 class Node : public Obj_0016C690 {
 public:
     unsigned char unk_04[0x38];
-    Node *unk_3C;
+    Node *next;
 };
 
 extern Node *D_006B3700[];

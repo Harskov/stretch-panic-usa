@@ -40,7 +40,7 @@ typedef struct Obj {
     Quad unk_30;
     Quad unk_40;
     u8 unk_50[0x10];
-    u32 unk_60;
+    /* 0x60 */ u32 flags_60;
     u32 unk_64;
     u32 unk_68;
     u8 unk_6C[0x24];
@@ -51,12 +51,12 @@ typedef struct Obj {
     Quad unk_180;
     f32 unk_190;
     u8 unk_194[0x2C];
-    s32 unk_1C0;
+    /* 0x1C0 */ s32 counter_1C0;
     s32 unk_1C4;
     s32 unk_1C8;
     s32 unk_1CC;
     s32 unk_1D0;
-    s32 unk_1D4;
+    /* 0x1D4 */ s32 counter_1D4;
     /* 0x1D8 */ u32 flags;
     u8 unk_1DC[0x14];
     Quad unk_1F0;
@@ -143,7 +143,7 @@ bool func_0015A4A0(Obj *arg0)
         arg0->unk_1C8 = arg0->unk_1C4;
         arg0->unk_1CC = 0;
         arg0->unk_1D0 = 0;
-        arg0->unk_1D4 = 0;
+        arg0->counter_1D4 = 0;
     }
 
     switch (arg0->unk_1C4) {
@@ -157,7 +157,7 @@ bool func_0015A4A0(Obj *arg0)
         func_0015B2C0(arg0, &quad0, &quad1);
         break;
     }
-    arg0->unk_1D4++;
+    arg0->counter_1D4++;
 
     func_0012E9E0(&quad0.vec0, &arg0->unk_30.vec0, &quad0.vec0, 0.0625f);
     func_0012E9E0(&quad1.vec0, &arg0->unk_40.vec0, &quad1.vec0, 0.25f);
@@ -171,17 +171,17 @@ bool func_0015A4A0(Obj *arg0)
     // pi / 32 per step
     arg0->unk_190 += 3.14159265f / 32.0f;
 
-    if ((arg0->unk_1D4 & 3) == 0) {
+    if ((arg0->counter_1D4 & 3) == 0) {
         s32 sel;
         void *mem;
 
         func_0012E9A0(&arg0->unk_10.vec0, &arg0->unk_170.vec0, &quad2.vec0, -0.5f);
-        sel = (arg0->unk_1C0 & 1) ? 0 : 3;
+        sel = (arg0->counter_1C0 & 1) ? 0 : 3;
         mem = __nw__FUi(0x80);
         if (mem != 0) {
             func_00163A90(mem, &quad2, 1, sel, 3, 12, 0.5f);
         }
-        arg0->unk_1C0++;
+        arg0->counter_1C0++;
     }
 
     if (arg0->flags & 1) {
@@ -199,8 +199,8 @@ bool func_0015A4A0(Obj *arg0)
     }
 
     func_0016BE10(arg0->unk_260);
-    arg0->unk_60 &= ~0x06080000;
-    return !(arg0->unk_60 & 0x10000);
+    arg0->flags_60 &= ~0x06080000;
+    return !(arg0->flags_60 & 0x10000);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00159F10", func_0015A780);
@@ -285,11 +285,11 @@ s32 func_0015B540(Obj *arg0, ObjC8 *arg1)
         arg0->unk_10 = arg0->unk_1F0;
         arg0->unk_30 = arg0->unk_200;
         if (arg1->unk_C4->unk_54 == 4) {
-            arg0->unk_60 |= 0x80000;
+            arg0->flags_60 |= 0x80000;
         }
         zero = 0.0f;
         if (out != zero || (arg0->flags & 2)) {
-            arg0->unk_60 |= 0x80000;
+            arg0->flags_60 |= 0x80000;
         }
         return 1;
     }

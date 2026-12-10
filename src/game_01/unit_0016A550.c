@@ -29,7 +29,7 @@ typedef struct Obj_0016A550 {
     /* 0x180 */ s32 unk_180;
     u8 pad_184[4];
     /* 0x188 */ s32 unk_188;
-    /* 0x18C */ u32 unk_18C;
+    /* 0x18C */ u32 counter;
     u8 pad_190[4];
     /* 0x194 */ f32 unk_194;
 } Obj_0016A550;
@@ -38,7 +38,7 @@ void func_0012D430(void *a);
 
 void func_0012DBA0(void *a, f32 x, f32 y, f32 z);
 
-/* Runs the stage that unk_188 selects and counts its calls in unk_18C: unk_194 moves a quarter
+/* Runs the stage that unk_188 selects and counts its calls in counter: unk_194 moves a quarter
    of the way to 1.5, then to 1.0, while unk_40 is added to unk_20. After 16 calls the second
    stage sets unk_180 and writes the block at +0xA0 instead. */
 void func_0016A550(Obj_0016A550 *arg0) {
@@ -46,27 +46,27 @@ void func_0016A550(Obj_0016A550 *arg0) {
     case 0:
         /* pi / 2 */
         arg0->unk_40.z = 1.5707964f;
-        arg0->unk_18C = 0;
+        arg0->counter = 0;
         arg0->unk_188++;
         /* fallthrough */
     case 1:
-        if (arg0->unk_18C >= 8) {
-            arg0->unk_18C = 0;
+        if (arg0->counter >= 8) {
+            arg0->counter = 0;
             arg0->unk_188++;
         } else {
             arg0->unk_194 += 0.25f * (1.5f - arg0->unk_194);
-            arg0->unk_18C++;
+            arg0->counter++;
         }
         break;
     case 2:
-        if (arg0->unk_18C >= 16) {
+        if (arg0->counter >= 16) {
             arg0->unk_180 = 1;
             func_0012D430(arg0->unk_A0);
             func_0012DBA0(arg0->unk_A0, arg0->unk_20.x, arg0->unk_20.y, arg0->unk_20.z);
             return;
         }
         arg0->unk_194 += 0.25f * (1.0f - arg0->unk_194);
-        arg0->unk_18C++;
+        arg0->counter++;
         break;
     }
 

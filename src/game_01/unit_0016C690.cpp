@@ -7,7 +7,7 @@ extern "C" void func_0016C690(void)
     Node *p;
 
     for (i = 0; i < 0x5F; i++) {
-        for (p = D_006B3700[i]; p != 0; p = p->unk_3C) {
+        for (p = D_006B3700[i]; p != 0; p = p->next) {
             p->m3();
         }
     }

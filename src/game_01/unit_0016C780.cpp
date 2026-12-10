@@ -31,7 +31,7 @@ void func_0016C790(s32 arg0, s32 arg1, s32 arg2)
             } else {
                 inline_00178990(D_006A6730, D_006A6730->unk_360 & ~0x800);
             }
-            for (; p != 0; p = p->unk_3C) {
+            for (; p != 0; p = p->next) {
                 p->m2();
             }
         }

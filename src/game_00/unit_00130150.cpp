@@ -20,7 +20,7 @@ typedef struct Elem_00130230 {
 } Elem_00130230;
 
 typedef struct Sub_00130230 {
-    /* 0x00 */ s32 unk_0;
+    /* 0x00 */ s32 count;
     /* 0x04 */ Elem_00130230 *unk_4;
 } Sub_00130230;
 
@@ -131,7 +131,7 @@ s32 func_00130230(Obj_00130230 *arg0, Vec *arg1)
 {
     s32 i;
 
-    for (i = 0; i < arg0->unk_8->unk_0; i++) {
+    for (i = 0; i < arg0->unk_8->count; i++) {
         if (!(func_0012E970(arg1, &arg0->unk_8->unk_4[i].unk_0) <= 0.0f)) {
             return 0;
         }

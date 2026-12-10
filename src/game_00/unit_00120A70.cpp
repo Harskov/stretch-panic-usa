@@ -26,7 +26,7 @@ public:
     virtual void m0();
     virtual void m1();
     /* 0x04 */ u8 unk_4[8];
-    /* 0x0C */ Sub_001214F0 *unk_C;
+    /* 0x0C */ Sub_001214F0 *next;
 };
 
 typedef struct Obj_001216E0 {
@@ -422,7 +422,7 @@ void func_001214F0(Obj_001216E0 *o)
         }
     }
 
-    for (p = o->unk_18; p != 0; p = p->unk_C) {
+    for (p = o->unk_18; p != 0; p = p->next) {
         p->m1();
     }
 }

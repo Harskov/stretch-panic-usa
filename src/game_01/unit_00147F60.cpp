@@ -35,7 +35,7 @@ typedef struct Obj_006A6D10 {
 
 typedef struct Obj_001494C0 {
     /* 0x000 */ u8 pad_0[0x60];
-    /* 0x060 */ s32 unk_60;
+    /* 0x060 */ s32 flags;
     /* 0x064 */ u8 pad_64[0x54];
     /* 0x0B8 */ f32 unk_B8;
     /* 0x0BC */ u8 pad_BC[0x8C];
@@ -55,7 +55,7 @@ typedef struct Obj_001494C0 {
     /* 0x38C */ f32 unk_38C;
     /* 0x390 */ u8 unk_390;
     /* 0x391 */ u8 pad_391[0xDF];
-    /* 0x470 */ s32 unk_470;
+    /* 0x470 */ s32 counter;
     /* 0x474 */ u8 pad_474[0xD0];
     /* 0x544 */ Obj_0014954C *unk_544;
     /* 0x548 */ u8 pad_548[0x24];
@@ -96,18 +96,18 @@ void func_001494C0(Obj_001494C0 *o)
         o->unk_390 = 1;
         o->unk_544->unk_2E4 |= 2;
         o->unk_360 = 0;
-        if (D_00555DC0[o->unk_470 & 7] != -1) {
+        if (D_00555DC0[o->counter & 7] != -1) {
             o->unk_56C->unk_60->unk_58 = 0.8f;
             sub = o->unk_56C;
             sub->unk_60->unk_40 = func_0013DF50(sub->unk_60->unk_40, D_006A6D10->unk_4,
-                                                D_00555DC0[o->unk_470 & 7], sub->unk_60->unk_44,
+                                                D_00555DC0[o->counter & 7], sub->unk_60->unk_44,
                                                 sub->unk_60->unk_4C, sub->unk_60->unk_48);
         }
-        o->unk_470++;
+        o->counter++;
         o->unk_370++;
         break;
     case 1:
-        if (o->unk_60 & 1)
+        if (o->flags & 1)
             o->unk_364 = o->unk_36C;
         break;
     }
@@ -115,7 +115,7 @@ void func_001494C0(Obj_001494C0 *o)
     if (func_0014E120(o) != 0)
         return;
 
-    flags = o->unk_60;
+    flags = o->flags;
     if (flags & 8) {
         o->unk_364 = 0x12;
         return;

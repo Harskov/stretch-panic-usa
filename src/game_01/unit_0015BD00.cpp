@@ -26,7 +26,7 @@ public:
     u8 unk_4[0x54];
     s32 unk_58;
     u8 unk_5C[0x34];
-    Node_0015BD00 *unk_90;
+    Node_0015BD00 *next;
 };
 
 extern Node_0015BD00 *D_006A6CF0;
@@ -39,7 +39,7 @@ s32 func_0015BD00(Obj_0015BD00 *arg0, u128 *arg1)
 {
     Node_0015BD00 *node;
 
-    for (node = D_006A6CF0; node != 0; node = node->unk_90) {
+    for (node = D_006A6CF0; node != 0; node = node->next) {
         if (arg0->unk_A4 == node->unk_58) {
             *arg1 = node->m10()->unk_10;
             return 1;

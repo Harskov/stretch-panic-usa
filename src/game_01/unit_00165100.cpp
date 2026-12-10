@@ -7,7 +7,7 @@ typedef struct Obj_00165090 {
     unsigned char unk_04[0xC];
     /* 0x10 */ Vec unk_10;
     unsigned char unk_20[0x30];
-    /* 0x50 */ s32 unk_50;
+    /* 0x50 */ s32 counter;
     /* 0x54 */ f32 unk_54;
     unsigned char unk_58[0x28];
     /* 0x80 */ s32 unk_80;
@@ -48,6 +48,6 @@ s32 func_00165100(Obj_00165090 *self)
         }
         e++;
     }
-    self->unk_50--;
-    return self->unk_50 > 0;
+    self->counter--;
+    return self->counter > 0;
 }
