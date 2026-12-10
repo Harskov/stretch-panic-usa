@@ -3,6 +3,8 @@
 #include "vec.h"
 #include "game_01/obj_006A6B80.h"
 
+extern "C" {
+
 typedef struct Obj_00169120 {
     /* 0x00 */ u8 pad_0[0x10];
     /* 0x10 */ Vec unk_10;
@@ -23,8 +25,6 @@ typedef struct Obj_00169120 {
     /* 0xB0 */ Vec unk_B0;
     /* 0xC0 */ Vec unk_C0;
 } Obj_00169120;
-
-extern "C" {
 
 typedef struct Obj_001695A0 {
     /* 0x00 */ u8 pad_0[0x10];
