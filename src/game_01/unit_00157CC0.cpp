@@ -2,6 +2,7 @@
 #include "obj_006A6730.h"
 #include "game_01/pool70.h"
 #include "game_01/unit_00157CC0.h"
+#include "vec.h"
 
 extern "C" {
 
@@ -104,6 +105,12 @@ typedef struct Obj_001585F0 {
 
 extern "C" Obj_001585F0 *func_001585F0(Obj_001585F0 *self, s16 flags);
 
+f32 cosf(f32);
+
+f32 sinf(f32);
+
+void func_0012C950(Vec *m, Vec *v);
+
 Obj_00157CC0 *func_00157CC0(Obj_00157CC0 *self, Src10 *src)
 {
     s32 i;
@@ -177,7 +184,53 @@ void func_001580D0(Obj270 *p, int i) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00157CC0", func_00158130);
+/* Emits a square of four corners around slot i, whose centre is the owner's position at +0x10
+   plus the slot's vector at +0x10. The square's two half-sides are turned by the slot's angle at
+   +0x28, put through the matrix at cursor[1] of D_006A6730 and scaled by +0x20 times +0x54. */
+void func_00158130(Obj270 *p, s32 i)
+{
+    Vec axis0;
+    Vec axis1;
+    Vec centre;
+
+    inline_00157920(&axis0, cosf(p->unk_70[i].unk_28), sinf(p->unk_70[i].unk_28), 0.0f, 0.0f);
+    inline_00157920(&axis1, -axis0.y, axis0.x, 0.0f, 0.0f);
+    func_0012C950((Vec *)D_006A6730->cursor[1], &axis0);
+    func_0012C950((Vec *)D_006A6730->cursor[1], &axis1);
+    inline_00156B40_4(&axis0, &axis0, p->unk_70[i].unk_20 * p->unk_54);
+    inline_00156B40_4(&axis1, &axis1, p->unk_70[i].unk_20 * p->unk_54);
+    inline_00157920_2(&centre, &p->unk_10, &p->unk_70[i].unk_10);
+
+    func_001250F0(D_006A6730, 4);
+
+    inline_00156B40_3(D_006A6730, 0.6f, 0.5f, 0.5f, p->unk_70[i].unk_30 * p->unk_58);
+
+    inline_00156B40(D_006A6730, 1.0f, 0.0f);
+    inline_00156B40_2(D_006A6730,
+                      centre.x + (-axis0.x - axis1.x),
+                      centre.y + (-axis0.y - axis1.y),
+                      centre.z + (-axis0.z - axis1.z));
+
+    inline_00156B40(D_006A6730, 1.0f, 1.0f);
+    inline_00156B40_2(D_006A6730,
+                      centre.x + (-axis0.x + axis1.x),
+                      centre.y + (-axis0.y + axis1.y),
+                      centre.z + (-axis0.z + axis1.z));
+
+    inline_00156B40(D_006A6730, 0.0f, 0.0f);
+    inline_00156B40_2(D_006A6730,
+                      centre.x + (axis0.x - axis1.x),
+                      centre.y + (axis0.y - axis1.y),
+                      centre.z + (axis0.z - axis1.z));
+
+    inline_00156B40(D_006A6730, 0.0f, 1.0f);
+    inline_00156B40_2(D_006A6730,
+                      centre.x + (axis0.x + axis1.x),
+                      centre.y + (axis0.y + axis1.y),
+                      centre.z + (axis0.z + axis1.z));
+
+    func_00125260(D_006A6730);
+}
 
 s32 **func_00158470(s32 **self, s16 flags) {
     if (self != 0) {

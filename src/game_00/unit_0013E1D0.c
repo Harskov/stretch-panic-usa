@@ -41,6 +41,11 @@ void func_0013FD20(Obj_0013E530 *o);
 
 void func_00141000(Obj_0013E530 *o);
 
+typedef struct Obj_0013E630 {
+    /* 0x000 */ u8 pad_0[0x230];
+    /* 0x230 */ Elem_006A6730 unk_230;
+} Obj_0013E630;
+
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013E1D0", func_0013E1D0);
 
 // probably a destructor written out by hand: the table word is reset, the parts are torn
@@ -88,7 +93,13 @@ void func_0013E530(Obj_0013E530 *o)
 void func_0013E620(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013E1D0", func_0013E630);
+/* copies the top block of the selected stack of D_006A6730 into the object when arg1 is 3 */
+void func_0013E630(Obj_0013E630 *o, s32 arg1)
+{
+    if (arg1 == 3) {
+        o->unk_230 = *D_006A6730->cursor[D_006A6730->unk_378];
+    }
+}
 
 void func_0013E690(Obj_0013E690 *o)
 {

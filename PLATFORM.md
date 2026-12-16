@@ -307,8 +307,8 @@ Every function whose code carries COP2 instructions, matched or not. The matched
 | `func_00156B40` | matched | platform | lqc2, qmtc2.ni, sqc2, vmulx.xyz |
 | `func_00157070` | asm | platform | lqc2, qmtc2.ni, sqc2, vadd.xyz, vmulx.xyz |
 | `func_001571D0` | wip | platform | lqc2, qmtc2.ni, sqc2, vmulx.xyz |
-| `func_00157920` | asm | platform | lqc2, qmtc2.ni, sqc2, vadd.xyz, vmulx.xyz |
-| `func_00158130` | asm | platform | lqc2, qmtc2.ni, sqc2, vadd.xyz, vmulx.xyz |
+| `func_00157920` | matched | platform | lqc2, qmtc2.ni, sqc2, vadd.xyz, vmulx.xyz |
+| `func_00158130` | matched | platform | lqc2, qmtc2.ni, sqc2, vadd.xyz, vmulx.xyz |
 | `func_00158C80` | asm | platform | lqc2, sqc2, vadd.xyz |
 | `func_00159430` | asm | platform | lqc2, sqc2, vopmsub.xyz, vopmula.xyz, vsub.xyz |
 | `func_00159920` | asm | platform | lqc2, sqc2, vsub.xyz |
@@ -321,7 +321,7 @@ Every function whose code carries COP2 instructions, matched or not. The matched
 | `func_0015BE80` | asm | platform | lqc2, sqc2, vadd.xyz |
 | `func_0015C480` | wip | platform | lqc2, qmtc2.ni, sqc2, vadd.xyz, vmulx.xyz, vsub.xyz |
 | `func_0015CD50` | asm | platform | lqc2, sqc2, vadd.xyz |
-| `func_0015D850` | asm | platform | lqc2, qmtc2.ni, sqc2, vmulx.xyz |
+| `func_0015D850` | wip | platform | lqc2, qmtc2.ni, sqc2, vmulx.xyz |
 | `func_0015D9C0` | matched | platform | lqc2, sqc2, vsub.xyz |
 | `func_0015DA40` | asm | platform | lqc2, qmtc2.ni, sqc2, vmulx.xyz |
 | `func_0015DC70` | asm | platform | lqc2, qmtc2.ni, sqc2, vadd.xyz, vmulx.xyz |

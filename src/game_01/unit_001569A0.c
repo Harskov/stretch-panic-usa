@@ -22,7 +22,7 @@ typedef struct Slot_00157650 {
     unsigned char unk_00[0x40];
 } Slot_00157650;
 
-extern void func_00157920(Obj *arg0, s32 arg1);
+extern void func_00157920(Obj270 *p, s32 i);
 
 extern s32 D_0069C910;
 
@@ -51,6 +51,12 @@ typedef struct Obj_00156B40 {
 extern Vec D_006B3890;
 
 extern Vec D_006B38A0;
+
+f32 cosf(f32);
+
+f32 sinf(f32);
+
+void func_0012C950(Vec *m, Vec *v);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_001569A0", func_001569A0);
 
@@ -153,14 +159,14 @@ s32 func_00157550(Obj *arg0)
     return 1;
 }
 
-void func_001575E0(Obj *arg0)
+void func_001575E0(Obj270 *p)
 {
     s32 i;
 
-    if (arg0->unk_50 != 0) {
+    if (p->unk_50 != 0) {
         for (i = 0; i < 8; i++) {
-            if (arg0->unk_70[i].unk_00 != 0) {
-                func_00157920(arg0, i);
+            if (p->unk_70[i].unk_0 != 0) {
+                func_00157920(p, i);
             }
         }
     }
@@ -189,7 +195,53 @@ void func_001578C0(Obj270 *p, int i) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_001569A0", func_00157920);
+/* Emits a square of four corners around slot i, whose centre is the owner's position at +0x10
+   plus the slot's vector at +0x10. The square's two half-sides are turned by the slot's angle at
+   +0x28, put through the matrix at cursor[1] of D_006A6730 and scaled by +0x20 times +0x54. */
+void func_00157920(Obj270 *p, s32 i)
+{
+    Vec axis0;
+    Vec axis1;
+    Vec centre;
+
+    inline_00157920(&axis0, cosf(p->unk_70[i].unk_28), sinf(p->unk_70[i].unk_28), 0.0f, 0.0f);
+    inline_00157920(&axis1, -axis0.y, axis0.x, 0.0f, 0.0f);
+    func_0012C950((Vec *)D_006A6730->cursor[1], &axis0);
+    func_0012C950((Vec *)D_006A6730->cursor[1], &axis1);
+    inline_00156B40_4(&axis0, &axis0, p->unk_70[i].unk_20 * p->unk_54);
+    inline_00156B40_4(&axis1, &axis1, p->unk_70[i].unk_20 * p->unk_54);
+    inline_00157920_2(&centre, &p->unk_10, &p->unk_70[i].unk_10);
+
+    func_001250F0(D_006A6730, 4);
+
+    inline_00156B40_3(D_006A6730, 0.6f, 0.5f, 0.5f, p->unk_70[i].unk_30 * p->unk_58);
+
+    inline_00156B40(D_006A6730, 1.0f, 0.0f);
+    inline_00156B40_2(D_006A6730,
+                      centre.x + (-axis0.x - axis1.x),
+                      centre.y + (-axis0.y - axis1.y),
+                      centre.z + (-axis0.z - axis1.z));
+
+    inline_00156B40(D_006A6730, 1.0f, 1.0f);
+    inline_00156B40_2(D_006A6730,
+                      centre.x + (-axis0.x + axis1.x),
+                      centre.y + (-axis0.y + axis1.y),
+                      centre.z + (-axis0.z + axis1.z));
+
+    inline_00156B40(D_006A6730, 0.0f, 0.0f);
+    inline_00156B40_2(D_006A6730,
+                      centre.x + (axis0.x - axis1.x),
+                      centre.y + (axis0.y - axis1.y),
+                      centre.z + (axis0.z - axis1.z));
+
+    inline_00156B40(D_006A6730, 0.0f, 1.0f);
+    inline_00156B40_2(D_006A6730,
+                      centre.x + (axis0.x + axis1.x),
+                      centre.y + (axis0.y + axis1.y),
+                      centre.z + (axis0.z + axis1.z));
+
+    func_00125260(D_006A6730);
+}
 
 s32 **func_00157C60(s32 **self, s16 flags) {
     if (self != 0) {
