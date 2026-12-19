@@ -38,7 +38,44 @@ typedef struct Obj_00122360 {
     /* 0x14 */ s32 unk_14;
 } Obj_00122360;
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_00122260", func_00122260);
+typedef struct Obj_00122260 {
+    /* 0x00 */ s32 *unk_0;
+    u8 unk_4[0xC];
+    /* 0x10 */ s32 *unk_10;
+    u8 unk_14[0x4C];
+    /* 0x60 */ s32 *unk_60;
+    u8 unk_64[0x4C];
+    /* 0xB0 */ s32 *unk_B0;
+    u8 unk_B4[0x4C];
+    /* 0x100 */ s32 *unk_100;
+} Obj_00122260;
+
+extern s32 D_0069C1F0;
+
+/* probably a destructor: resets the five table pointers at +0x100, +0xB0, +0x60, +0x10 and +0x0 to
+   the tables of their classes, then frees the object when arg1 is positive */
+Obj_00122260 *func_00122260(Obj_00122260 *arg0, s16 arg1)
+{
+    if (arg0 != 0) {
+        arg0->unk_0 = &D_0069C1F0;
+        if (&arg0->unk_100 != 0) {
+            arg0->unk_100 = &D_0069C1E0;
+        }
+        if (&arg0->unk_B0 != 0) {
+            arg0->unk_B0 = &D_0069C200;
+        }
+        if (&arg0->unk_60 != 0) {
+            arg0->unk_60 = &D_0069C200;
+        }
+        if (&arg0->unk_10 != 0) {
+            arg0->unk_10 = &D_0069C200;
+        }
+        if (arg1 > 0) {
+            __dl__FPv(arg0);
+        }
+    }
+    return arg0;
+}
 
 s32 **func_00122310(s32 **arg0, s16 arg1)
 {

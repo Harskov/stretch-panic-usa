@@ -8,7 +8,7 @@
 
 /* +0x230, +0x240 and +0x250 are copied whole from +0x190..+0x1B0 and then have their
    fourth lane set to 1.0, and +0x270 is cleared lane by lane and then copied whole to
-   +0x280, so those four fields are reached at two widths: unions. */
+   +0x280, so those fields are reached at two widths: unions. */
 typedef struct Obj2F4 {
     u8 unk_00[0x190];
     u128 unk_190;
@@ -20,7 +20,7 @@ typedef struct Obj2F4 {
     Quad unk_250;
     u8 unk_260[0x10];
     Quad unk_270;
-    u128 unk_280;
+    Quad unk_280;
     u8 unk_290[0x64];
     u8 unk_2F4;
 } Obj2F4;
@@ -35,19 +35,19 @@ typedef struct Obj130 {
     f32 unk_130;
 } Obj130;
 
-extern void func_0016D9F0(Obj2F4 *o);
+extern void func_0016D9F0(Obj2F4 *o, Vec *arg1);
 
 s32 func_00172A80(s32 arg0);
 
-void func_0016D830(Obj2F4 *o)
+void func_0016D830(Obj2F4 *o, Vec *arg1)
 {
-    func_0016D9F0(o);
+    func_0016D9F0(o, arg1);
     o->unk_2F4 = 0;
     o->unk_270.vec0.x = 0.0f;
     o->unk_270.vec0.y = 0.0f;
     o->unk_270.vec0.z = 0.0f;
     o->unk_270.vec0.w = 0.0f;
-    o->unk_280 = o->unk_270.unk_0;
+    o->unk_280 = o->unk_270;
     o->unk_230.unk_0 = o->unk_190;
     o->unk_240.unk_0 = o->unk_1A0;
     o->unk_250.unk_0 = o->unk_1B0;
@@ -76,7 +76,28 @@ INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016D830", func_0016DA20);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016D830", func_0016DAA0);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016D830", func_0016DB10);
+/* out = arg1 - arg2 (xyz); the float func_0012E950 returns for +0x230 and out is
+   clamped to [-arg4, arg4] with the R5900's min.s/max.s and added to +0x284, then
+   +0x270 is updated from +0x250 by arg5 */
+void func_0016DB10(Obj2F4 *o, register Vec *arg1, register Vec *arg2, register Vec *arg3, register f32 arg4, f32 arg5) {
+    register f32 v;
+    register f32 lo;
+
+    asm {
+        lqc2 vf1, 0(arg1)
+        lqc2 vf2, 0(arg2)
+        vsub.xyz vf1, vf1, vf2
+        sqc2 vf1, 0(arg3)
+    }
+    v = func_0012E950(&o->unk_230.vec0, arg3);
+    lo = -arg4;
+    asm {
+        min.s v, arg4, v
+        max.s v, lo, v
+    }
+    o->unk_280.vec0.y += v;
+    func_0012E9A0(&o->unk_270.vec0, &o->unk_250.vec0, &o->unk_270.vec0, arg5);
+}
 
 /* The cross product of +0x250 with the vector func_0012E8E0 derives from +0x260 feeds
    +0x280; +0x270 is then stepped from +0x250 by the second factor. */
@@ -95,7 +116,7 @@ void func_0016DBA0(Obj2F4 *o, f32 arg1, f32 arg2) {
             sqc2 vf3, 0(q)
         }
     }
-    func_0012E9A0((Vec *)&o->unk_280, &v, (Vec *)&o->unk_280, arg1);
+    func_0012E9A0(&o->unk_280.vec0, &v, &o->unk_280.vec0, arg1);
     func_0012E9A0(&o->unk_270.vec0, &o->unk_250.vec0, &o->unk_270.vec0, arg2);
 }
 

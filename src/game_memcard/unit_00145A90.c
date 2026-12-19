@@ -1,5 +1,7 @@
 #include "common.h"
+#include "game_memcard/unit_00145A90.h"
 #include "game_memcard/unit_00146FD0.h"
+#include "game_memcard/unit_00147EE0.h"
 
 extern s32 D_006AEE70;
 
@@ -70,6 +72,10 @@ void func_00146D00(void);
 void func_00146D80(void);
 
 void func_00146E90(void);
+
+extern char D_0069BDE0[];
+
+extern s32 D_006AF080;
 
 void func_00145A90(s32 arg0)
 {
@@ -217,7 +223,79 @@ void func_00145FC0(void)
     D_006AEEF0++;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_memcard/unit_00145A90", func_00146060);
+/* Steps a five-stage sequence kept in D_006AEF88, one call per stage; a call returning 0
+   advances the stage. Returns -1 while the sequence is still running, otherwise a code
+   (probably the failing stage, or 0 at the end) and resets the stage words. */
+s32 func_00146060(const char *arg0, const void *arg1, s32 arg2)
+{
+    s32 result;
+    s32 v;
+
+    result = -1;
+    switch (D_006AEF88) {
+    case 0:
+        D_006AEF00 = 1;
+        switch (func_00147DC0(arg0, arg2)) {
+        case 0:
+            D_006AEF88 = 1;
+            break;
+        case 8:
+            result = 8;
+            break;
+        case -3:
+            result = -3;
+            break;
+        }
+        break;
+    case 1:
+        switch (func_00147F50(D_0069BDE0)) {
+        case 0:
+            D_006AEF88 = 2;
+            break;
+        case -3:
+            result = 2;
+            break;
+        }
+        break;
+    case 2:
+        v = func_00147EE0();
+        D_006AF080 = v;
+        switch (v) {
+        case 0:
+            D_006AEF88 = 3;
+            break;
+        case -3:
+            result = 3;
+            break;
+        }
+        break;
+    case 3:
+        switch (func_00147EF0(D_006AF080, arg1, arg2)) {
+        case 0:
+            D_006AEF88 = 4;
+            break;
+        case -3:
+            result = 5;
+            break;
+        }
+        break;
+    case 4:
+        switch (func_00147F20(D_006AF080)) {
+        case 0:
+            result = 0;
+            break;
+        case -3:
+            result = 6;
+            break;
+        }
+        break;
+    }
+    if (result != -1) {
+        D_006AEF88 = 0;
+        D_006AEF00 = 0;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_memcard/unit_00145A90", func_00146230);
 

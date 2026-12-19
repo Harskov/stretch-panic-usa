@@ -5,8 +5,8 @@
    both: each sets bit 0x04000000 of the word at +0x60, stores an s32 at +0x410
    and an f32 at +0x414, and writes a discriminator byte at +0x418 (0 in
    func_00151460, 1 in func_001514A0) before filling the 16 bytes at +0x420. The
-   two functions are the two variants of one initialisation on one layout. No
-   function reaches +0x00..+0x5F, +0x64..+0x40F or +0x419..+0x41F.
+   two functions are the two variants of one initialisation on one layout. func_00151730
+   passes its object to func_00151460 and writes the pair at +0x364.
 
    The 16 bytes at +0x420 are reached at two widths, so the field is a union:
    func_00151460 writes the four words separately (0, 0, 0, 1.0f) and
@@ -30,7 +30,10 @@ typedef union Quad420 {
 typedef struct Obj430 {
     u8 unk_00[0x60];
     u32 unk_60;
-    u8 unk_64[0x3AC];
+    u8 unk_64[0x300];
+    /* 0x364 */ s32 unk_364;
+    /* 0x368 */ s32 unk_368;
+    u8 unk_36C[0xA4];
     s32 unk_410;
     f32 unk_414;
     u8 unk_418;

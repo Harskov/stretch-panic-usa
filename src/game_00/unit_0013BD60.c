@@ -46,7 +46,9 @@ void func_0013DEA0();
 
 void func_0013E1A0();
 
-s32 func_0013C6D0();
+s32 func_0013C6D0(char *arg0, s32 *arg1, s32 *arg2);
+
+void func_0013C7A0(s32 arg0);
 
 char *strcpy(char *dst, const char *src);
 
@@ -70,7 +72,7 @@ void func_0013BE60();
 
 void func_0013DE00();
 
-void func_0013DE20();
+s32 func_0013DE20(s32 *args);
 
 extern s32 D_006AED78;
 
@@ -81,6 +83,10 @@ extern u8 D_006A6D40[2][0x4000];
 int sceSifCallRpc(int *rd, unsigned int fno, unsigned int mode, void *send, int ssize, void *receive, int rsize, void *end_func, void *end_para);
 
 void func_0013C420(s32, s32, s32);
+
+extern s32 D_001BEE10[];
+
+extern s32 D_001BEE14;
 
 /* builds the 0x80-byte object (func_0013BE60 is probably its constructor), resets the
    unit's state words, then passes arg0 * 4 to func_001006F0, probably an allocation;
@@ -99,7 +105,7 @@ void func_0013BD60(s32 arg0)
     D_006A6D10 = func_001006F0((s32)((s64)arg0 * 4));
 }
 
-void func_0013BDF0(s32 arg0, s32 arg1, s32 arg2)
+void func_0013BDF0(char *arg0, s32 arg1, s32 arg2)
 {
     func_0013DE70(arg1);
     func_0013DEA0(arg2);
@@ -244,7 +250,7 @@ int func_0013C590(s32 arg0, s32 *arg1)
     return 0;
 }
 
-void func_0013C620(char *arg0, s32 *arg1, s32 arg2)
+s32 func_0013C620(char *arg0, s32 *arg1, s32 arg2)
 {
     struct {
         s32 unk_0;
@@ -268,10 +274,26 @@ void func_0013C620(char *arg0, s32 *arg1, s32 arg2)
     buf[2] = D_006AEDD8;
     buf[3] = arg2;
     buf[4] = 0;
-    func_0013DE20(buf);
+    return func_0013DE20(buf);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013BD60", func_0013C6D0);
+/* Passes the word that the counter's parity selects to func_0013C7A0, steps the counter, then
+   refills the word the new parity selects from func_0013C620: probably a swap between two
+   buffers. No path returns a value, yet func_0013BDF0 stores the result: it gets what
+   func_0013C620 left in the return register. */
+s32 func_0013C6D0(char *arg0, s32 *arg1, s32 *arg2)
+{
+    func_0013C7A0(D_001BEE10[D_006AEDD0 & 1]);
+    D_006AEDD0++;
+    switch (D_006AEDD0 & 1) {
+    case 0:
+        D_001BEE10[0] = func_0013C620(arg0, arg1, 0);
+        break;
+    case 1:
+        D_001BEE14 = func_0013C620(arg0, arg2, 1);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013BD60", func_0013C7A0);
 

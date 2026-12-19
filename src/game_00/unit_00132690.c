@@ -14,6 +14,18 @@ typedef struct Obj_00134880 {
     /* 0x28 */ Slot *unk_28;
 } Obj_00134880;
 
+typedef struct Obj_00132880 {
+    u8 pad_0[0x20];
+    /* 0x20 */ f32 unk_20;
+} Obj_00132880;
+
+typedef struct Obj_00132880_2 {
+    u8 pad_0[0x20];
+    /* 0x20 */ struct Obj_00132690 *unk_20;
+    u8 pad_24[0xC];
+    /* 0x30 */ f32 unk_30;
+} Obj_00132880_2;
+
 typedef struct Obj_00132690 {
     u8 pad_0[8];
     /* 0x08 */ s32 *unk_8;
@@ -23,13 +35,15 @@ typedef struct Obj_00132690 {
     /* 0x18 */ u8 unk_18;
     u8 pad_19[3];
     /* 0x1C */ s32 unk_1C;
-    u8 pad_20[8];
+    /* 0x20 */ Obj_00132880 *unk_20;
+    /* 0x24 */ Obj_00132880_2 *unk_24;
     /* 0x28 */ s32 unk_28;
     /* 0x2C */ s32 unk_2C;
     /* 0x30 */ s32 unk_30;
     /* 0x34 */ s32 unk_34;
     /* 0x38 */ s32 unk_38;
     /* 0x3C */ s32 unk_3C;
+    /* 0x40 */ s32 unk_40;
 } Obj_00132690;
 
 void func_00132B50();
@@ -47,6 +61,8 @@ s32 func_00133CE0(Obj_00132690 *o, s32 arg1);
 s32 func_001340F0(Obj_00132690 *o, s32 arg1);
 
 void func_001330F0(Obj_00132690 *o, s32 arg1);
+
+void func_00133350(Obj_00132690 *o, s32 arg1);
 
 void func_00132690(Obj_00132690 *o, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
 {
@@ -93,7 +109,25 @@ void func_00132780(Obj_00132690 *o, Elem_006A6730 *arg1, s32 arg2, s32 arg3)
     func_00127BA0(D_006A6730);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_00132690", func_00132880);
+/* Each entry of the list at 0x8, from the last down, goes to func_00133350; the result is 1 when
+   the float at unk_24->unk_30, set to unk_20->unk_20 before the walk, is lower after it. */
+s32 func_00132880(Obj_00132690 *o, s32 arg1, Elem_006A6730 *arg2, s32 arg3, s32 arg4, Obj_00132880 *arg5, Obj_00132880_2 *arg6)
+{
+    s32 i;
+
+    *D_006A6BA0 = *arg2;
+    o->unk_38 = arg1;
+    o->unk_10 = arg3;
+    o->unk_40 = arg4;
+    o->unk_20 = arg5;
+    o->unk_24 = arg6;
+    o->unk_24->unk_20 = o;
+    o->unk_24->unk_30 = o->unk_20->unk_20;
+    for (i = o->unk_8[0]; i != 0; i--) {
+        func_00133350(o, o->unk_8[i]);
+    }
+    return o->unk_24->unk_30 < o->unk_20->unk_20;
+}
 
 /* Each list walk runs from the last entry down and stops at the first callee that returns nonzero. */
 void func_00132970(Obj_00132690 *o, s32 arg1, Elem_006A6730 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6)

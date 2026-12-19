@@ -116,7 +116,19 @@ struct Obj_00132330 {
 
 extern "C" void func_00132330(Obj_00132330 *arg0, s32 arg1);
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_00131800", func_00131820);
+void func_00131820(void) {
+    s32 i;
+    Obj_001318C0 **p;
+
+    D_006A6C00 = 0;
+    p = D_006A6C10;
+    D_006A6C08 = 0;
+    for (i = 0; i < 0x28; i++) {
+        *p = 0;
+        p++;
+    }
+    D_006A6CB0 = 0;
+}
 
 void func_00131870(void) {
     while (D_006A6C08 != 0) {
@@ -165,7 +177,17 @@ INCLUDE_ASM("asm/nonmatchings/game_00/unit_00131800", func_001319D0);
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00131800", func_00131B30);
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_00131800", func_00132220);
+/* Clamps the first argument between the second (lower bound) and the third (upper bound).
+   The R5900's min.s and max.s have no C spelling, so the two operations are written as FPU asm. */
+f32 func_00132220(register f32 arg0, register f32 arg1, register f32 arg2)
+{
+    asm {
+        min.s arg2, arg0, arg2
+        nop
+        max.s arg2, arg1, arg2
+    }
+    return arg2;
+}
 
 void func_00132240(Obj_00132240 *o)
 {

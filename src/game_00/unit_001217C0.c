@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game_00/unit_0012DF10.h"
+#include "game_01/scratchpad.h"
 
 typedef struct Pair_001217C0 {
     Quad *unk_0;
@@ -8,8 +10,8 @@ typedef struct Pair_001217C0 {
 typedef struct Obj_001217C0 {
     u8 unk_0[0x10];
     Quad unk_10;
-    Vec unk_20;
-    s32 unk_30;
+    Quad unk_20;
+    f32 unk_30;
     /* 0x34 */ f32 unk_34;
     Vec *unk_38;
     Quad *unk_3C;
@@ -79,6 +81,8 @@ extern s32 D_006A6704;
 
 extern f32 D_006A6708;
 
+extern Vec D_00197250;
+
 /* rounds value up to the next multiple of align */
 s32 func_001217C0(s32 value, s32 align)
 {
@@ -107,7 +111,7 @@ void func_00121880(Obj_001217C0 *o, Pair_001217C0 *s)
     register Vec *c;
 
     a = &o->unk_10.vec0;
-    b = &o->unk_20;
+    b = &o->unk_20.vec0;
     asm {
         lqc2 vf1, 0(a)
         lqc2 vf2, 0(b)
@@ -121,10 +125,10 @@ void func_00121880(Obj_001217C0 *o, Pair_001217C0 *s)
         o->unk_3C = (Quad *)o->unk_44;
         o->unk_40 = o->unk_44;
     }
-    o->unk_30 = 0;
+    o->unk_30 = 0.0f;
     o->unk_38 = &o->unk_3C->vec0;
     o->unk_10.unk_0 = o->unk_3C->unk_0;
-    c = &o->unk_20;
+    c = &o->unk_20.vec0;
     d = &o->unk_10.vec0;
     asm {
         lqc2 vf1, 0(c)
@@ -134,11 +138,78 @@ void func_00121880(Obj_001217C0 *o, Pair_001217C0 *s)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_001217C0", func_00121900);
+/* Restarts the walk at the first entry unk_3C points to and takes its quad as the position.
+   The quad at 0x20 is copied from scratchpad RAM at 0x70000C00, 0x20 past SPR_QUAD. */
+void func_00121900(Obj_001217C0 *o)
+{
+    o->unk_30 = 0.0f;
+    o->unk_38 = &o->unk_3C->vec0;
+    o->unk_10.unk_0 = o->unk_3C->unk_0;
+    o->unk_20 = SPR_QUAD[2];
+}
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_001217C0", func_00121930);
+void func_00121930(Obj_001217C0 *o, f32 v)
+{
+    func_0012E9E0(&o->unk_20.vec0, &o->unk_20.vec0, &o->unk_20.vec0, o->unk_34);
+    o->unk_30 += v;
+    while (o->unk_30 < 0.0f || !(o->unk_30 < o->unk_38->w)) {
+        /* the entries unk_38 walks are 0x20 bytes apart, two Vecs each */
+        if (o->unk_30 < 0.0f) {
+            if (o->unk_38 != &o->unk_3C->vec0) {
+                o->unk_38 -= 2;
+                o->unk_30 += o->unk_38->w;
+            } else {
+                o->unk_38 = (Vec *)o->unk_40;
+                o->unk_30 += o->unk_38->w;
+            }
+        } else {
+            if (o->unk_38 != (Vec *)o->unk_40) {
+                o->unk_30 -= o->unk_38->w;
+                o->unk_38 += 2;
+            } else {
+                o->unk_30 -= o->unk_38->w;
+                o->unk_38 = &o->unk_3C->vec0;
+            }
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_001217C0", func_00121A60);
+Vec *func_00121A60(Obj_001217C0 *o)
+{
+    register Vec *src;
+    register f32 s;
+    register Vec *pos;
+    register Vec *out;
+    register Vec *vel;
+
+    src = o->unk_38;
+    s = o->unk_30;
+    pos = &o->unk_10.vec0;
+    out = &D_00197250;
+    vel = &o->unk_20.vec0;
+    asm {
+        lqc2 vf2, 0x10(src)
+        vmulw.xyz vf2, vf2, vf2w
+        nop
+        mfc1 v0, s
+        qmtc2.ni v0, vf4
+        vmulx.xyz vf2, vf2, vf4x
+        lqc2 vf1, 0(src)
+        vnop
+        vnop
+        vadd.xyz vf1, vf1, vf2
+        lqc2 vf3, 0(vel)
+        vnop
+        vnop
+        sqc2 vf1, 0(pos)
+        vadd.xyz vf1, vf1, vf3
+        vnop
+        vnop
+        vnop
+        sqc2 vf1, 0(out)
+    }
+    return &D_00197250;
+}
 
 void func_00121AD0(Obj_00121AD0 *o, Pair_001217C0 *s)
 {

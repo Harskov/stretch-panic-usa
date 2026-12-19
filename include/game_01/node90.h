@@ -18,7 +18,10 @@ typedef struct Obj4E0 {
     u8 unk_98;
     u8 unk_99[7];
     u128 unk_A0;
-    u8 unk_B0[0x260];
+    u8 unk_B0[8];
+    f32 unk_B8;
+    u8 unk_BC;
+    u8 unk_BD[0x253];
     u128 unk_310;
     u8 unk_320[0x44];
     s32 unk_364;

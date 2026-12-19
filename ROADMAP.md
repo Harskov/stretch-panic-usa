@@ -6,15 +6,15 @@ The project serves four purposes — preservation, recompilation, porting and le
 |---|---|---|---|
 | M1 | Contributable | done | public-build.json ok=True; matched outside their unit: 0 |
 | M2 | Identified | done | name pass closed: True; unlabelled game functions: 0; review pending: 0 |
-| M3 | Platform boundary | current | 101/293 platform functions matched; PLATFORM.md present |
-| M4 | Core | later | 28/51 core functions matched; FORMATS.md missing |
-| M5 | Gameplay | later | 622/1007 gameplay functions matched |
-| M6 | Complete | later | 751/1351 game functions matched; check ok=True |
-| M7 | Documented | later | docs.py check on the tree as it stands: 33 gap(s), first: 751 matched function(s) without a purpose line: ['func_0011F5E0', 'func_0011FA00', 'func_0011FA50', 'func_0011FE50', ...; last recorded ok=None (never run) |
+| M3 | Platform boundary | current | 113/293 platform functions matched; PLATFORM.md present |
+| M4 | Core | later | 30/51 core functions matched; FORMATS.md missing |
+| M5 | Gameplay | later | 656/1007 gameplay functions matched |
+| M6 | Complete | later | 799/1351 game functions matched; check ok=True |
+| M7 | Documented | later | docs.py check on the tree as it stands: 33 gap(s), first: 799 matched function(s) without a purpose line: ['func_0011F5E0', 'func_0011FA00', 'func_0011FA50', 'func_0011FE50', ...; last recorded ok=None (never run) |
 | M8 | Behaviour-verified | not required | last behaviour compare ok=None at never |
-| M9 | Reverse-engineered | later | names without checked evidence: 0; matches since the last name pass: 6; named types with two layouts: 0 |
+| M9 | Reverse-engineered | later | names without checked evidence: 0; matches since the last name pass: 52; named types with two layouts: 0 |
 | M10 | Designed | later | no design document yet |
 
-Readability debt: 16 function(s) carry a `// !FAKE:` body and 0 carry a lint finding (see CONTRIBUTING.md); a pull request that replaces one with plain source that still matches is welcome.
+Readability debt: 17 function(s) carry a `// !FAKE:` body and 0 carry a lint finding (see CONTRIBUTING.md); a pull request that replaces one with plain source that still matches is welcome.
 
 Reverse-engineering debt: 0 name(s) wait for a fact a script can check (M9); [docs/NAMES.md](docs/NAMES.md) lists every name with its evidence.

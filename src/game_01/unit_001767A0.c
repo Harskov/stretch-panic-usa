@@ -42,12 +42,19 @@ void __dla__FPv(void *);
 
 void func_001319D0();
 
+typedef struct Elem_00176C10 {
+    /* 0x00 */ Quad unk_0;
+    /* 0x10 */ Quad unk_10;
+} Elem_00176C10;
+
 typedef struct Obj_00176BB0 {
     u8 pad_0[0x94];
     s32 unk_94;
-    u8 pad_98[0x28];
+    u8 pad_98[4];
+    /* 0x9C */ Elem_00176C10 *unk_9C;
+    u8 pad_A0[0x20];
     s32 unk_C0;
-    u8 pad_C4[4];
+    /* 0xC4 */ s32 unk_C4;
     s32 unk_C8;
 } Obj_00176BB0;
 
@@ -118,7 +125,13 @@ s32 func_00176BB0(Obj_00176BB0 *o) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_001767A0", func_00176C10);
+/* Steps the index at +0xC4 back by one, wrapped with the mask (+0x94) - 1, so the
+   count is probably a power of two; then fills that 32-byte entry with two quads. */
+void func_00176C10(Obj_00176BB0 *o, Quad *a, Quad *b) {
+    o->unk_C4 = (o->unk_C4 - 1) & (o->unk_94 - 1);
+    o->unk_9C[o->unk_C4].unk_0 = *a;
+    o->unk_9C[o->unk_C4].unk_10 = *b;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_001767A0", func_00176C60);
 

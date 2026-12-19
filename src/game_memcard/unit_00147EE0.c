@@ -1,13 +1,12 @@
 #include "common.h"
 #include "game_memcard/unit_001463F0.h"
+#include "game_memcard/unit_00147EE0.h"
 
-extern s32 D_006AEF90;
+extern char D_006AEF90[];
 
-void func_00146700();
-
-void func_00147EE0(void)
+s32 func_00147EE0(void)
 {
-    func_00146700(&D_006AEF90);
+    return func_00146700(D_006AEF90);
 }
 
 s32 func_00147EF0(s32 arg0, const void *arg1, s32 arg2)

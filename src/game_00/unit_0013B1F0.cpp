@@ -88,6 +88,8 @@ struct Obj_0013B720 {
 
 extern "C" s32 func_0013B720(Obj_0013B720 *arg0);
 
+void func_00139740(void *obj, s32 a, s32 b, s32 c, f32 x, f32 y);
+
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013B1F0", func_0013B1F0);
 
 void *func_0013B220(void)
@@ -102,7 +104,15 @@ void *func_0013B220(void)
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013B1F0", func_0013B280);
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013B1F0", func_0013B2B0);
+void *func_0013B2B0(s32 arg0)
+{
+    void *obj;
+
+    if ((obj = __nw__FUi(0x38)) != 0) {
+        func_00139740(obj, arg0, D_006A6D00 + 0x100, D_006A6D00 + 0x124, 0.0f, -176.0f);
+    }
+    return obj;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013B1F0", func_0013B320);
 

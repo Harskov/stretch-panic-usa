@@ -47,7 +47,19 @@ s32 func_0014E090(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0014DF80", func_0014E120);
+s32 func_0014E120(Obj4E0 *arg0) {
+    if (arg0->flags & 0x40) {
+        if (!(arg0->unk_B8 < 100.0f)) {
+            arg0->unk_364 = 0x14;
+        } else if (arg0->unk_BC != 0) {
+            arg0->unk_364 = 0x16;
+        } else {
+            arg0->unk_364 = 0x17;
+        }
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0014DF80", func_0014E190);
 

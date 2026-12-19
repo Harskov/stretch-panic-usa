@@ -76,7 +76,12 @@ void func_0012C840(register Vec *a, register Vec *b, register Vec *out)
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012C810", func_0012C8C0);
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012C810", func_0012C8F0);
+void func_0012C8F0(Obj_0012D430 *arg0, Obj_0012D430 *arg1)
+{
+    func_0012C810((Vec *)arg0, D_006A6BB0);
+    func_0012C840((Vec *)arg1, D_006A6BB0, (Vec *)arg0);
+    arg0->unk_40 = arg0->unk_40 & arg1->unk_40;
+}
 
 // v = m * v in place, m as four rows: the MMI transpose turns them into the columns the VU0 multiply takes
 void func_0012C950(register Vec *m, register Vec *v)

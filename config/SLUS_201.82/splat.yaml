@@ -140,7 +140,7 @@ segments:
       - [0x0005C0F4, asm, game_01_6]
       - [0x0005C100, cpp, game_01/unit_0015BD80]
       - [0x0005D860, cpp, game_01/unit_0015D4E0]
-      - [0x0005D890, c, game_01/unit_0015D510]
+      - [0x0005D890, cpp, game_01/unit_0015D510]
       - [0x0005E37C, asm, game_01_7]
       - [0x0005E380, cpp, game_01/unit_0015E000]
       - [0x0005EEF0, cpp, game_01/unit_0015EB70]

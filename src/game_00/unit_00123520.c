@@ -76,20 +76,25 @@ typedef struct Obj_001243D0 {
     /* 0x50C */ Blk_001243D0 *cursor_50C;
 } Obj_001243D0;
 
+typedef struct Elem_00125350 {
+    /* 0x00 */ Quad unk_0;
+    /* 0x10 */ Quad unk_10;
+    /* 0x20 */ Quad unk_20;
+} Elem_00125350;
+
 typedef struct Obj_00125260 {
     u8 pad_0[0x35C];
     /* 0x35C */ u32 unk_35C;
     u8 pad_360[0x150];
     /* 0x4B0 */ Vec unk_4B0[4];
     u8 pad_4F0[0x11A0];
-    /* 0x1690 */ Vec unk_1690;
-    /* 0x16A0 */ Vec unk_16A0;
-    /* 0x16B0 */ f32 unk_16B0;
-    /* 0x16B4 */ f32 unk_16B4;
-    u8 pad_16B8[0x9A8];
+    /* 0x1690 */ Quad unk_1690;
+    /* 0x16A0 */ Quad unk_16A0;
+    /* 0x16B0 */ Quad unk_16B0;
+    u8 pad_16C0[0x9A0];
     /* 0x2060 */ u32 unk_2060;
     u8 pad_2064[0xC];
-    /* 0x2070 */ u8 unk_2070;
+    /* 0x2070 */ Elem_00125350 unk_2070[80];
 } Obj_00125260;
 
 void func_00125530();
@@ -311,7 +316,7 @@ void func_00124110(Obj_00123520 *o)
     v = o->unk_368[o->unk_364];
     o->unk_90 = 1;
     o->unk_30 = v | (o->unk_30 & ~0x1FF);
-    func_001247B0(o, v);
+    func_001247B0(o);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00123520", func_001241A0);
@@ -428,23 +433,23 @@ void func_00124EC0(Obj_00125260 *o, f32 arg1, f32 arg2, f32 arg3)
     func_0012C950(o->unk_4B0, &up);
 
     /* 0.5019608f is 128 / 255 */
-    inline_00157920(&o->unk_1690, 0.5019608f, 0.5019608f, 0.5019608f, 1.0f);
+    inline_00157920(&o->unk_1690.vec0, 0.5019608f, 0.5019608f, 0.5019608f, 1.0f);
 
-    o->unk_16B0 = 1.0f;
-    o->unk_16B4 = 0.0f;
-    inline_00157920(&o->unk_16A0, -across.x - up.x, -across.y - up.y, -across.z - up.z, 1.0f);
+    o->unk_16B0.vec0.x = 1.0f;
+    o->unk_16B0.vec0.y = 0.0f;
+    inline_00157920(&o->unk_16A0.vec0, -across.x - up.x, -across.y - up.y, -across.z - up.z, 1.0f);
     func_00125350(o);
-    o->unk_16B0 = 1.0f;
-    o->unk_16B4 = 1.0f;
-    inline_00157920(&o->unk_16A0, -across.x + up.x, -across.y + up.y, -across.z + up.z, 1.0f);
+    o->unk_16B0.vec0.x = 1.0f;
+    o->unk_16B0.vec0.y = 1.0f;
+    inline_00157920(&o->unk_16A0.vec0, -across.x + up.x, -across.y + up.y, -across.z + up.z, 1.0f);
     func_00125350(o);
-    o->unk_16B0 = 0.0f;
-    o->unk_16B4 = 0.0f;
-    inline_00157920(&o->unk_16A0, across.x - up.x, across.y - up.y, across.z - up.z, 1.0f);
+    o->unk_16B0.vec0.x = 0.0f;
+    o->unk_16B0.vec0.y = 0.0f;
+    inline_00157920(&o->unk_16A0.vec0, across.x - up.x, across.y - up.y, across.z - up.z, 1.0f);
     func_00125350(o);
-    o->unk_16B0 = 0.0f;
-    o->unk_16B4 = 1.0f;
-    inline_00157920(&o->unk_16A0, across.x + up.x, across.y + up.y, across.z + up.z, 1.0f);
+    o->unk_16B0.vec0.x = 0.0f;
+    o->unk_16B0.vec0.y = 1.0f;
+    inline_00157920(&o->unk_16A0.vec0, across.x + up.x, across.y + up.y, across.z + up.z, 1.0f);
     func_00125350(o);
     func_00125260(o);
 }
@@ -454,7 +459,7 @@ void func_001250F0(Obj_001250F0 *arg0, s32 arg1)
     u32 bits;
 
     arg0->unk_2060 = 0;
-    func_001247B0();
+    func_001247B0(arg0);
     func_00124500(arg0);
     if (arg0->flags_350 & 0x1000) {
         func_001249B0((Obj_001249B0 *)arg0);
@@ -517,7 +522,7 @@ void func_00125260(Obj_00125260 *arg0)
         }
         break;
     }
-    func_00125530(arg0, arg0->unk_2060, &arg0->unk_2070);
+    func_00125530(arg0, arg0->unk_2060, arg0->unk_2070);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00123520", func_00125350);

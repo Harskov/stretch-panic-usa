@@ -183,7 +183,7 @@ void func_0016E3A0(Obj2F8 *arg0, s32 arg1, s32 arg2, s32 arg3)
     p->unk_350 |= 0x100 << p->unk_378;
 }
 
-void func_0016E4D0(Obj2F8 *arg0, Elem_006A6730 *arg1, s32 arg2, s32 arg3, s32 arg4)
+void func_0016E4D0(Obj2F8 *arg0, Elem_006A6730 *arg1, s32 arg2, Sub2F8_D4 *arg3, s32 arg4)
 {
     Obj_006A6730 *s = D_006A6730;
     Obj_006A6730 *s2;

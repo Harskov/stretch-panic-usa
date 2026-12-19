@@ -94,7 +94,7 @@ s32 func_0015B8E0(Obj1F0 *arg0, ObjCC *arg1);
 
 s32 func_0015B540(Obj *arg0, ObjC8 *arg1);
 
-void func_0015B500(Obj1F0 *arg0, Vec *arg1);
+void func_0015B500(Obj1F0 *arg0, ObjCC *arg1);
 
 void *func_00159F10(Obj1F0 *o) {
     return &o->unk_10;
@@ -208,12 +208,12 @@ INCLUDE_ASM("asm/nonmatchings/game_01/unit_00159F10", func_0015A780);
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00159F10", func_0015AAC0);
 
 /* the same dispatch on the state at +0xC0 as func_0015AD30; state 0 hands the owner's first
-   16 bytes to func_0015B500, which fills them as a vector */
+   16 bytes to func_0015B500, which fills them with the vector at +0x250 */
 void func_0015AC70(Obj1F0 *arg0, ObjCC *arg1)
 {
     switch (arg1->unk_C0) {
     case 0:
-        func_0015B500(arg0, (Vec *)arg1);
+        func_0015B500(arg0, arg1);
         break;
     }
 }
@@ -251,26 +251,11 @@ INCLUDE_ASM("asm/nonmatchings/game_01/unit_00159F10", func_0015AFB0);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00159F10", func_0015B2C0);
 
-void func_0015B500(Obj1F0 *arg0, Vec *arg1) {
-    f32 f0;
-    f32 f1;
-    f32 f2;
-    f32 f3;
-
+void func_0015B500(Obj1F0 *arg0, ObjCC *arg1)
+{
     arg0->unk_1F0 = arg0->unk_10;
     arg0->unk_200 = arg0->unk_30;
-    f3 = arg0->unk_250;
-    f2 = arg0->unk_254;
-    f1 = arg0->unk_258;
-    f0 = arg0->unk_25C;
-    arg1->x = f3;
-    arg1->y = f2;
-    arg1->z = f1;
-    arg1->w = f0;
-    (void)f0;
-    (void)f1;
-    (void)f2;
-    (void)f3;
+    arg1->unk_00 = arg0->unk_250;
 }
 
 // registers: out = the f32 func_00131B30 writes through its third argument, compared with zero

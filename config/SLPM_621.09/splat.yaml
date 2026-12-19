@@ -97,7 +97,7 @@ segments:
       - [0x0005DA30, cpp, game_01/unit_0015BD00]
       - [0x0005DAA4, asm, game_01_3]
       - [0x0005F220, cpp, game_01/unit_0015D4E0]
-      - [0x0005F250, c, game_01/unit_0015D510]
+      - [0x0005F250, cpp, game_01/unit_0015D510]
       - [0x0005FD3C, asm, game_01_4]
       - [0x0005FD40, cpp, game_01/unit_0015E000]
       - [0x000608B0, asm, game_01_5]

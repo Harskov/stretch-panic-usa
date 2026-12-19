@@ -6,13 +6,21 @@
 extern "C" {
 
 typedef struct Obj {
-    unsigned char unk_00[0x60];
+    unsigned char unk_00[0x30];
+    Vec unk_30;
+    unsigned char unk_40[0x20];
     u32 unk_60;
-    unsigned char unk_64[0x3C];
+    u32 unk_64;
+    unsigned char unk_68[0x28];
+    s32 unk_90;
+    s32 unk_94;
+    unsigned char unk_98[0x4];
+    s32 unk_9C;
     float unk_A0;
     float unk_A4;
     float unk_A8;
     float unk_AC;
+    u8 unk_B0;
 } Obj;
 
 extern void func_001683F0(void *arg0, ObjC0 *arg1);
@@ -48,6 +56,8 @@ typedef struct Obj_00168DE0 {
 } Obj_00168DE0;
 
 extern void __dla__FPv(void *p);
+
+void func_00168BF0(Obj *o);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00167ED0", func_00167ED0);
 
@@ -97,7 +107,47 @@ void func_00168470(Obj_00168470 *o, ObjC0 *arg1)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00167ED0", func_00168530);
+/* Steps the same countdown as func_00168630 while unk_9C trails unk_94; once the byte
+   at +0xB0 is raised, resets the step to 1/16 and scales the vector at +0x30 by 1/4. */
+void func_00168530(Obj *o) {
+    float a;
+    float b;
+
+    o->unk_A8 += o->unk_AC;
+    if (o->unk_94 > o->unk_9C) {
+        if (o->unk_64 & 4) {
+            o->unk_64 &= ~4;
+        }
+        b = o->unk_A4;
+        a = o->unk_A0;
+        o->unk_A0 = a - b;
+        if (a - b <= 0.0f) {
+            o->unk_60 |= 0x10000;
+            return;
+        }
+    }
+    if (o->unk_B0 != 0) {
+        o->unk_B0 = 0;
+        if (o->unk_64 & 4) {
+            o->unk_64 &= ~4;
+        }
+        o->unk_90 = 1;
+        func_00168BF0(o);
+        o->unk_AC = 0.0625f;
+        {
+            register Vec *v = &o->unk_30;
+            register f32 s = 0.25f;
+
+            asm {
+                mfc1 v0, s
+                lqc2 vf1, 0(v)
+                qmtc2.ni v0, vf2
+                vmulx.xyz vf1, vf1, vf2x
+                sqc2 vf1, 0(v)
+            }
+        }
+    }
+}
 
 void func_00168630(Obj *o) {
     float a;

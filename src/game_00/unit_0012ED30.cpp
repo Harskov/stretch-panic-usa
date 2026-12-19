@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game_00/unit_0012DF10.h"
 
 extern "C" {
 
@@ -9,12 +10,17 @@ void func_0012CA60(...);
 typedef struct Obj_0012EEC0 {
     u8 pad_0[0x10];
     Vec unk_10;
-    u8 pad_20[0x10];
+    u8 pad_20[4];
+    /* 0x24 */ f32 unk_24;
+    u8 pad_28[8];
     void *unk_30;
 } Obj_0012EEC0;
 
 typedef struct Elem_0012F440 {
-    u8 unk_0[0x40];
+    /* 0x00 */ Vec unk_0;
+    /* 0x10 */ Vec unk_10;
+    /* 0x20 */ Vec unk_20;
+    /* 0x30 */ Vec unk_30;
 } Elem_0012F440;
 
 typedef struct Obj_0012ED30 {
@@ -25,9 +31,9 @@ typedef struct Obj_0012ED30 {
 typedef struct Obj_0012F440 {
     u8 pad_0[8];
     Obj_0012ED30 *unk_8;
+    /* 0x0C */ s32 unk_C;
+    /* 0x10 */ Elem_0012F440 *unk_10;
 } Obj_0012F440;
-
-f32 func_0012E970(Vec *a, Elem_0012F440 *b);
 
 class Sub_0012F730 {
 public:
@@ -174,7 +180,10 @@ void func_0012EEE0(Vec *a, Vec *b)
     func_0012CA30(b, a + 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012ED30", func_0012EEF0);
+bool func_0012EEF0(Obj_0012EEC0 *a, Vec *b)
+{
+    return func_0012E870(b, &a->unk_10) <= a->unk_24;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012ED30", func_0012EF40);
 
@@ -191,7 +200,58 @@ void func_0012F110(Obj_0012EEC0 *a, Obj_0012F110 *o, s32 b, s32 c)
     D_001A0A80[kind](&a->unk_10, o->m1(), b, c);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012ED30", func_0012F190);
+/* Probably rebuilds each element's plane: its three points are passed through b, the
+   cross product of the two differences from the first point goes to unk_0, and unk_0.w
+   takes the negated result of func_0012E950 on the first point. */
+void func_0012F190(Obj_0012F440 *a, Vec *b)
+{
+    s32 i;
+    Vec d1;
+    Vec d2;
+    register Vec *pd1;
+    register Vec *pd2;
+    register Vec *q1;
+    register Vec *q2;
+    register Vec *p;
+
+    for (i = 0; i < a->unk_C; i++) {
+        func_0012CA60(b, &a->unk_8->unk_4[i].unk_10, &a->unk_10[i].unk_10);
+        func_0012CA60(b, &a->unk_8->unk_4[i].unk_20, &a->unk_10[i].unk_20);
+        func_0012CA60(b, &a->unk_8->unk_4[i].unk_30, &a->unk_10[i].unk_30);
+
+        pd1 = &d1;
+        q1 = &a->unk_10[i].unk_10;
+        p = &a->unk_10[i].unk_20;
+        asm {
+            lqc2 vf1, 0(p)
+            lqc2 vf2, 0(q1)
+            vsub.xyz vf1, vf1, vf2
+            sqc2 vf1, 0(pd1)
+        }
+
+        pd2 = &d2;
+        q2 = &a->unk_10[i].unk_10;
+        p = &a->unk_10[i].unk_30;
+        asm {
+            lqc2 vf1, 0(p)
+            lqc2 vf2, 0(q2)
+            vsub.xyz vf1, vf1, vf2
+            sqc2 vf1, 0(pd2)
+        }
+
+        p = &a->unk_10[i].unk_0;
+        asm {
+            lqc2 vf1, 0(pd1)
+            lqc2 vf2, 0(pd2)
+            vopmula.xyz ACC, vf1, vf2
+            vopmsub.xyz vf3, vf2, vf1
+            sqc2 vf3, 0(p)
+        }
+
+        func_0012E8A0(&a->unk_10[i].unk_0);
+        a->unk_10[i].unk_0.w = -func_0012E950(&a->unk_10[i].unk_10, &a->unk_10[i].unk_0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012ED30", func_0012F300);
 
@@ -200,7 +260,7 @@ s32 func_0012F440(Obj_0012F440 *a, Vec *b)
     s32 i;
 
     for (i = 0; i < a->unk_8->count; i++) {
-        if (!(func_0012E970(b, &a->unk_8->unk_4[i]) <= 0.0f)) {
+        if (!(func_0012E970(b, &a->unk_8->unk_4[i].unk_0) <= 0.0f)) {
             return 0;
         }
     }

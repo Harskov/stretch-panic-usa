@@ -9,9 +9,13 @@ typedef struct Slot {
 } Slot;
 
 typedef struct Obj {
-    u8 unk_00[0x50];
-    u8 unk_50;
-    u8 unk_51[0xF];
+    /* 0x00 */ s32 *unk_0;
+    u8 unk_04[0x4C];
+    /* 0x50 */ u8 unk_50;
+    u8 unk_51[3];
+    /* 0x54 */ f32 unk_54;
+    /* 0x58 */ f32 unk_58;
+    /* 0x5C */ f32 unk_5C;
     /* 0x60 */ s32 unk_60;
     /* 0x64 */ s32 counter;
     u8 unk_68[8];
@@ -57,6 +61,15 @@ f32 cosf(f32);
 f32 sinf(f32);
 
 void func_0012C950(Vec *m, Vec *v);
+
+void func_00172DA0();
+
+typedef struct Obj_001574B0 {
+    /* 0x00 */ f32 unk_0;
+    /* 0x04 */ f32 unk_4;
+    /* 0x08 */ f32 unk_8;
+    /* 0x0C */ s32 unk_C;
+} Obj_001574B0;
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_001569A0", func_001569A0);
 
@@ -137,7 +150,23 @@ INCLUDE_ASM("asm/nonmatchings/game_01/unit_001569A0", func_00157070);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_001569A0", func_001571D0);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_001569A0", func_001574B0);
+Obj *func_001574B0(Obj *arg0, Obj_001574B0 *arg1)
+{
+    s32 i;
+
+    func_00172DA0(arg0, 0x4B, 0);
+    arg0->unk_0 = &D_0069C970;
+    arg0->unk_50 = 0;
+    arg0->unk_54 = arg1->unk_0;
+    arg0->unk_58 = arg1->unk_4;
+    arg0->unk_5C = arg1->unk_8;
+    arg0->unk_60 = arg1->unk_C;
+    arg0->counter = 0;
+    for (i = 0; i < 8; i++) {
+        arg0->unk_70[i].unk_00 = 0;
+    }
+    return arg0;
+}
 
 /* Steps every in-use slot once; when the count at +0x64 reaches the limit at +0x60,
    func_00157690 runs first and the count restarts. Obj and Obj270 are two views of the

@@ -1,6 +1,6 @@
 #ifndef GAME_01_OBJ1F0_H
 #define GAME_01_OBJ1F0_H
-#include "types.h"
+#include "common.h"
 /* The object whose two quadwords at +0x10 and +0x30 are saved to and restored from
    the backup pair at +0x1F0/+0x200, agreed by func_00159E20, func_0015B500 and
    func_0015BA00. func_0015B500 writes the backup pair from +0x10/+0x30, func_0015BA00
@@ -16,7 +16,8 @@ typedef struct Sub54 {
 } Sub54;
 
 typedef struct ObjCC {
-    unsigned char unk_00[0x80];
+    /* 0x00 */ Vec unk_00;
+    unsigned char unk_10[0x70];
     f32 unk_80;
     unsigned char unk_84[0x3C];
     s32 unk_C0;
@@ -42,14 +43,8 @@ typedef struct Obj1F0 {
     unsigned char unk_210[0x20];
     u128 unk_230;
     u128 unk_240;
-    f32 unk_250;
-    f32 unk_254;
-    f32 unk_258;
-    f32 unk_25C;
+    /* 0x250 */ Vec unk_250;
     unsigned char unk_260[0x30];
-    f32 unk_290;
-    f32 unk_294;
-    f32 unk_298;
-    f32 unk_29C;
+    /* 0x290 */ Vec unk_290;
 } Obj1F0;
 #endif

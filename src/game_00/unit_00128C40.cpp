@@ -18,13 +18,25 @@ void __dl__FPv(void *);
 
 extern u8 D_006A6A00[];
 
-void func_0012A8C0(...);
+typedef struct Obj_0012A8C0 {
+    /* 0x00 */ s32 unk_0;
+    /* 0x04 */ s32 unk_4;
+    /* 0x08 */ s32 unk_8;
+} Obj_0012A8C0;
+
+Obj_0012A8C0 *func_0012A8C0(Obj_0012A8C0 *o);
 
 extern u8 D_001A0850[];
 
 extern u8 D_001A0851[];
 
 s32 rand(...);
+
+extern s32 D_006A66F8;
+
+s32 func_001215E0(s32, s32);
+
+void func_001208A0(s32, s32, s32);
 
 // loads overlay D_006A6990 (an index into the table at D_001A0970) only when it is not the one D_006A6998
 // records as loaded; a failed load is repeated until it succeeds
@@ -77,7 +89,7 @@ s32 **func_001290E0(s32 **arg0)
     u8 *p;
 
     *arg0 = &D_0069C290;
-    func_0012A8C0(arg0 + 1);
+    func_0012A8C0((Obj_0012A8C0 *)(arg0 + 1));
     p = D_006A6A00;
     for (i = 0; i < 8; i++) {
         *p = 0;
@@ -107,7 +119,14 @@ INCLUDE_ASM("asm/nonmatchings/game_00/unit_00128C40", func_001296C0);
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00128C40", func_0012A0B0);
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_00128C40", func_0012A8C0);
+Obj_0012A8C0 *func_0012A8C0(Obj_0012A8C0 *o)
+{
+    o->unk_0 = 0;
+    o->unk_4 = 0;
+    o->unk_8 = 0;
+    func_001208A0(func_001215E0(D_006A66F8, 0), 0, 0);
+    return o;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00128C40", func_0012A910);
 

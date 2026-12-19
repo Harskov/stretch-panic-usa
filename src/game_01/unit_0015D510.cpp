@@ -1,5 +1,8 @@
 #include "common.h"
 #include "game_00/unit_0012DF10.h"
+#include "vec.h"
+
+extern "C" {
 
 extern void __dl__FPv(void *p);
 
@@ -24,6 +27,29 @@ typedef struct Obj_0015DF00 {
 } Obj_0015DF00;
 
 int func_0015E340(Obj_0015DF00 *o, Vec *a, Vec *b, void *p);
+
+typedef struct Obj_0015D850 {
+    /* 0x00 */ Vec unk_0;
+    /* 0x10 */ Vec unk_10;
+    u8 pad_20[0x10];
+    /* 0x30 */ Vec unk_30;
+    u8 pad_40[0x30];
+    /* 0x70 */ Vec unk_70;
+    u8 pad_80[0x20];
+    /* 0xA0 */ Vec unk_A0;
+} Obj_0015D850;
+
+class Sub_0015D850 {
+public:
+    virtual void m0();
+    virtual void m1();
+    virtual void m2();
+    virtual void m3();
+    virtual void m4();
+    virtual s32 m5(Vec *a, Vec *b, Vec *out);
+};
+
+extern "C" s32 func_0015D850(Obj_0015D850 *o, Sub_0015D850 **arg1);
 
 void func_0015D510(void) {
 }
@@ -52,7 +78,34 @@ void *func_0015D600(void *p, s16 flags)
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0015D510", func_0015D650);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0015D510", func_0015D850);
+/* Tests the line from 0.75 of unk_30 ahead of unk_70 back to unk_70. On a hit the test leaves
+   a plane in unk_A0: unk_0 moves along unk_30 by the distance that puts unk_70 on that plane,
+   and the part of unk_10 that points along the plane's normal is taken out of unk_10. */
+s32 func_0015D850(Obj_0015D850 *o, Sub_0015D850 **arg1)
+{
+    Vec start;
+    Vec step;
+    Vec back;
+    f32 t;
+    f32 scale;
+
+    func_0012E9A0(&o->unk_70, &o->unk_30, &start, 0.75f);
+    scale = -0.75f;
+    inline_00156B40_4(&step, &o->unk_30, scale);
+    if ((*arg1)->m5(&start, &step, &o->unk_A0) != 0) {
+        back.x = -o->unk_30.x;
+        back.y = -o->unk_30.y;
+        back.z = -o->unk_30.z;
+        t = -func_0012E970(&o->unk_A0, &start);
+        func_0012E9A0(&o->unk_0, &o->unk_30, &o->unk_0, 0.75f - t / func_0012E950(&o->unk_A0, &back));
+        if (func_0012E950(&o->unk_30, &o->unk_A0) > 0.70710677f) {
+            func_0012E9E0(&o->unk_10, &o->unk_30, &o->unk_10, func_0012E950(&o->unk_10, &o->unk_30));
+        }
+        func_0012E9E0(&o->unk_10, &o->unk_A0, &o->unk_10, func_0012E950(&o->unk_10, &o->unk_A0));
+        return 1;
+    }
+    return 0;
+}
 
 int func_0015D9C0(Vec *a, void *arg1)
 {
@@ -119,4 +172,6 @@ u8 func_0015DF00(Obj_0015DF00 *o, void *p)
     v.y = -v.y;
     v.z = -v.z;
     return func_0015E340(o, &o->unk_80, &v, p);
+}
+
 }

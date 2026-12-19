@@ -16,8 +16,8 @@ typedef struct Obj_001753F0 {
     f32 unk_54;
     f32 unk_58;
     s32 unk_5C;
-    u128 unk_60;
-    u128 unk_70;
+    Quad unk_60;
+    Quad unk_70;
 } Obj_001753F0;
 
 extern s32 D_0069CF60;
@@ -75,6 +75,14 @@ extern Vec D_006B38A0;
 void func_00123F50(Vec *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
 
 void func_00174DD0(void *arg0, Vec *arg1, Vec *arg2, Vec *arg3);
+
+extern Quad D_001A0A20;
+
+s32 rand();
+
+void func_0012EE10();
+
+f32 func_00141B10(s32);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00173F40", func_00173F40);
 
@@ -219,7 +227,7 @@ INCLUDE_ASM("asm/nonmatchings/game_01/unit_00173F40", func_00175010);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00173F40", func_001750C0);
 
-Obj_001753F0 *func_001753F0(Obj_001753F0 *arg0, void *arg1, u128 *arg2, u128 *arg3, u128 *arg4, f32 arg5, s32 arg6) {
+Obj_001753F0 *func_001753F0(Obj_001753F0 *arg0, void *arg1, u128 *arg2, Quad *arg3, Quad *arg4, f32 arg5, s32 arg6) {
     func_00172DA0(arg0, arg1, 0);
     arg0->unk_0 = &D_0069CF90;
     arg0->unk_10 = *arg2;
@@ -243,4 +251,28 @@ s32 **func_00175490(s32 **self, s16 flags) {
     return self;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00173F40", func_001754F0);
+/* steps the object: a randomised value from +0x54 into +0x58 (the bias halves on odd
+   pairs of frames), +0x70 added into +0x60, reset once its w reaches 1; returns 0 when
+   w has gone negative or the counter at +0x5C runs out */
+s32 func_001754F0(Obj_001753F0 *o)
+{
+    f32 scaled;
+
+    o->unk_50++;
+    if (o->unk_50 & 2) {
+        scaled = 0.125f * o->unk_54;
+        o->unk_58 = scaled - 9.313225746154785e-10f * scaled * func_00141B10(rand()) + 0.5f * o->unk_54;
+    } else {
+        scaled = 0.125f * o->unk_54;
+        o->unk_58 = scaled - 9.313225746154785e-10f * scaled * func_00141B10(rand()) + 0.25f * o->unk_54;
+    }
+    func_0012EE10(&o->unk_60, &o->unk_70, &o->unk_60);
+    if (o->unk_60.vec0.w >= 1.0f) {
+        o->unk_60.vec0.w = 1.0f;
+        o->unk_70 = D_001A0A20;
+    }
+    if (o->unk_60.vec0.w < 0.0f)
+        return 0;
+    o->unk_5C--;
+    return o->unk_5C != 0;
+}

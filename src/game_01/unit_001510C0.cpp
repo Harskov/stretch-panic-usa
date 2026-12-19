@@ -172,6 +172,10 @@ typedef struct Obj_00151600 {
     /* 0x54C */ s32 unk_54C;
 } Obj_00151600;
 
+void func_0014EB30(Obj430 *);
+
+void func_00150760(Obj430 *);
+
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_001510C0", func_001510C0);
 
 void func_001512B0(Obj_001512B0 *arg0, Sub_001512B0 *arg1) {
@@ -298,7 +302,15 @@ void func_00151600(Obj_00151600 *arg0, Vec *arg1, s32 arg2) {
     func_001568E0(arg0->unk_54C, arg0->unk_230, arg1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_001510C0", func_00151730);
+void func_00151730(Obj430 *arg0) {
+    if (arg0->unk_364 == 0x15) {
+        func_0014EB30(arg0);
+    }
+    func_00150760(arg0);
+    func_00151460(arg0, 2, 1.0f);
+    arg0->unk_364 = 0x11;
+    arg0->unk_368 = ~arg0->unk_364;
+}
 
 /* allocates and initialises a 0x250-byte object unless the byte at +0xBC is set,
    then sets bit 0x40 of the word at +0x60; the allocation and the call on it

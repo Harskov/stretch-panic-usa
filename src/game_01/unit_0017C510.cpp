@@ -90,6 +90,8 @@ typedef struct Obj_0017D5C0 {
     /* 0x180 */ f32 unk_180;
 } Obj_0017D5C0;
 
+f32 func_0012E920(Vec *arg0);
+
 void func_0017C510(Obj2F8 *arg0)
 {
     switch (func_0016FA80(3)) {
@@ -109,7 +111,38 @@ void func_0017C510(Obj2F8 *arg0)
     arg0->unk_4E9 = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017C510", func_0017C5C0);
+/* the cross product of +0x250 and +0x260 scales into +0x280; their dot product,
+   held between 0.5 and 1.0 by the EE's min.s/max.s, scales +0x250 into +0x270 */
+void func_0017C5C0(Obj2F8 *arg0)
+{
+    Vec cross;
+    register f32 d;
+    register f32 half;
+    register f32 one;
+    register Vec *out;
+    register Vec *b;
+    register Vec *a;
+
+    a = &arg0->unk_250;
+    b = &arg0->unk_260;
+    out = &cross;
+    asm {
+        lqc2 vf1, 0(a)
+        lqc2 vf2, 0(b)
+        vopmula.xyz ACC, vf1, vf2
+        vopmsub.xyz vf3, vf2, vf1
+        sqc2 vf3, 0(out)
+    }
+    func_0012E9A0(&arg0->unk_280, &cross, &arg0->unk_280, arg0->unk_4FC * func_0012E920(&cross));
+    d = func_0012E950(&arg0->unk_250, &arg0->unk_260);
+    one = 1.0f;
+    half = 0.5f;
+    asm {
+        min.s d, one, d
+        max.s d, half, d
+    }
+    func_0012E9A0(&arg0->unk_270, &arg0->unk_250, &arg0->unk_270, arg0->unk_500 * d);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017C510", func_0017C660);
 

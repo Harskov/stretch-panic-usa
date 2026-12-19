@@ -5,7 +5,9 @@ extern void __dl__FPv(void *p);
 typedef struct Obj_00127810 {
     u8 pad_0[0x40];
     u64 unk_40;
-    u8 pad_48[0x28];
+    u8 pad_48[0x18];
+    u64 unk_60;
+    u8 pad_68[8];
     u64 unk_70;
     u8 pad_78[0x18];
     u8 unk_90;
@@ -54,7 +56,14 @@ INCLUDE_ASM("asm/nonmatchings/game_00/unit_00127570", func_00127570);
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00127570", func_00127650);
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_00127570", func_001276F0);
+void func_001276F0(Obj_00127810 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
+{
+    arg0->unk_90 = 1;
+    arg0->unk_60 = (u64)(u32)arg1
+        | (u64)(u32)((arg1 + arg3 - 1) << 16)
+        | ((u64)(u32)arg2 << 32)
+        | ((u64)(u32)(arg2 + arg4 - 1) << 48);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00127570", func_00127750);
 

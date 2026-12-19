@@ -13,9 +13,9 @@ Classes of evidence:
 |---|---|
 | Game functions | 2 of 1351 (1349 placeholders, 0 awaiting evidence) |
 | Functions, library included | 598 of 2062 (1464 placeholders, 0 awaiting evidence) |
-| Types | 3 of 441 (438 placeholders, 0 awaiting evidence) |
-| Members the matched code reaches | 113 of 1480 (1367 placeholders, 0 awaiting evidence) |
-| Globals the matched code reaches | 11 of 315 (304 placeholders, 0 awaiting evidence) |
+| Types | 3 of 451 (448 placeholders, 0 awaiting evidence) |
+| Members the matched code reaches | 113 of 1585 (1472 placeholders, 0 awaiting evidence) |
+| Globals the matched code reaches | 11 of 327 (316 placeholders, 0 awaiting evidence) |
 
 ## Functions
 
@@ -647,7 +647,6 @@ Classes of evidence:
 | `Obj1F0.flags` | 0x1D8 | behavioural | mask-test — checked: func_0015BA00 tests it against 0x2 |
 | `Obj4E0.flags` | 0x60 | behavioural | the member's name already given, with the facts that support it — checked: func_0014DF80 tests it against 0x4 |
 | `Obj4E0.next` | 0x90 | behavioural | the member's name already given, with the facts that support it — checked: it points to another Obj4E0 |
-| `Obj@unit_0014EB90.flags` | 0x378 | behavioural | mask-test — checked: func_0014F060 tests it against 0x2 |
 | `Obj@unit_001569A0.counter` | 0x64 | behavioural | counter — checked: func_00157550 steps it by a constant |
 | `Obj@unit_00157CC0.count` | 0x54 | behavioural | the member's name already given, with the facts that support it — checked: func_00158670 steps it by a constant |
 | `Obj@unit_00159F10.counter_1C0` | 0x1C0 | behavioural | func_0015A4A0 adds 1 each time it makes an object with func_00163A90, and passes a different value on odd counts — checked: func_0015A4A0 tests it against 0x1; func_0015A4A0 steps it by a constant |
@@ -710,6 +709,7 @@ Classes of evidence:
 | `Obj_001494C0.flags` | 0x60 | behavioural | func_001494C0 tests the bits 1, 2, 8 and 0x20 of this word separately — checked: func_001494C0 tests it against 0x1, 0x2, 0x8, 0x20 |
 | `Obj_0014DDF0.flags` | 0x60 | behavioural | mask-test — checked: func_0014DDF0 tests it against 0x4000000 |
 | `Obj_0014ED70.counter_574` | 0x574 | behavioural | counter — checked: func_0014ED70 steps it by a constant |
+| `Obj_0014ED70.flags` | 0x378 | behavioural | mask-test — checked: func_0014F060 tests it against 0x2 |
 | `Obj_00157CC0.counter` | 0x64 | behavioural | counter — checked: func_00157D60 steps it by a constant |
 | `Obj_00164100.counter` | 0x54 | behavioural | func_00164100 subtracts 1 on every call and returns 0 once it is no longer positive — checked: func_00164100 steps it by a constant |
 | `Obj_00165090@unit_00165100.counter` | 0x50 | behavioural | func_00165100 subtracts 1 on every call and returns whether it is still positive — checked: func_00165100 steps it by a constant |

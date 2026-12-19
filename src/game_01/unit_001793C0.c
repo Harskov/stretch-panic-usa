@@ -6,13 +6,13 @@ typedef struct Node {
     /* 0x10 */ u128 unk_10;
 } Node;
 
-typedef struct Holder {
+typedef struct Obj_00179870 {
     u8 pad[0xD0];
     /* 0xD0 */ Node *unk_D0;
     /* 0xD4 */ Node *unk_D4;
     u8 pad2[8];
     /* 0xE0 */ u128 unk_E0;
-} Holder;
+} Obj_00179870;
 
 typedef struct Src {
     /* 0x00 */ u128 unk_0;
@@ -79,7 +79,7 @@ Obj_00179610 *func_00179610(Obj_00179610 *self, s16 flags)
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_001793C0", func_00179690);
 
-void func_00179870(u128 *out, Holder *h)
+void func_00179870(u128 *out, Obj_00179870 *h)
 {
     Node *n = h->unk_D0;
     if (n != 0) {
@@ -159,5 +159,5 @@ void func_00179DF0(Obj2F8 *arg0)
     arg0->unk_2B4 = 0;
     arg0->unk_64 = 0;
     arg0->unk_68 = 0x40;
-    arg0->unk_2F0 = 0;
+    arg0->unk_2F0 = 0.0f;
 }

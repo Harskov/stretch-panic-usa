@@ -5,19 +5,28 @@
 
 #include "game_00/obj_001211E0.h"
 
-typedef struct Obj_0011F5E0 {
-    /* 0x00 */ unsigned short unk_0[9];
-} Obj_0011F5E0;
+typedef struct Obj_0011FE50 {
+    /* 0x00 */ unsigned short unk_0;
+    /* 0x02 */ unsigned char unk_2[4];
+    /* 0x06 */ unsigned char unk_6[4];
+    /* 0x0A */ unsigned char unk_A[4];
+    /* 0x0E */ unsigned char unk_E[4];
+} Obj_0011FE50;
 
-typedef struct Obj_0011F5E0_2 {
-    unsigned char unk_00[0x18];
-    /* 0x18 */ unsigned short unk_18;
-    /* 0x1A */ unsigned short unk_1A;
-    /* 0x1C */ unsigned short unk_1C;
-    /* 0x1E */ unsigned short unk_1E;
-    /* 0x20 */ Obj_0011F5E0 unk_20;
-    /* 0x32 */ Obj_0011F5E0 unk_32;
-} Obj_0011F5E0_2;
+typedef struct Obj_00120160 {
+    /* 0x00 */ s32 *unk_0;
+    /* 0x04 */ s32 unk_4;
+    /* 0x08 */ s32 unk_8;
+    /* 0x0C */ s32 unk_C;
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ u16 unk_18;
+    /* 0x1A */ u16 unk_1A;
+    /* 0x1C */ u16 unk_1C;
+    /* 0x1E */ u16 unk_1E;
+    /* 0x20 */ Obj_0011FE50 unk_20;
+    /* 0x32 */ Obj_0011FE50 unk_32;
+} Obj_00120160;
 
 typedef struct Obj_00197260 {
     /* 0x00 */ u128 unk_0[2];
@@ -153,22 +162,7 @@ extern s32 D_0069C1B0;
 
 void func_00120830();
 
-typedef struct Obj_001202B0 {
-    /* 0x00 */ s32 unk_0;
-    /* 0x04 */ s32 unk_4;
-    /* 0x08 */ u8 pad_8[0xC];
-    /* 0x14 */ s32 unk_14;
-} Obj_001202B0;
-
-void func_00120230();
-
-typedef struct Obj_0011FE50 {
-    /* 0x00 */ unsigned short unk_0;
-    /* 0x02 */ unsigned char unk_2[4];
-    /* 0x06 */ unsigned char unk_6[4];
-    /* 0x0A */ unsigned char unk_A[4];
-    /* 0x0E */ unsigned char unk_E[4];
-} Obj_0011FE50;
+void func_00120230(Obj_00120160 *p);
 
 typedef struct Obj_00120830 {
     /* 0x00 */ u8 unk_0[8];
@@ -177,20 +171,9 @@ typedef struct Obj_00120830 {
     /* 0x10 */ s32 flags;
 } Obj_00120830;
 
-typedef struct Obj_00120160 {
-    /* 0x00 */ s32 *unk_0;
-    /* 0x04 */ u8 pad_4[4];
-    /* 0x08 */ s32 unk_8;
-    /* 0x0C */ s32 unk_C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ u8 pad_14[0xC];
-    /* 0x20 */ Obj_0011FE50 unk_20;
-    /* 0x32 */ Obj_0011FE50 unk_32;
-} Obj_00120160;
-
 void func_0011FE50(Obj_0011FE50 *p);
 
-void func_00120270();
+void func_00120270(Obj_00120160 *arg0, s32 arg1);
 
 s32 func_001217E0(s32 arg0, s32 arg1);
 
@@ -225,11 +208,11 @@ typedef struct Obj_001207D0 {
 
 void func_001207D0();
 
-void func_001203A0(void);
+void func_001203A0(Obj_00120160 *arg0);
 
-void func_00120340(Obj_0011F5E0_2 *p);
+void func_00120340(Obj_00120160 *p);
 
-void func_001202B0(Obj_001202B0 *arg0);
+void func_001202B0(Obj_00120160 *arg0);
 
 void func_0011FA00(void)
 {
@@ -341,7 +324,7 @@ Obj_00120160 *func_00120100(Obj_00120160 *arg0)
     arg0->unk_10 = 0;
     arg0->unk_C = 0;
     arg0->unk_8 = 0;
-    func_001202B0((Obj_001202B0 *)arg0);
+    func_001202B0(arg0);
     return arg0;
 }
 
@@ -369,9 +352,17 @@ s32 **func_001201D0(s32 **arg0, s16 arg1)
     return arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_0011FA00", func_00120230);
+void func_00120230(Obj_00120160 *p)
+{
+    p->unk_1C = 0;
+    p->unk_1E = 0;
+    p->unk_1A = 0;
+    p->unk_18 = 0;
+    func_0011FE50(&p->unk_20);
+    func_0011FE50(&p->unk_32);
+}
 
-void func_00120270(Obj_001202B0 *arg0, s32 arg1)
+void func_00120270(Obj_00120160 *arg0, s32 arg1)
 {
     func_001207D0(arg0);
     arg0->unk_4 = 0;
@@ -379,7 +370,7 @@ void func_00120270(Obj_001202B0 *arg0, s32 arg1)
     func_00120230(arg0);
 }
 
-void func_001202B0(Obj_001202B0 *arg0)
+void func_001202B0(Obj_00120160 *arg0)
 {
     func_00120830(arg0);
     arg0->unk_4 = 1;
@@ -388,22 +379,22 @@ void func_001202B0(Obj_001202B0 *arg0)
 
 /* unk_4 holds the 0 or 1 that func_00120270 and func_001202B0 store; state 0 runs
    func_001203A0 first, then every state goes on to func_00120340 */
-void func_001202F0(Obj_001202B0 *arg0)
+void func_001202F0(Obj_00120160 *arg0)
 {
     switch (arg0->unk_4) {
     case 0:
-        func_001203A0();
+        func_001203A0(arg0);
         break;
     case 1:
         break;
     }
-    func_00120340((Obj_0011F5E0_2 *)arg0);
+    func_00120340(arg0);
 }
 
-void func_00120340(Obj_0011F5E0_2 *p) {
+void func_00120340(Obj_00120160 *p) {
     u16 cur;
-    cur = p->unk_32.unk_0[0];
-    p->unk_1C = p->unk_20.unk_0[0] ^ cur;
+    cur = p->unk_32.unk_0;
+    p->unk_1C = p->unk_20.unk_0 ^ cur;
     p->unk_1A = p->unk_1C & cur;
     p->unk_1E = p->unk_1C ^ p->unk_1A;
     p->unk_18 = cur;

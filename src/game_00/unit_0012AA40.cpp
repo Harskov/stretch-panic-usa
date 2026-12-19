@@ -7,13 +7,44 @@ extern s32 D_0069C300;
 
 void __dl__FPv(void *);
 
+typedef struct Obj30 {
+    /* 0x00 */ Quad unk_0;
+    /* 0x10 */ Quad unk_10;
+    /* 0x20 */ Quad unk_20;
+} Obj30;
+
+typedef struct Obj40 {
+    /* 0x00 */ Quad unk_0;
+    /* 0x10 */ Quad unk_10;
+    /* 0x20 */ Quad unk_20;
+    /* 0x30 */ Quad unk_30;
+} Obj40;
+
+typedef struct Obj50 {
+    /* 0x00 */ Obj30 unk_0;
+    /* 0x30 */ Quad unk_30;
+    /* 0x40 */ Quad unk_40;
+} Obj50;
+
 typedef struct Obj_0012B1F0 {
-    u8 unk_00[0xB0];
-    s32 *unk_B0;
-    s32 unk_B4;
-    u8 unk_B8[0x1C];
-    s32 unk_D4;
-    s32 unk_D8;
+    u8 unk_00[0x58];
+    /* 0x58 */ s32 unk_58;
+    u8 unk_5C[0x54];
+    /* 0xB0 */ s32 *unk_B0;
+    /* 0xB4 */ s32 unk_B4;
+    u8 unk_B8[0x14];
+    /* 0xCC */ s32 *unk_CC;
+    u8 unk_D0[0x4];
+    /* 0xD4 */ s32 unk_D4;
+    /* 0xD8 */ s32 unk_D8;
+    u8 unk_DC[0x14];
+    /* 0xF0 */ Obj30 unk_F0;
+    /* 0x120 */ Obj40 unk_120;
+    /* 0x160 */ Vec unk_160;
+    u8 unk_170[0x10];
+    /* 0x180 */ Obj50 unk_180;
+    /* 0x1D0 */ s32 unk_1D0;
+    /* 0x1D4 */ f32 unk_1D4;
 } Obj_0012B1F0;
 
 void func_0012B6D0(...);
@@ -74,6 +105,26 @@ struct Obj_0012B260 {
 };
 
 extern "C" void func_0012B260(Obj_0012B260 *o);
+
+typedef struct Obj_0012B2E0 {
+    /* 0x00 */ Obj50 unk_0;
+    u8 unk_50[0x4];
+    /* 0x54 */ s32 unk_54;
+    u8 unk_58[0x8];
+    /* 0x60 */ s32 unk_60;
+    /* 0x64 */ f32 unk_64;
+    u8 unk_68[0x18];
+    /* 0x80 */ Obj40 unk_80;
+    /* 0xC0 */ s32 unk_C0;
+} Obj_0012B2E0;
+
+extern s32 D_001A09D0;
+
+s32 func_0012B800(Obj_0012B1F0 *o, s32 arg1);
+
+void func_0012B930(Obj_0012B1F0 *o, s32 arg1);
+
+void func_001348F0(s32 arg0, Obj_0012B2E0 *arg1, s32 *arg2, Obj40 *arg3);
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012AA40", func_0012AA40);
 
@@ -160,7 +211,43 @@ void func_0012B2D0(Obj90 *o, s32 *arg1)
     *arg1 = o->unk_E4;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012AA40", func_0012B2E0);
+/* Reads the kind at 0xC0 of arg1. Kind 3: copies its vectors, then calls func_0012B800 with each
+   entry of the list until one returns nonzero. Kind 4, when the words at 0x60 and 0x58 are equal:
+   copies its values and calls func_0012B930 with every entry. Returns 1 for kind 4 and when a
+   kind 3 entry answered, else 0. */
+s32 func_0012B2E0(Obj_0012B1F0 *o, Obj_0012B2E0 *arg1)
+{
+    s32 i;
+
+    switch (arg1->unk_C0) {
+    case 3:
+        o->unk_F0 = arg1->unk_0.unk_0;
+        o->unk_120.unk_30.vec0.x = arg1->unk_0.unk_0.unk_20.vec0.x;
+        for (i = o->unk_B4; i > 0; i--) {
+            if (func_0012B800(o, o->unk_B0[i]) != 0) {
+                arg1->unk_80 = o->unk_120;
+                return 1;
+            }
+        }
+        break;
+    case 4:
+        if (arg1->unk_60 == o->unk_58) {
+            func_001348F0(o->unk_CC[arg1->unk_54], arg1, &D_001A09D0, &arg1->unk_80);
+            o->unk_180 = arg1->unk_0;
+            o->unk_1D4 = arg1->unk_64;
+            o->unk_1D0 = arg1->unk_54;
+            o->unk_160.x = arg1->unk_80.unk_0.vec0.x;
+            o->unk_160.y = arg1->unk_80.unk_0.vec0.y;
+            o->unk_160.z = arg1->unk_80.unk_0.vec0.z;
+            for (i = o->unk_B4; i > 0; i--) {
+                func_0012B930(o, o->unk_B0[i]);
+            }
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 void func_0012B490(void) {
 }

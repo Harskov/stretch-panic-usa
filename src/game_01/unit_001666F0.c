@@ -69,6 +69,8 @@ void func_0012D9E0(f32 a, Elem_006A6730 *m);
 
 void func_001669A0(Obj_001666F0 *o);
 
+void func_001354B0();
+
 /* Steps the 32 entries: each third value is func_001152E0 of minus the first squared,
    offset and scaled by the object; the first advances by the second times +0xB0 and
    wraps back to -2 once past 2. */
@@ -162,7 +164,30 @@ Obj_00167180 *func_00167180(Obj_00167180 *arg0, s32 arg1, Obj_00167180 *arg2)
     return arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_001666F0", func_00167200);
+/* the destructor paired with func_00167180: unhooks the object from its owner's list and
+   from its neighbours, runs the base teardown, then frees it when asked to */
+Obj_00167180 *func_00167200(Obj_00167180 *arg0, s16 arg1)
+{
+    if (arg0 != 0) {
+        arg0->unk_0 = &D_0069CCD0;
+        if (arg0->link_A4 == 0) {
+            if (arg0->link_A8 != 0) {
+                arg0->link_A8->link_AC = arg0->link_A0;
+            }
+        }
+        if (arg0->link_A0 != 0) {
+            arg0->link_A0->link_A4 = arg0->link_A4;
+        }
+        if (arg0->link_A4 != 0) {
+            arg0->link_A4->link_A0 = arg0->link_A0;
+        }
+        func_001354B0(arg0, 0);
+        if (arg1 > 0) {
+            __dl__FPv(arg0);
+        }
+    }
+    return arg0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_001666F0", func_001672B0);
 

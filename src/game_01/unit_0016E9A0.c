@@ -21,6 +21,9 @@ typedef struct Obj_0016E9A0 {
     s32 unk_40;
     u8 unk_44[0x1C];
     s32 unk_60;
+    s32 unk_64;
+    s32 unk_68;
+    s32 unk_6C;
 } Obj_0016E9A0;
 
 typedef struct Obj_0016E9A0_2 {
@@ -31,6 +34,10 @@ typedef struct Obj_0016E9A0_2 {
 typedef struct Obj_0016F850 {
     u8 unk_00[0x10C];
     Obj_0016E9A0_2 *unk_10C;
+    u8 unk_110[0x24];
+    s32 unk_134;
+    u8 unk_138[0x2C];
+    s32 unk_164;
 } Obj_0016F850;
 
 extern Vec D_006AEE40;
@@ -141,7 +148,19 @@ void func_0016F8E0(Obj_0016F850 *o)
     func_0013E050(o->unk_10C->unk_60->unk_60);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016E9A0", func_0016F940);
+void func_0016F940(Obj_0016F850 *arg0, s32 arg1, s32 arg2) {
+    Obj_0016E9A0_2 *obj;
+
+    if (arg0->unk_164 < arg0->unk_134) {
+        if (arg0->unk_134 < 3) {
+            obj = arg0->unk_10C;
+            obj->unk_60->unk_60 = func_0013DF50(obj->unk_60->unk_60, D_006A6D10[2], arg1, obj->unk_60->unk_64, obj->unk_60->unk_6C, obj->unk_60->unk_68);
+        } else {
+            obj = arg0->unk_10C;
+            obj->unk_60->unk_60 = func_0013DF50(obj->unk_60->unk_60, D_006A6D10[2], arg2, obj->unk_60->unk_64, obj->unk_60->unk_6C, obj->unk_60->unk_68);
+        }
+    }
+}
 
 int func_0016F9F0(void) {
     return 0;

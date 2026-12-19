@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game_memcard/unit_00145A90.h"
 #include "game_memcard/unit_001463F0.h"
 #include "game_memcard/unit_00146FD0.h"
 
@@ -16,7 +17,11 @@ char *strcat(char *dst, const char *src);
 
 
 
-extern char D_0069BE50[];
+typedef struct ObjC {
+    /* 0x00 */ char unk_0[0xC];
+} ObjC;
+
+extern ObjC D_0069BE50;
 
 extern Obj14 D_0069BEC0;
 
@@ -42,19 +47,19 @@ extern s32 D_006AEF20;
 
 extern s32 D_006AEEA0;
 
-extern s32 D_006AEEB0;
+extern const char *D_006AEEB0;
 
-extern s32 D_006AEEB8;
+extern const void *D_006AEEB8;
 
 extern s32 D_006AEEC0;
 
 extern s32 D_006AEEA8;
 
-s32 func_00146060(s32 arg0, s32 arg1, s32 arg2);
-
 extern s32 D_006AEE98;
 
 s32 func_001463F0(void);
+
+extern s32 D_00546790;
 
 INCLUDE_ASM("asm/nonmatchings/game_memcard/unit_00146FD0", func_00146FD0);
 
@@ -65,7 +70,29 @@ void func_00147070(void)
 
 INCLUDE_ASM("asm/nonmatchings/game_memcard/unit_00146FD0", func_00147080);
 
-INCLUDE_ASM("asm/nonmatchings/game_memcard/unit_00146FD0", func_00147120);
+// registers: path = the buffer the file name is copied into
+s32 func_00147120(void)
+{
+    s32 r;
+    union {
+        ObjC unk_0;
+        char path[0x40];
+    } u;
+
+    // !FAKE: probably strcpy(path, "s_panic.ico") into a char path[0x40]; only a 12-byte struct assignment reproduces the inline copy
+    u.unk_0 = D_0069BE50;
+    func_00147B80(5);
+    r = func_00146060(u.path, &D_00546790, 0xF1D8);
+    switch (r) {
+    case 0:
+        return 0;
+    case -1:
+    case -2:
+        return -1;
+    }
+    D_006AEEA8 = r;
+    return -3;
+}
 
 /* Calls func_00146060 with the three words at D_006AEEB0..C0 after func_00147B80(5);
    its -1 and -2 both come back as -1, any other non-zero result is kept in
@@ -107,7 +134,7 @@ s32 func_00147260(void)
     // !FAKE: probably strcpy(path, "/BASLUS-20182SPANIC") into a char path[0x40]; only a 20-byte struct assignment reproduces the inline copy
     u.unk_0 = D_0069BE20;
     strcat(u.path, D_0069BE38);
-    strcat(u.path, D_0069BE50);
+    strcat(u.path, D_0069BE50.unk_0);
     func_00147B80(5);
     r = func_00146B90(u.path);
     switch (r) {
@@ -227,7 +254,7 @@ void func_00147510(void)
     func_00147B80(15);
 }
 
-s32 func_00147520(s32 arg0, s32 arg1, s32 arg2)
+s32 func_00147520(const char *arg0, const void *arg1, s32 arg2)
 {
     D_006AEEB0 = arg0;
     D_006AEEB8 = arg1;
