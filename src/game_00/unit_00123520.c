@@ -1,4 +1,5 @@
 #include "common.h"
+#include "vec.h"
 
 typedef struct Obj_00123F70 {
     /* 0x00 */ f32 unk_0;
@@ -78,7 +79,14 @@ typedef struct Obj_001243D0 {
 typedef struct Obj_00125260 {
     u8 pad_0[0x35C];
     /* 0x35C */ u32 unk_35C;
-    u8 pad_360[0x1D00];
+    u8 pad_360[0x150];
+    /* 0x4B0 */ Vec unk_4B0[4];
+    u8 pad_4F0[0x11A0];
+    /* 0x1690 */ Vec unk_1690;
+    /* 0x16A0 */ Vec unk_16A0;
+    /* 0x16B0 */ f32 unk_16B0;
+    /* 0x16B4 */ f32 unk_16B4;
+    u8 pad_16B8[0x9A8];
     /* 0x2060 */ u32 unk_2060;
     u8 pad_2064[0xC];
     /* 0x2070 */ u8 unk_2070;
@@ -187,6 +195,18 @@ typedef union Obj_00125530 {
 void func_00123400(Obj_001249B0 *arg0, s32 arg1, s32 arg2, u128 *arg3);
 
 extern u128 D_0019F810[][2];
+
+f32 cosf(f32);
+
+f32 sinf(f32);
+
+void func_0012C950(Vec *m, Vec *v);
+
+void func_00125350(Obj_00125260 *arg0);
+
+void func_001250F0(Obj_001250F0 *arg0, s32 arg1);
+
+void func_00125260(Obj_00125260 *arg0);
 
 /* Sends the current buffer when it holds anything: clears the ID bits (28-30) of the last
    tag written, flushes the data cache, and starts the transfer on the object's channel. */
@@ -391,7 +411,43 @@ INCLUDE_ASM("asm/nonmatchings/game_00/unit_00123520", func_00124CD0);
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00123520", func_00124E10);
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_00123520", func_00124EC0);
+/* Makes two perpendicular vectors at the angle arg3, arg1 and arg2 long, and multiplies both by the
+   matrix at 0x4B0. Then sends each sum and difference of the two to func_00125350 with its own pair
+   of 0 and 1 at 0x16B0: probably the corners of a textured rectangle. */
+void func_00124EC0(Obj_00125260 *o, f32 arg1, f32 arg2, f32 arg3)
+{
+    Vec across;
+    Vec up;
+
+    func_001250F0((Obj_001250F0 *)o, 4);
+    inline_00157920(&across, cosf(arg3), sinf(arg3), 0.0f, 0.0f);
+    inline_00157920(&up, -across.y, across.x, 0.0f, 0.0f);
+    inline_00156B40_4(&across, &across, arg1);
+    inline_00156B40_4(&up, &up, arg2);
+    func_0012C950(o->unk_4B0, &across);
+    func_0012C950(o->unk_4B0, &up);
+
+    /* 0.5019608f is 128 / 255 */
+    inline_00157920(&o->unk_1690, 0.5019608f, 0.5019608f, 0.5019608f, 1.0f);
+
+    o->unk_16B0 = 1.0f;
+    o->unk_16B4 = 0.0f;
+    inline_00157920(&o->unk_16A0, -across.x - up.x, -across.y - up.y, -across.z - up.z, 1.0f);
+    func_00125350(o);
+    o->unk_16B0 = 1.0f;
+    o->unk_16B4 = 1.0f;
+    inline_00157920(&o->unk_16A0, -across.x + up.x, -across.y + up.y, -across.z + up.z, 1.0f);
+    func_00125350(o);
+    o->unk_16B0 = 0.0f;
+    o->unk_16B4 = 0.0f;
+    inline_00157920(&o->unk_16A0, across.x - up.x, across.y - up.y, across.z - up.z, 1.0f);
+    func_00125350(o);
+    o->unk_16B0 = 0.0f;
+    o->unk_16B4 = 1.0f;
+    inline_00157920(&o->unk_16A0, across.x + up.x, across.y + up.y, across.z + up.z, 1.0f);
+    func_00125350(o);
+    func_00125260(o);
+}
 
 void func_001250F0(Obj_001250F0 *arg0, s32 arg1)
 {

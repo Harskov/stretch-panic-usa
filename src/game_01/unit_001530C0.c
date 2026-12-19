@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game_00/unit_0012DF10.h"
+#include "game_01/scratchpad.h"
 
 typedef struct Obj_001530C0 {
     /* 0x00 */ s32 unk_0;
@@ -22,6 +24,21 @@ typedef struct Obj_001530C0_3 {
 extern s32 D_006A6D10;
 
 s32 func_0013DF50();
+
+typedef struct Obj_00156460 {
+    u8 pad_0[0x10];
+    /* 0x10 */ Vec unk_10;
+    /* 0x20 */ Vec unk_20;
+    /* 0x30 */ Quad unk_30;
+    /* 0x40 */ f32 unk_40;
+    /* 0x44 */ s32 unk_44;
+    /* 0x48 */ s32 unk_48;
+    /* 0x4C */ u8 unk_4C;
+} Obj_00156460;
+
+f32 cosf(f32);
+
+f32 sinf(f32);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_001530C0", func_001530C0);
 
@@ -63,7 +80,62 @@ INCLUDE_ASM("asm/nonmatchings/game_01/unit_001530C0", func_00156300);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_001530C0", func_001563D0);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_001530C0", func_00156460);
+/* Moves the angles at 0x20 half of the way to those at 0x30 and loads the next ones from the
+   scratchpad. Writes the direction of the angles to 0x10, then moves unk_40 a part of the way to
+   1.0 (state 0) or 1.3 (state 1): unk_4C starts state 1, which lasts nine calls. */
+void func_00156460(Obj_00156460 *o)
+{
+    Vec delta;
+    f32 angleX;
+    f32 angleY;
+    f32 sinX;
+    f32 sinY;
+    f32 sinX2;
+    f32 cosY;
+    register Vec *to = &o->unk_30.vec0;
+    register Vec *from = &o->unk_20;
+    register Vec *out = &delta;
+
+    asm {
+        lqc2 vf1, 0(to)
+        lqc2 vf2, 0(from)
+        vsub.xyz vf1, vf1, vf2
+        sqc2 vf1, 0(out)
+    }
+    func_0012E9A0(from, &delta, from, 0.5f);
+    o->unk_30.unk_0 = SPR_QUAD->unk_0;
+
+    angleX = 1.5707964f + o->unk_20.x; /* pi / 2 */
+    angleY = o->unk_20.y;
+    sinX = sinf(angleX);
+    sinY = sinf(angleY);
+    o->unk_10.x = sinY * sinX;
+    o->unk_10.y = cosf(angleX);
+    sinX2 = sinf(angleX);
+    cosY = cosf(angleY);
+    o->unk_10.z = cosY * sinX2;
+    o->unk_10.x *= -0.2f;
+    o->unk_10.y *= -0.125f;
+
+    switch (o->unk_44) {
+    case 0:
+        o->unk_40 += 0.25f * (1.0f - o->unk_40);
+        if (o->unk_4C != 0) {
+            o->unk_48 = 0;
+            o->unk_44++;
+        }
+        break;
+    case 1:
+        o->unk_40 += 0.5f * (1.3f - o->unk_40);
+        if (o->unk_48 >= 8) {
+            o->unk_4C = 0;
+            o->unk_44--;
+        } else {
+            o->unk_48++;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_001530C0", func_00156620);
 

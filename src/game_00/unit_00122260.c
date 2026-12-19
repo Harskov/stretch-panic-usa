@@ -31,6 +31,13 @@ typedef struct Obj_001224A0 {
     /* 0x18 */ u8 unk_18;
 } Obj_001224A0;
 
+typedef struct Obj_00122360 {
+    u8 pad_0[0xC];
+    /* 0x0C */ s32 unk_C;
+    u8 pad_10[4];
+    /* 0x14 */ s32 unk_14;
+} Obj_00122360;
+
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00122260", func_00122260);
 
 s32 **func_00122310(s32 **arg0, s16 arg1)
@@ -44,7 +51,11 @@ s32 **func_00122310(s32 **arg0, s16 arg1)
     return arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_00122260", func_00122360);
+/* Returns 1 when the words at 0xC and 0x14 differ, else 0. */
+s32 func_00122360(Obj_00122360 *o)
+{
+    return o->unk_C != o->unk_14;
+}
 
 s32 **func_00122380(s32 **arg0, s16 arg1)
 {

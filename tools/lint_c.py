@@ -23,7 +23,8 @@ Rules (error): overlay-cast, byte-offset, reinterpret-lvalue, inline-asm, do-whi
 typedef-redeclare, process-comment, fake-body-unexplained, member-offset, invented-name (a type or member
 declared outside the placeholder forms with no checked record, where a ledger is; remediation 2026-10-20-remediation-38;
 and an `inline` helper a file defines under another name than inline_<ADDR>, which no record can back; remediation-147),
-call-arity (a call whose argument count differs from the definition src/ holds of its callee), void-result (a call that
+call-arity (a call whose argument count differs from the definition src/ holds of its callee, or, where src/ holds none, a call that
+passes fewer arguments than the callee's assembly under asm/ reads; remediation-176), void-result (a call that
 reads the result of a function src/ defines void; both remediation 2026-11-07-remediation-105, the section above lint_file),
 register-name (a decompiler's
 register or stack temporary kept as a name: temp_v0, var_s0, phi_a1, saved_reg_s0, sp1C; remediation 2026-10-17-remediation-34; a local
@@ -1191,6 +1192,71 @@ def call_shape_wrong(call, d):
     return None
 
 
+ASM_ROW = re.compile(r"^\s*/\*[^*]*\*/\s+([a-z][\w.]*)\s*(.*?)\s*$")
+ASM_ARGS = {"$a0": 1, "$a1": 2, "$a2": 3, "$a3": 4, "$t0": 5, "$t1": 6, "$t2": 7, "$t3": 8}      # the EE passes eight integer arguments
+ASM_STORES = {"sb", "sh", "sw", "sd", "sq", "swl", "swr", "sdl", "sdr"}
+ASM_NO_WRITE = {"div", "divu", "div1", "divu1", "mtlo", "mthi", "mtlo1", "mthi1", "jr", "jalr", "cache", "pref"}     # every operand is read
+
+
+def asm_arguments(body):
+    """How many integer arguments a function's assembly shows it takes: the highest argument register read before anything writes it,
+    on the straight way in (up to a label another path reaches, a call or an unconditional jump; a conditional branch is walked past).
+    0 when it shows none, and for a variadic function, which stores its argument registers to the stack in a row."""
+    written, need, homed, last = set(), 0, 0, False
+    for ln in body.split("\n"):
+        m = ASM_ROW.match(ln)
+        if not m:
+            if re.match(r"^\s*(?:jlabel\s|\.?L\w+:)", ln):
+                break
+            continue
+        mn, ops = m.group(1), m.group(2)
+        args = [x.strip() for x in ops.split(",")] if ops else []
+        both = mn in ASM_STORES or mn in ASM_NO_WRITE or mn.startswith(("b", "mtc", "ctc", "qmtc")) \
+            or (mn in ("mult", "multu", "mult1", "multu1") and len(args) < 3)          # with three operands the first is written
+        regs = re.findall(r"\$\w+", ", ".join(args if both else args[1:]))
+        if mn in ASM_STORES and args and args[0] in ASM_ARGS and args[0] not in written and len(args) > 1 and args[1].endswith("($sp)"):
+            homed += 1
+            if homed > 2:
+                return 0
+        else:
+            need = max([need] + [ASM_ARGS[r] for r in regs if r in ASM_ARGS and r not in written])
+        if args and not both:
+            written.add(args[0])
+        if last:
+            break
+        last = mn in ("jal", "j", "jr", "jalr", "b")       # its delay slot still runs
+    return need
+
+
+def asm_bodies(repo, names):
+    """{name: its assembly} of the functions of `names` the repository keeps as assembly (asm/, which the public tree lacks)."""
+    root, out = Path(repo) / "asm", {}
+    if not names or not root.is_dir():
+        return out
+    for p in root.glob("nonmatchings/**/*.s"):
+        if p.stem in names:
+            out[p.stem] = p.read_text(encoding="utf-8", errors="replace")
+    left = set(names) - set(out)
+    for p in sorted(root.glob("*.s")) if left else []:
+        text = p.read_text(encoding="utf-8", errors="replace")
+        for m in re.finditer(r"^glabel (\w+)\n(.*?)(?=^endlabel \1$|^glabel |\Z)", text, re.S | re.M):
+            if m.group(1) in left:
+                out[m.group(1)] = m.group(2)
+    return out
+
+
+def asm_arity_rows(repo, linted, defs):
+    """[(path, line, "call-arity", text)] of the calls in `linted` ({path: code}) that pass fewer arguments than the callee's assembly reads,
+    for callees src/ does not define (persona-4 run 2026-12-15-011 F-1: two lane matches at 100 dropped a parameter)."""
+    class Every:                         # any name is a candidate callee; the ones asm/ does not hold fall out below
+        def __contains__(self, name):
+            return name not in CALL_SHAPE_KEYWORDS and name not in defs
+    calls = [(rel, c) for rel, code in linted.items() for c in call_shape_calls(code, Every())]
+    need = {n: asm_arguments(body) for n, body in asm_bodies(repo, {c["name"] for _rel, c in calls}).items()}
+    return [(rel, c["line"], "call-arity", f"{c['name']}: {c['args']} argument(s), and its assembly reads ${['a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3'][need[c['name']] - 1]} "
+             f"before writing it, its argument {need[c['name']]}") for rel, c in calls if c["args"] < need.get(c["name"], 0)]
+
+
 def call_shape_rows(repo, paths, whole):
     """[(path, line, rule, text)] for the C files `paths` of the repository; `whole` says they are its whole tree. A file
     outside src/ (an attempt) stands in for the tree's definitions of the functions it defines."""
@@ -1219,6 +1285,7 @@ def call_shape_rows(repo, paths, whole):
             wrong = call_shape_wrong(call, d) if d else None
             if wrong:
                 out.append((rel, call["line"], wrong[0], f"{call['name']}: {wrong[1]}"))
+    out += asm_arity_rows(repo, linted, defs)
     if not whole:
         mine = {d["name"]: d for rows in defs.values() for d in rows if d["file"] in linted}
         for rel, code in tree.items():

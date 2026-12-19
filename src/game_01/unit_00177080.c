@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game_00/unit_0012DF10.h"
+#include "vec.h"
 
 typedef struct Obj_00177FF0 {
     u8 pad_0[0x4E9];
@@ -8,13 +9,23 @@ typedef struct Obj_00177FF0 {
 
 void func_0017A5B0();
 
+typedef struct Sub_00177080 {
+    u8 pad_0[0x30];
+    /* 0x30 */ Quad unk_30;
+} Sub_00177080;
+
 typedef struct Obj_00177170 {
-    u8 pad_0[0x70];
-    Quad unk_70;
-    u8 pad_80[0x30];
-    Quad unk_B0;
-    f32 unk_C0;
-    f32 unk_C4;
+    u8 pad_0[0x50];
+    /* 0x50 */ Sub_00177080 *unk_50;
+    u8 pad_54[0xC];
+    /* 0x60 */ Vec unk_60;
+    /* 0x70 */ Quad unk_70;
+    /* 0x80 */ Vec unk_80;
+    /* 0x90 */ Vec unk_90;
+    /* 0xA0 */ Vec unk_A0;
+    /* 0xB0 */ Quad unk_B0;
+    /* 0xC0 */ f32 unk_C0;
+    /* 0xC4 */ f32 unk_C4;
 } Obj_00177170;
 
 extern Quad D_00677D60;
@@ -52,7 +63,46 @@ typedef struct Obj_00178380 {
     f32 unk_CC;
 } Obj_00178380;
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00177080", func_00177080);
+int rand(void);
+
+void func_0012CA60(Sub_00177080 *, Vec *, Vec *);
+
+/* converts n to a float with the FPU's own instruction */
+static inline f32 inline_00177080(register s32 n)
+{
+    register f32 bits;
+    register f32 value;
+
+    asm volatile {
+        mtc1    n, bits
+        cvt.s.w value, bits
+    }
+    return value;
+}
+
+/* returns a random number between plus and minus half of range; rand() is below 2^31 */
+static inline f32 inline_00177080_2(f32 range)
+{
+    f32 r = inline_00177080(rand());
+
+    return range * 0.5f - range / 2147483648.0f * r;
+}
+
+/* Copies the quad at +0x30 of the object at unk_50 to unk_70. Multiplies unk_60 by the matrix of the
+   same object, scales the result by a random factor between 0.65 and 1.35, and writes to unk_80,
+   unk_90 and unk_A0 the points 0.3, 0.7 and 1.0 of the way along it from unk_70. */
+s32 func_00177080(Obj_00177170 *arg0)
+{
+    Vec step;
+
+    arg0->unk_70 = arg0->unk_50->unk_30;
+    func_0012CA60(arg0->unk_50, &arg0->unk_60, &step);
+    inline_00156B40_4(&step, &step, 1.0f + inline_00177080_2(0.7f));
+    func_0012E9A0(&arg0->unk_70.vec0, &step, &arg0->unk_80, 0.3f);
+    func_0012E9A0(&arg0->unk_70.vec0, &step, &arg0->unk_90, 0.7f);
+    func_0012E9A0(&arg0->unk_70.vec0, &step, &arg0->unk_A0, 1.0f);
+    return 1;
+}
 
 void func_00177170(Obj_00177170 *arg0)
 {
