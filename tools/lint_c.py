@@ -78,7 +78,10 @@ The second such form is a COP1 float-to-int block (remediation 17, run
 C spelling of `(int)f` to a `jal` to the `fptosi` helper — seven spellings across
 seven flag sets, and C++ too — while the image inlines `0x46000024` at all 31 of its
 conversion sites, so the block is the only source form that reaches those bytes under
-the pinned build (K9 C12). Reported as `fpu-asm` (advisory).
+the pinned build (K9 C12). Reported as `fpu-asm` (advisory). So is a block of the FPU's
+`min.s` and `max.s` (remediation 2026-12-19-remediation-193, stretch-panic run 2026-12-19-064
+F-2): both pinned builds compile a C clamp to compares and branches, and 58 unmatched
+functions of stretch-panic hold the instructions. Either form may carry the `nop` the target has.
 The third form is the EE kernel macro block (remediation 28, fate-unlimited-codes-jp run
 2026-09-30-022 F-1): `sync` (`.l`/`.p`), `ei`, `di` and nothing else — the SDK's
 ExitHandler() at the end of an interrupt handler, and EI()/DI(). Reported as `kernel-asm`
@@ -230,10 +233,19 @@ LOAD_STORE = {"lw": "sw", "lwu": "sw", "ld": "sd", "lq": "sq"}
 # a hand-written register shuffle, which stays `inline-asm` (error).
 COP1_CONV_ONLY = re.compile(r"^(?:cvt\.[ws]\.[ws]|trunc\.w\.[sd]|round\.w\.[sd]|ceil\.w\.[sd]|floor\.w\.[sd])$", re.I)
 COP1_CONV_MNEMONIC = re.compile(r"^(?:cvt\.[ws]\.[ws]|trunc\.w\.[sd]|round\.w\.[sd]|ceil\.w\.[sd]|floor\.w\.[sd]|mfc1|mtc1)$", re.I)
+# the FPU's minimum and maximum (remediation 2026-12-19-remediation-193, stretch-panic run 2026-12-19-064 F-2): a C clamp is
+# compares and branches on both pinned builds, so a block of them is `fpu-asm` as well
+COP1_MINMAX = re.compile(r"^(?:min|max)\.s$", re.I)
 # EE kernel macro instructions (remediation 28, fate-unlimited-codes-jp run 2026-09-30-022 F-1):
 # the SDK's ExitHandler() (`sync; ei`) at the end of an INTC handler, and EI()/DI(). No C
 # spelling emits them, so a block of nothing else is reported as `kernel-asm` (advisory).
 KERNEL_MNEMONIC = re.compile(r"^(?:sync(?:\.[lp])?|ei|di)$", re.I)
+
+
+def fpu_statement(mn):
+    """A statement an `fpu-asm` block may hold: the conversions with their moves, min.s/max.s, and the `nop` between two of
+    them (the 2.3.3 assembler adds it itself, the 3.0.1 one does not)."""
+    return bool(COP1_CONV_MNEMONIC.match(mn) or COP1_MINMAX.match(mn)) or mn.lower() == "nop"
 
 
 def vu0_neutral(mn, ops):
@@ -706,13 +718,13 @@ def lint_text(text, path="", draft=None):
         scalar = scalar_transfers(stmts) | into | vector_stores(stmts, into) | word_copies(stmts)
         foreign = [mn for i, (mn, ops) in enumerate(stmts)
                    if not COP2_MNEMONIC.match(mn) and i not in scalar and not vu0_neutral(mn, ops)]
-        foreign_fpu = [x for x in mnemonics if not COP1_CONV_MNEMONIC.match(x)]
+        foreign_fpu = [x for x in mnemonics if not fpu_statement(x)]
         if mnemonics and not foreign and any(COP2_MNEMONIC.match(x) for x in mnemonics):
             findings.append({"path": path, "line": lineno, "rule": "vu0-asm", "severity": "advisory",
                              "source": f"{src}  [{', '.join(mnemonics)}]"})
-        elif mnemonics and not foreign_fpu and any(COP1_CONV_ONLY.match(x) for x in mnemonics):
+        elif mnemonics and not foreign_fpu and any(COP1_CONV_ONLY.match(x) or COP1_MINMAX.match(x) for x in mnemonics):
             # a float-to-int conversion block: no C spelling reaches the inline
-            # 0x46000024 under the pinned 2.x build (K9 C12, remediation 17)
+            # 0x46000024 under the pinned 2.x build (K9 C12, remediation 17); or a min.s/max.s clamp (remediation-193)
             findings.append({"path": path, "line": lineno, "rule": "fpu-asm", "severity": "advisory",
                              "source": f"{src}  [{', '.join(mnemonics)}]"})
         elif mnemonics and all(KERNEL_MNEMONIC.match(x) for x in mnemonics):
@@ -831,7 +843,7 @@ def readability_debt(text, path=""):
         if mnemonics and all(MOVE_MNEMONIC.match(mn) for mn in mnemonics):
             if fn:
                 pins.setdefault(fn, []).append(lineno)
-        elif mnemonics and all(COP2_MNEMONIC.match(mn) or COP1_CONV_MNEMONIC.match(mn) or vu0_neutral(mn, ops)
+        elif mnemonics and all(COP2_MNEMONIC.match(mn) or fpu_statement(mn) or vu0_neutral(mn, ops)
                                for mn, ops in stmts):
             if fn:
                 necessary.add(fn)
