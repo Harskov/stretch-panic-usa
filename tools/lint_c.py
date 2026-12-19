@@ -25,7 +25,7 @@ declared outside the placeholder forms with no checked record, where a ledger is
 and an `inline` helper a file defines under another name than inline_<ADDR>, which no record can back; remediation-147),
 call-arity (a call whose argument count differs from the definition src/ holds of its callee, or, where src/ holds none, a call that
 passes fewer arguments than the callee's assembly under asm/ reads; remediation-176), void-result (a call that
-reads the result of a function src/ defines void; both remediation 2026-11-07-remediation-105, the section above lint_file),
+reads the result of a function src/ defines void, or a void definition whose result a caller still kept as assembly reads; both remediation 2026-11-07-remediation-105, the section above lint_file),
 register-name (a decompiler's
 register or stack temporary kept as a name: temp_v0, var_s0, phi_a1, saved_reg_s0, sp1C; remediation 2026-10-17-remediation-34; a local
 declared tmp or temp, remediation 2026-10-17-remediation-35)
@@ -925,6 +925,29 @@ def float_bits_findings(stripped, path=""):
     return out
 
 
+def moved_record(repo, name, member=None):
+    """The command that checks a name again after its type moved, from the record of a namesake (`Obj_00210CB0@unit_0015B6A0.callback`
+    for `Obj_00210CB0.callback`, or the reverse), or "". A record's key carries the unit while two units declare the type, so it
+    no longer fits once the type has moved to a header or its namesake has gone (fate run 2026-12-19-073 F-3). The facts are
+    checked again on the tree as it is: a namesake's record alone clears nothing."""
+    want, best = name.split("@")[0] + (f".{member}" if member else ""), None
+    p = Path(repo) / "ledger" / "renames.jsonl"
+    for line in p.read_text(encoding="utf-8").splitlines() if p.is_file() else []:
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        new = str(r.get("new") or "")
+        if r.get("kind") == ("field" if member else "type") and r.get("op") in ("rename", "cite") and (r.get("check") or {}).get("ok") \
+                and r.get("cites") and re.sub(r"@\w+", "", new) == want:
+            best = r
+    if best is None:
+        return ""
+    cites = " ".join("--cite '" + json.dumps(c, sort_keys=True) + "'" for c in best["cites"])
+    return (f". {best['new']} has a checked record from before the type moved: `ledger.py cite {name}{'.' + member if member else ''} "
+            f"--kind {best['kind']} --evidence \"{best.get('evidence') or best.get('rule') or 'the same fact'}\" {cites}` checks its facts again")
+
+
 def checked_type_names(repo):
     """({types}, {Type.member}) a name pass checked: the verified rows of ledger/types.jsonl (the registry) and every rename or
     cite row of ledger/renames.jsonl whose check passed (the registry is regenerated after a rename; both are read, so a name
@@ -1036,7 +1059,7 @@ def invented_name_findings(repo, paths):
         if name and "." not in name and "<" not in name and not type_systematic(tid or name) and not ok(types, tid, name):
             out.append({"path": rel, "line": a.get("line") or 1, "rule": "invented-name", "severity": "error",
                         "source": f"{a.get('kind')} {name}: a type's name comes from the name pass (`ledger.py rename` with a checked fact); "
-                                  "until then its placeholder (Obj_<addr>, Obj<size>)"})
+                                  "until then its placeholder (Obj_<addr>, Obj<size>)" + (moved_record(repo, tid or name) if rel not in homes else "")})
         for mem in a.get("members") or []:
             nm = mem.get("name") or ""
             if not nm or field_systematic(nm, mem.get("offset"), mem.get("bit") if mem.get("bits") is not None else None,
@@ -1046,7 +1069,8 @@ def invented_name_findings(repo, paths):
                 continue
             out.append({"path": rel, "line": mem.get("line") or a.get("line") or 1, "rule": "invented-name", "severity": "error",
                         "source": f"{name}.{nm}: a member's name comes from the name pass; until then unk_<offset> "
-                                  "(pad_<offset> for bytes no code reaches, a type letter before the offset for a union's views)"})
+                                  "(pad_<offset> for bytes no code reaches, a type letter before the offset for a union's views)"
+                                  + (moved_record(repo, tid or name, nm) if rel not in homes else "")})
     out.extend(inline_helper_findings(repo, {rel: items[rel] for rel in rels}))
     return out
 
@@ -1206,12 +1230,13 @@ def call_shape_wrong(call, d):
 
 ASM_ROW = re.compile(r"^\s*/\*[^*]*\*/\s+([a-z][\w.]*)\s*(.*?)\s*$")
 ASM_ARGS = {"$a0": 1, "$a1": 2, "$a2": 3, "$a3": 4, "$t0": 5, "$t1": 6, "$t2": 7, "$t3": 8}      # the EE passes eight integer arguments
-ASM_STORES = {"sb", "sh", "sw", "sd", "sq", "swl", "swr", "sdl", "sdr"}
+ASM_FLOATS = {f"$f{n}": n - 11 for n in range(12, 20)}      # and eight float ones, counted apart ($f12 is the first)
+ASM_STORES = {"sb", "sh", "sw", "sd", "sq", "swl", "swr", "sdl", "sdr", "swc1", "sdc1", "sqc2"}
 ASM_NO_WRITE = {"div", "divu", "div1", "divu1", "mtlo", "mthi", "mtlo1", "mthi1", "jr", "jalr", "cache", "pref"}     # every operand is read
 
 
-def asm_arguments(body):
-    """How many integer arguments a function's assembly shows it takes: the highest argument register read before anything writes it,
+def asm_arguments(body, table=ASM_ARGS):
+    """How many integer arguments (with `table` ASM_FLOATS, float arguments) a function's assembly shows it takes: the highest argument register read before anything writes it,
     on the straight way in (up to a label another path reaches, a call or an unconditional jump; a conditional branch is walked past).
     0 when it shows none, and for a variadic function, which stores its argument registers to the stack in a row."""
     written, need, homed, last = set(), 0, 0, False
@@ -1223,16 +1248,19 @@ def asm_arguments(body):
             continue
         mn, ops = m.group(1), m.group(2)
         args = [x.strip() for x in ops.split(",")] if ops else []
-        both = mn in ASM_STORES or mn in ASM_NO_WRITE or mn.startswith(("b", "mtc", "ctc", "qmtc")) \
+        into = mn in ("mtc1", "dmtc1")                          # its second operand is the one written
+        both = mn in ASM_STORES or mn in ASM_NO_WRITE or mn.startswith(("b", "mtc", "ctc", "qmtc", "c.")) \
             or (mn in ("mult", "multu", "mult1", "multu1") and len(args) < 3)          # with three operands the first is written
-        regs = re.findall(r"\$\w+", ", ".join(args if both else args[1:]))
-        if mn in ASM_STORES and args and args[0] in ASM_ARGS and args[0] not in written and len(args) > 1 and args[1].endswith("($sp)"):
+        regs = re.findall(r"\$\w+", ", ".join(args[:1] if into else args if both else args[1:]))
+        if mn in ASM_STORES and args and args[0] in table and args[0] not in written and len(args) > 1 and args[1].endswith("($sp)"):
             homed += 1
             if homed > 2:
                 return 0
         else:
-            need = max([need] + [ASM_ARGS[r] for r in regs if r in ASM_ARGS and r not in written])
-        if args and not both:
+            need = max([need] + [table[r] for r in regs if r in table and r not in written])
+        if into and len(args) > 1:
+            written.add(args[1])
+        elif args and not both:
             written.add(args[0])
         if last:
             break
@@ -1259,14 +1287,77 @@ def asm_bodies(repo, names):
 
 def asm_arity_rows(repo, linted, defs):
     """[(path, line, "call-arity", text)] of the calls in `linted` ({path: code}) that pass fewer arguments than the callee's assembly reads,
-    for callees src/ does not define (persona-4 run 2026-12-15-011 F-1: two lane matches at 100 dropped a parameter)."""
+    for callees src/ does not define (persona-4 run 2026-12-15-011 F-1: two lane matches at 100 dropped a parameter). The float
+    argument registers count beside the integer ones (fate run 2026-12-19-073 F-1: three calls dropped an f32 argument)."""
     class Every:                         # any name is a candidate callee; the ones asm/ does not hold fall out below
         def __contains__(self, name):
             return name not in CALL_SHAPE_KEYWORDS and name not in defs
     calls = [(rel, c) for rel, code in linted.items() for c in call_shape_calls(code, Every())]
-    need = {n: asm_arguments(body) for n, body in asm_bodies(repo, {c["name"] for _rel, c in calls}).items()}
-    return [(rel, c["line"], "call-arity", f"{c['name']}: {c['args']} argument(s), and its assembly reads ${['a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3'][need[c['name']] - 1]} "
-             f"before writing it, its argument {need[c['name']]}") for rel, c in calls if c["args"] < need.get(c["name"], 0)]
+    need = {n: (asm_arguments(body), asm_arguments(body, ASM_FLOATS)) for n, body in asm_bodies(repo, {c["name"] for _rel, c in calls}).items()}
+
+    def words(ints, floats):
+        if not floats:
+            return f"${list(ASM_ARGS)[ints - 1][1:]} before writing it, its argument {ints}"
+        return (f"${list(ASM_FLOATS)[floats - 1][1:]} before writing it: {floats} float argument(s)"
+                + (f" beside {ints} integer one(s), the last in ${list(ASM_ARGS)[ints - 1][1:]}" if ints else ""))
+    return [(rel, c["line"], "call-arity", f"{c['name']}: {c['args']} argument(s), and its assembly reads {words(*need[c['name']])}")
+            for rel, c in calls if c["args"] < sum(need.get(c["name"], (0, 0)))]
+
+
+def asm_result_read(rows, reg):
+    """Whether the assembly `rows` [(mnemonic, operands)] that follow a call read `reg` before anything writes it, on the straight way on
+    (up to a label, the next call or an unconditional jump)."""
+    last = False
+    for mn, ops in rows:
+        if mn is None:
+            return False
+        args = [x.strip() for x in ops.split(",")] if ops else []
+        into = mn in ("mtc1", "dmtc1")
+        both = mn in ASM_STORES or mn in ASM_NO_WRITE or mn.startswith(("b", "mtc", "ctc", "qmtc", "c.")) or (mn in ("mult", "multu", "mult1", "multu1") and len(args) < 3)
+        if reg in re.findall(r"\$\w+", ", ".join(args[:1] if into else args if both else args[1:])):
+            return True
+        if (args[1:2] == [reg]) if into else (args[:1] == [reg] and not both):
+            return False
+        if last:
+            return False
+        last = mn in ("jal", "j", "jr", "jalr", "b")
+    return False
+
+
+def asm_result_rows(repo, linted, defs):
+    """[(path, line, "void-result", text)] of the definitions in `linted` typed void whose result a caller the repository still keeps as
+    assembly reads ($v0, or $f0 for a float; fate run 2026-12-19-073 F-1: two functions stood without their f32 result)."""
+    void = {d["name"]: (rel, d["line"]) for rel in linted for rows in defs.values() for d in rows if d["file"] == rel and d["void"] and not d["static"]}
+    root, out, seen = Path(repo) / "asm", [], set()
+    if not void or not root.is_dir():
+        return out
+    call = re.compile(r"\bjal\s+(" + "|".join(map(re.escape, sorted(void))) + r")\s*$", re.M)
+    ours = {n for rows in defs.values() for n in (d["name"] for d in rows)}
+    for p in sorted([*root.glob("*.s"), *root.glob("nonmatchings/**/*.s")]):
+        text = p.read_text(encoding="utf-8", errors="replace")
+        for m in call.finditer(text):
+            name = m.group(1)
+            if name in seen:
+                continue
+            caller = re.findall(r"^glabel (\w+)", text[:m.start()], re.M)
+            if not caller or caller[-1] in ours:        # a caller src/ defines is compared as C; its assembly may be an older split's
+                continue
+            rows = []
+            for ln in text[m.end():m.end() + 4000].split("\n")[1:]:
+                r = ASM_ROW.match(ln)
+                if r:
+                    rows.append(r.groups())
+                elif re.match(r"^\s*(?:[jag]label\s|endlabel\s|\.?L\w+:)", ln):
+                    rows.append((None, ""))
+                    break
+            # rows[0] is the delay slot, which runs before the callee does
+            reg = next((x for x in ("$v0", "$f0") if asm_result_read(rows[1:], x)), None)
+            if reg:
+                seen.add(name)
+                rel, line = void[name]
+                out.append((rel, line, "void-result", f"{name}: defined void, and {caller[-1]}'s assembly reads {reg} after the call: it returns "
+                            + ("a float" if reg == "$f0" else "a value")))
+    return out
 
 
 def call_shape_rows(repo, paths, whole):
@@ -1297,7 +1388,7 @@ def call_shape_rows(repo, paths, whole):
             wrong = call_shape_wrong(call, d) if d else None
             if wrong:
                 out.append((rel, call["line"], wrong[0], f"{call['name']}: {wrong[1]}"))
-    out += asm_arity_rows(repo, linted, defs)
+    out += asm_arity_rows(repo, linted, defs) + asm_result_rows(repo, linted, defs)
     if not whole:
         mine = {d["name"]: d for rows in defs.values() for d in rows if d["file"] in linted}
         for rel, code in tree.items():
