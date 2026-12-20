@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game_00/unit_0012C810.h"
 
 #include "game_00/unit_0012DF10.h"
 
@@ -25,7 +26,8 @@ typedef struct Obj_0016A550 {
     u8 pad_30[0x10];
     /* 0x040 */ Vec unk_40;
     u8 pad_50[0x50];
-    /* 0x0A0 */ u8 unk_A0[0xE0];
+    /* 0x0A0 */ Elem_006A6730 unk_A0;
+    u8 pad_F0[0x90];
     /* 0x180 */ s32 unk_180;
     u8 pad_184[4];
     /* 0x188 */ s32 unk_188;
@@ -33,10 +35,6 @@ typedef struct Obj_0016A550 {
     u8 pad_190[4];
     /* 0x194 */ f32 unk_194;
 } Obj_0016A550;
-
-void func_0012D430(void *a);
-
-void func_0012DBA0(void *a, f32 x, f32 y, f32 z);
 
 /* Runs the stage that unk_188 selects and counts its calls in counter: unk_194 moves a quarter
    of the way to 1.5, then to 1.0, while unk_40 is added to unk_20. After 16 calls the second
@@ -61,8 +59,8 @@ void func_0016A550(Obj_0016A550 *arg0) {
     case 2:
         if (arg0->counter >= 16) {
             arg0->unk_180 = 1;
-            func_0012D430(arg0->unk_A0);
-            func_0012DBA0(arg0->unk_A0, arg0->unk_20.x, arg0->unk_20.y, arg0->unk_20.z);
+            func_0012D430(&arg0->unk_A0);
+            func_0012DBA0(&arg0->unk_A0, arg0->unk_20.x, arg0->unk_20.y, arg0->unk_20.z);
             return;
         }
         arg0->unk_194 += 0.25f * (1.0f - arg0->unk_194);

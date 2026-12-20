@@ -1,7 +1,11 @@
 #include "common.h"
 #include "obj_006A6730.h"
+#include "game_00/unit_0012C810.h"
 #include "game_01/obj_006A6B88.h"
 #include "game_00/unit_0012DF10.h"
+#include "game_00/unit_0013DE70.h"
+#include "game_00/unit_00132690.h"
+#include "game_00/unit_0013BD60.h"
 
 typedef struct Elem_0014ECF0 {
     /* 0x00 */ Quad unk_0;
@@ -26,8 +30,8 @@ typedef struct Obj_0014ED70 {
     u8 pad_B4[4];
     /* 0xB8 */ f32 unk_B8;
     u8 pad_BC[0x88];
-    /* 0x144 */ s32 unk_144;
-    /* 0x148 */ s32 unk_148;
+    /* 0x144 */ Obj_00132690 *unk_144;
+    /* 0x148 */ void *unk_148;
     /* 0x14C */ s32 unk_14C;
     /* 0x150 */ s32 unk_150;
     u8 pad_154[0xC];
@@ -76,10 +80,6 @@ void func_00150660();
 
 extern s32 D_006AF098;
 
-extern s32 *D_006A6D10;
-
-void func_0013DFD0();
-
 void func_001318C0();
 
 void func_00150330();
@@ -107,16 +107,6 @@ extern Elem_0014ECF0 *D_00567F80;
 extern Elem_0014ECF0 D_005A52F0;
 
 extern Quad D_005A5300;
-
-void func_0012D430(Elem_006A6730 *m);
-
-void func_0012D450(Elem_006A6730 *m, f32 x, f32 y, f32 z);
-
-void func_0012C8F0(Elem_006A6730 *m, Elem_006A6730 *n);
-
-void func_0012DBA0(Elem_006A6730 *m, f32 x, f32 y, f32 z);
-
-void func_00132780(s32 arg0, Elem_006A6730 *m, s32 arg2, Obj_0014ED70 *arg3);
 
 void func_001502A0(Obj_0014ED70 *arg0, s32 arg1);
 
@@ -320,9 +310,9 @@ void func_00150C30(Obj_0014ED70 *arg0)
     func_0012D430(&arg0->unk_160);
     func_0012D450(&arg0->unk_160, arg0->unk_10.x, arg0->unk_10.y, arg0->unk_10.z);
     func_0012C8F0(&arg0->unk_160, &arg0->unk_1E0);
-    arg0->unk_1B0 = arg0->unk_160.unk_0;
-    arg0->unk_1C0 = arg0->unk_160.unk_10;
-    arg0->unk_1D0 = arg0->unk_160.unk_20;
+    arg0->unk_1B0 = arg0->unk_160.unk_0.q0[0];
+    arg0->unk_1C0 = arg0->unk_160.unk_0.q0[1];
+    arg0->unk_1D0 = arg0->unk_160.unk_0.q0[2];
     arg0->unk_2C0 = arg0->unk_160;
     if (arg0->flags & 4) {
         func_0012DBA0(&arg0->unk_2C0, arg0->unk_310.x, arg0->unk_310.y, arg0->unk_310.z);

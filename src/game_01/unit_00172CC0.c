@@ -1,5 +1,6 @@
 #include "common.h"
 #include "obj_006A6730.h"
+#include "game_00/unit_0012C810.h"
 
 #include "game_01/obj50.h"
 
@@ -24,11 +25,9 @@ void func_0013BD20();
 
 void func_0013BFB0();
 
-extern s32 D_006B3890;
+extern Vec D_006B3890;
 
-extern s32 D_006B38A0;
-
-void func_0012C9C0();
+extern Vec D_006B38A0;
 
 extern s32 D_0069CEA0;
 
@@ -107,8 +106,8 @@ INCLUDE_ASM("asm/nonmatchings/game_01/unit_00172CC0", func_00173070);
 /* 0x70000B80 and 0x70000BA0 are addresses in the EE's scratchpad RAM. */
 void func_00173120(void)
 {
-    func_0012C9C0(D_006A6730->cursor[1], 0x70000B80, &D_006B3890);
-    func_0012C9C0(D_006A6730->cursor[1], 0x70000BA0, &D_006B38A0);
+    func_0012C9C0(D_006A6730->cursor[1]->unk_0.v0, (Vec *)0x70000B80, &D_006B3890);
+    func_0012C9C0(D_006A6730->cursor[1]->unk_0.v0, (Vec *)0x70000BA0, &D_006B38A0);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00172CC0", func_00173180);

@@ -63,9 +63,9 @@ extern s32 D_00546790;
 
 INCLUDE_ASM("asm/nonmatchings/game_memcard/unit_00146FD0", func_00146FD0);
 
-void func_00147070(void)
+s32 func_00147070(void)
 {
-    func_00147B80(4);
+    return func_00147B80(4);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game_memcard/unit_00146FD0", func_00147080);
@@ -115,9 +115,9 @@ s32 func_001471C0(void)
     }
 }
 
-void func_00147250(void)
+s32 func_00147250(void)
 {
-    func_00147B80(6);
+    return func_00147B80(6);
 }
 
 /* Builds the memory-card path "/BASLUS-20182SPANIC" "/" "s_panic.ico" and hands
@@ -191,7 +191,7 @@ s32 func_00147380(void)
     return 0;
 }
 
-void func_001473F0(void)
+s32 func_001473F0(void)
 {
     s32 n;
 
@@ -209,17 +209,17 @@ void func_001473F0(void)
         n = 10;
         break;
     }
-    func_00147B80(n);
+    return func_00147B80(n);
 }
 
-void func_00147430(void)
+s32 func_00147430(void)
 {
-    func_00147B80(11);
+    return func_00147B80(11);
 }
 
-void func_00147440(void)
+s32 func_00147440(void)
 {
-    func_00147B80(12);
+    return func_00147B80(12);
 }
 
 /* Counts one more poll and polls func_001463F0. Past 600 polls, or on a result
@@ -244,14 +244,14 @@ s32 func_00147450(void)
     }
 }
 
-void func_00147500(void)
+s32 func_00147500(void)
 {
-    func_00147B80(14);
+    return func_00147B80(14);
 }
 
-void func_00147510(void)
+s32 func_00147510(void)
 {
-    func_00147B80(15);
+    return func_00147B80(15);
 }
 
 s32 func_00147520(const char *arg0, const void *arg1, s32 arg2)
@@ -352,9 +352,9 @@ s32 func_00147C90(char *arg0, s32 arg1)
     return r;
 }
 
-void func_00147D50(void)
+s32 func_00147D50(void)
 {
-    func_001469B0(D_006AEFE0.unk_0);
+    return func_001469B0(D_006AEFE0.unk_0);
 }
 
 s32 func_00147D60(s32 arg0, void *arg1, s32 arg2)

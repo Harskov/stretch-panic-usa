@@ -73,20 +73,14 @@ typedef struct Obj_001767A0 {
 void func_001767A0(Obj_001767A0 *arg0)
 {
     f32 f;
-    Obj_006A6730 *p;
     Obj_006A6700 *v;
 
     f = arg0->unk_5C;
     func_00127840(D_006A6730, 0, 1, 2, 1, f);
-    p = D_006A6730;
-    p->cursor[p->unk_378][1] = arg0->unk_80;
-    p->cursor[p->unk_378]++;
-    p->unk_350 |= 0x100 << p->unk_378;
+    inline_0013E530(D_006A6730, &arg0->unk_80);
     v = func_00121C10(arg0->unk_54);
     func_00127040(D_006A6730, arg0->unk_50, v->unk_0, v->unk_4, 0, v->unk_8);
-    p = D_006A6730;
-    p->cursor[p->unk_378]--;
-    p->unk_350 |= 0x100 << p->unk_378;
+    inline_0013E530_2(D_006A6730);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_001767A0", func_001768B0);

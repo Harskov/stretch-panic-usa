@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game_00/unit_0012C810.h"
 
 typedef struct Sub_00169930 {
     /* 0x00 */ u8 pad_0[0x10];
@@ -21,7 +22,7 @@ typedef struct Obj_00169930 {
     /* 0x000 */ u8 pad_0[0x60];
     /* 0x060 */ s32 flags;
     /* 0x064 */ u8 pad_64[0x2C];
-    /* 0x090 */ u8 unk_90[0x50];
+    /* 0x090 */ Elem_006A6730 unk_90;
     /* 0x0E0 */ Elem_00169930 unk_E0[2];
     /* 0x140 */ s32 counter;
 } Obj_00169930;
@@ -31,8 +32,6 @@ void * __nw__FUi(u32);
 f32 cosf(f32);
 
 f32 sinf(f32);
-
-void func_0012CA60(void *, Vec *, Quad *);
 
 void func_00163A90(void *, Quad *, s32, s32, s32, s32, f32);
 
@@ -49,7 +48,7 @@ int func_00169930(Obj_00169930 *o)
         o->unk_E0[i].unk_4 += o->unk_E0[i].unk_8;
         o->unk_E0[i].unk_10.x = o->unk_E0[i].unk_0 * sinf(o->unk_E0[i].unk_4);
         o->unk_E0[i].unk_10.z = o->unk_E0[i].unk_0 * cosf(o->unk_E0[i].unk_4);
-        func_0012CA60(o->unk_90, &o->unk_E0[i].unk_10, &q);
+        func_0012CA60(o->unk_90.unk_0.v0, &o->unk_E0[i].unk_10, &q.vec0);
         sub = o->unk_E0[i].unk_20;
         sub->unk_10 = q;
         sub->unk_50 = 1;

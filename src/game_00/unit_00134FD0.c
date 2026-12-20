@@ -1,46 +1,11 @@
 #include "common.h"
+#include "game_00/unit_00134FD0.h"
 
 extern s32 D_0069C6D0;
 
 void __dl__FPv(void *);
 
 extern s32 D_0069C6F0;
-
-typedef struct Obj_00135570 {
-    /* 0x00 */ void *unk_0;
-    /* 0x04 */ u8 pad_4[8];
-    /* 0x0C */ struct Obj_00135570 *link_C;
-    /* 0x10 */ struct Obj_00135570 *link_10;
-    /* 0x14 */ struct Obj_00135570 **unk_14;
-    /* 0x18 */ struct Obj_00135570 *link_18;
-    /* 0x1C */ struct Obj_00135570 *link_1C;
-    /* 0x20 */ struct Obj_00135570 **unk_20;
-} Obj_00135570;
-
-Obj_00135570 *func_001355E0(Obj_00135570 *o, s16 flags);
-
-typedef struct Obj_00135C70 {
-    /* 0x00 */ Obj_00135570 unk_0;
-    /* 0x24 */ u8 pad_24[0xC];
-    /* 0x30 */ Vec unk_30;
-    /* 0x40 */ f32 unk_40;
-} Obj_00135C70;
-
-typedef struct Obj_00136440 {
-    /* 0x00 */ Obj_00135570 unk_0;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ f32 unk_28;
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ f32 unk_34;
-} Obj_00136440;
-
-typedef struct Obj_001368A0 {
-    /* 0x00 */ Obj_00135570 unk_0;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ f32 unk_28;
-    /* 0x2C */ f32 unk_2C;
-} Obj_001368A0;
 
 extern s32 D_0069C6B0;
 
@@ -50,29 +15,9 @@ extern s32 D_0069C670;
 
 extern s32 D_0069C540;
 
-typedef struct Obj_00135450 {
-    /* 0x00 */ void *unk_0;
-    /* 0x04 */ u8 pad_4[0x8C];
-    /* 0x90 */ struct Obj_00135450 *link_90;
-    /* 0x94 */ struct Obj_00135450 *link_94;
-} Obj_00135450;
-
 extern Obj_00135450 *D_006A6CF0;
 
 void func_001318C0();
-
-typedef struct Obj_00135770 {
-    /* 0x00 */ Obj_00135570 unk_0;
-    /* 0x24 */ u8 unk_24;
-    /* 0x28 */ f32 unk_28;
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ f32 unk_38;
-    /* 0x3C */ f32 unk_3C;
-    /* 0x40 */ f32 unk_40;
-    /* 0x44 */ f32 unk_44;
-} Obj_00135770;
 
 extern Obj_00135450 *D_006A6CF8;
 

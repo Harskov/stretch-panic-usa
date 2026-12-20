@@ -1,20 +1,12 @@
 #include "common.h"
+#include "game_00/unit_0012C810.h"
 #include "game_00/unit_0012DF10.h"
 
 void func_0012C710(f32 *);
 
-typedef struct Obj_0012E350 {
-    /* 0x00 */ Vec unk_0[4];
-    /* 0x40 */ s32 unk_40;
-} Obj_0012E350;
-
 extern Vec *D_006A6BB0;
 
 extern Vec *D_006A6BB8;
-
-void func_0012C810(Vec *a, Vec *b);
-
-void func_0012C840(Vec *a, Vec *b, Vec *out);
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012DF10", func_0012DF10);
 
@@ -22,14 +14,14 @@ INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012DF10", func_0012DF10);
    2*arg5/(arg4-arg3) on its diagonal, the centres in its third row with -1 in its w, and the
    depth terms from arg5 and arg6, then goes through func_0012C840 into arg0. */
 // locals: the reciprocals of the three extents (inv_x, inv_y, inv_z)
-void func_0012E190(Obj_0012E350 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6)
+void func_0012E190(Elem_006A6730 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6)
 {
     f32 inv_x;
     f32 inv_y;
     f32 inv_z;
 
     arg0->unk_40 = 0;
-    func_0012C810(arg0->unk_0, D_006A6BB0);
+    func_0012C810(arg0->unk_0.v0, D_006A6BB0);
 
     inv_x = 1.0f / (arg2 - arg1);
     inv_y = 1.0f / (arg4 - arg3);
@@ -55,21 +47,21 @@ void func_0012E190(Obj_0012E350 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f
     D_006A6BB8[2].w = -1.0f;
     D_006A6BB8[3].w = 0.0f;
 
-    func_0012C840(D_006A6BB8, D_006A6BB0, arg0->unk_0);
+    func_0012C840(D_006A6BB8, D_006A6BB0, arg0->unk_0.v0);
 }
 
 /* Probably an orthographic projection: the matrix at D_006A6BB8 takes 2/(arg2-arg1),
    2/(arg4-arg3), -2/(arg6-arg5) on its diagonal and the negated centres in its last row,
    then goes through func_0012C840 into arg0, whose word at +0x40 is cleared first. */
 // locals: the reciprocals of the three extents (inv_x, inv_y, inv_z)
-void func_0012E350(Obj_0012E350 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6)
+void func_0012E350(Elem_006A6730 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6)
 {
     f32 inv_x;
     f32 inv_y;
     f32 inv_z;
 
     arg0->unk_40 = 0;
-    func_0012C810(arg0->unk_0, D_006A6BB0);
+    func_0012C810(arg0->unk_0.v0, D_006A6BB0);
 
     inv_x = 1.0f / (arg2 - arg1);
     inv_y = 1.0f / (arg4 - arg3);
@@ -95,19 +87,19 @@ void func_0012E350(Obj_0012E350 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f
     D_006A6BB8[2].w = 0.0f;
     D_006A6BB8[3].w = 1.0f;
 
-    func_0012C840(D_006A6BB8, D_006A6BB0, arg0->unk_0);
+    func_0012C840(D_006A6BB8, D_006A6BB0, arg0->unk_0.v0);
 }
 
 /* Probably a planar projection (shadow) matrix: with d the dot of arg1..arg3 and arg5..arg7,
    the matrix at D_006A6BB8 holds d on its diagonal less arg5..arg8 times arg1..arg4, the
    other entries their negated products; it then goes through func_0012C840 into arg0. */
 // locals: the dot product of the first three of each four arguments (dot)
-void func_0012E500(Obj_0012E350 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8)
+void func_0012E500(Elem_006A6730 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8)
 {
     f32 dot;
 
     arg0->unk_40 = 0;
-    func_0012C810(arg0->unk_0, D_006A6BB0);
+    func_0012C810(arg0->unk_0.v0, D_006A6BB0);
 
     dot = arg1 * arg5 + arg2 * arg6 + arg3 * arg7;
 
@@ -131,7 +123,7 @@ void func_0012E500(Obj_0012E350 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f
     D_006A6BB8[2].w = -arg7 * arg4;
     D_006A6BB8[3].w = dot - arg8 * arg4;
 
-    func_0012C840(D_006A6BB8, D_006A6BB0, arg0->unk_0);
+    func_0012C840(D_006A6BB8, D_006A6BB0, arg0->unk_0.v0);
 }
 
 /* After func_0012C710 on the argument, fills a table of vectors in the scratchpad: the six

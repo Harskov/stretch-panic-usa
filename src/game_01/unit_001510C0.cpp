@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game_00/unit_0012C810.h"
 #include "game_01/obj430.h"
 #include "game_00/unit_0012DF10.h"
 
@@ -257,7 +258,6 @@ void func_001514D0(Obj_001514D0 *arg0, Quad *arg1) {
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_001510C0", func_00151530);
 
 extern "C" {
-void func_0012C950(Vec *arg0, Vec *arg1);
 void func_001568E0(s32 arg0, Vec *arg1, Vec *arg2);
 void func_00151600(Obj_00151600 *arg0, Vec *arg1, s32 arg2);
 }

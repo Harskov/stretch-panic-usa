@@ -27,9 +27,9 @@ void func_0016C790(s32 arg0, s32 arg1, s32 arg2)
         if (p != 0) {
             if (entry != 0) {
                 func_00125D20(D_006A6730, 0, entry);
-                inline_00178990(D_006A6730, D_006A6730->unk_360 | 0x800);
+                inline_00178990(D_006A6730, D_006A6730->flags_360 | 0x800);
             } else {
-                inline_00178990(D_006A6730, D_006A6730->unk_360 & ~0x800);
+                inline_00178990(D_006A6730, D_006A6730->flags_360 & ~0x800);
             }
             for (; p != 0; p = p->next) {
                 p->m2();

@@ -4,6 +4,7 @@
 #include "game_00/unit_0013BD60.h"
 
 #include "game_00/obj_001211E0.h"
+#include "mw_runtime.h"
 
 typedef struct Obj_0011FE50 {
     /* 0x00 */ unsigned short unk_0;
@@ -73,8 +74,6 @@ extern Obj_001972A0 D_001972A0;
 
 extern void *D_006A66E8;
 
-extern s32 *D_006A6D10;
-
 extern Obj_006A6D18 *D_006A6D18;
 
 extern s32 D_006A6D30;
@@ -104,8 +103,6 @@ void sceGsResetGraph(s16 mode, s16 inter, s16 omode, s16 ffmode);
 void sceVpu0Reset(void);
 
 s32 printf(const char *fmt, ...);
-
-void *__nw__FUi(u32 size);
 
 s32 sceSifLoadModule(char *path, s32 arg1, s32 arg2);
 
@@ -145,18 +142,12 @@ extern s32 D_EF0100;
 
 void func_00100000();
 
-void *func_001006F0(s64 size);
-
-void __dla__FPv(void *p);
-
 typedef struct Obj_001209F0 {
     /* 0x00 */ u8 pad_0[0x3C];
     /* 0x3C */ s32 unk_3C;
 } Obj_001209F0;
 
 void func_00117C00();
-
-void __dl__FPv(void *p);
 
 extern s32 D_0069C1B0;
 

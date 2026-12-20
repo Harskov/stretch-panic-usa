@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game_00/unit_0012DF10.h"
 #include "game_01/scratchpad.h"
+#include "game_00/unit_00122260.h"
 
 typedef struct Pair_001217C0 {
     Quad *unk_0;
@@ -49,12 +50,10 @@ s32 func_001179D8(s32 a, s32 b);
 typedef struct Obj_001221F0 {
     s32 *unk_0;
     u8 unk_4[12];
-    void *unk_10;
+    Obj_00122260 *unk_10;
 } Obj_001221F0;
 
 extern s32 D_0069C1C0;
-
-void func_00122260();
 
 void __destroy_new_array(void *, void (*)());
 
@@ -284,7 +283,7 @@ Obj_001221F0 *func_001221F0(Obj_001221F0 *arg0, s16 arg1)
 {
     if (arg0 != 0) {
         arg0->unk_0 = &D_0069C1C0;
-        __destroy_new_array(arg0->unk_10, func_00122260);
+        __destroy_new_array(arg0->unk_10, (void (*)())func_00122260);
         if (arg1 > 0) {
             __dl__FPv(arg0);
         }

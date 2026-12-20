@@ -1,11 +1,11 @@
 #include "common.h"
 #include "game_00/obj90.h"
+#include "mw_runtime.h"
+#include "game_00/unit_0012AA40.h"
 
 extern "C" {
 
 extern s32 D_0069C300;
-
-void __dl__FPv(void *);
 
 typedef struct Obj30 {
     /* 0x00 */ Quad unk_0;
@@ -61,28 +61,9 @@ typedef struct Src_0012AF20 {
     s32 unk_18;
 } Src_0012AF20;
 
-typedef struct Obj_0012AF20 {
-    s32 *unk_0;
-    s32 unk_4;
-    u32 unk_8;
-    s32 unk_C;
-    s32 unk_10;
-    s32 unk_14;
-    s32 unk_18;
-    s32 unk_1C;
-    void *unk_20;
-    u8 unk_24;
-    u8 unk_25;
-    u8 unk_26;
-} Obj_0012AF20;
-
-void *func_001006F0(s32 size);
-
 extern s32 D_0069C330;
 
 extern s32 D_0069C510;
-
-void __dla__FPv(void *);
 
 typedef struct Obj_0012B0F0 {
     s32 *unk_0;

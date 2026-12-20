@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game_00/unit_0013DE70.h"
 
 extern s32 D_006AEE30;
 

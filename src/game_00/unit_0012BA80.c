@@ -1,5 +1,6 @@
 #include "common.h"
 #include "obj_006A6730.h"
+#include "game_00/unit_0012C810.h"
 #include "game_00/obj90.h"
 #include "game_00/unit_0012DF10.h"
 
@@ -47,8 +48,6 @@ typedef struct Obj_0012C380 {
     /* 0x220 */ Elem_006A6730 unk_220;
 } Obj_0012C380;
 
-void func_0012D430(Elem_006A6730 *arg0);
-
 void *func_0012BA80(Obj90 *o) {
     return &o->unk_A0;
 }
@@ -83,22 +82,14 @@ INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012BA80", func_0012BDD0);
    to func_0012D430 and sets its bit too. */
 void func_0012C380(Obj_0012C380 *arg0)
 {
-    Obj_006A6730 *obj;
-
     D_006A6730->unk_378 = 2;
-    obj = D_006A6730;
-    *obj->cursor[obj->unk_378] = arg0->unk_220;
-    obj->unk_350 |= 0x100 << obj->unk_378;
+    inline_0012C380(D_006A6730, &arg0->unk_220);
 
     D_006A6730->unk_378 = 1;
-    obj = D_006A6730;
-    *obj->cursor[obj->unk_378] = arg0->unk_1D0;
-    obj->unk_350 |= 0x100 << obj->unk_378;
+    inline_0012C380(D_006A6730, &arg0->unk_1D0);
 
     D_006A6730->unk_378 = 0;
-    obj = D_006A6730;
-    func_0012D430(obj->cursor[obj->unk_378]);
-    obj->unk_350 |= 0x100 << obj->unk_378;
+    inline_0012C380_2(D_006A6730);
 }
 
 int func_0012C4B0(Obj_0012C4B0 *arg0, Vec *arg1)

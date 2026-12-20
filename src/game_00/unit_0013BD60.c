@@ -1,5 +1,7 @@
 #include "common.h"
 #include "game_00/unit_0013BD60.h"
+#include "mw_runtime.h"
+#include "game_00/unit_0013DE70.h"
 
 extern int D_006AED40[2];
 
@@ -22,8 +24,6 @@ typedef struct Obj0013BF30 {
 
 extern s32 D_0069C708;
 
-void __dl__FPv(void *);
-
 extern s32 D_0069C250;
 
 extern s32 D_0069C760;
@@ -40,8 +40,6 @@ extern s32 D_006A6D30;
 
 extern s32 D_006A6D38;
 
-void func_0013DE70();
-
 void func_0013DEA0();
 
 void func_0013E1A0();
@@ -56,17 +54,11 @@ void func_0013DDF0();
 
 void func_0013DED0();
 
-void *__nw__FUi(unsigned int size);
-
 extern s32 D_001BEE08;
 
 extern s32 D_006A6D08;
 
-extern s32 D_006A6D10;
-
 extern s32 D_006A6D18;
-
-s32 func_001006F0();
 
 void func_0013BE60();
 

@@ -1,20 +1,12 @@
 #include "common.h"
+#include "game_00/unit_0012C810.h"
 #include "game_00/unit_0012DF10.h"
 
-typedef struct Obj_0012D430 {
-    u8 unk_0[0x40];
-    s32 unk_40;
-} Obj_0012D430;
-
-extern s32 D_006A6BC0;
+extern Vec *D_006A6BC0;
 
 extern Vec *D_006A6BB0;
 
 extern Vec *D_006A6BD0;
-
-void func_0012C810();
-
-void func_0012C840();
 
 f32 cosf(f32);
 
@@ -76,10 +68,10 @@ void func_0012C840(register Vec *a, register Vec *b, register Vec *out)
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012C810", func_0012C8C0);
 
-void func_0012C8F0(Obj_0012D430 *arg0, Obj_0012D430 *arg1)
+void func_0012C8F0(Elem_006A6730 *arg0, Elem_006A6730 *arg1)
 {
-    func_0012C810((Vec *)arg0, D_006A6BB0);
-    func_0012C840((Vec *)arg1, D_006A6BB0, (Vec *)arg0);
+    func_0012C810(arg0->unk_0.v0, D_006A6BB0);
+    func_0012C840(arg1->unk_0.v0, D_006A6BB0, arg0->unk_0.v0);
     arg0->unk_40 = arg0->unk_40 & arg1->unk_40;
 }
 
@@ -179,7 +171,7 @@ void func_0012CA60(register Vec *m, register Vec *v, register Vec *out)
 
 // out = the inverse of a rotation-and-translation m: the MMI transpose gives the rotation's
 // transpose, and the translation becomes -(transpose * t); the word after the matrix is copied
-void func_0012CA90(register Vec *m, register Vec *out)
+void func_0012CA90(register Elem_006A6730 *m, register Elem_006A6730 *out)
 {
     asm {
         lw t0, 0x40(m)
@@ -215,49 +207,49 @@ void func_0012CA90(register Vec *m, register Vec *out)
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012C810", func_0012CB10);
 
-void func_0012D430(Obj_0012D430 *arg0)
+void func_0012D430(Elem_006A6730 *arg0)
 {
     arg0->unk_40 = -1;
-    func_0012C810((Vec *)D_006A6BC0, (Vec *)arg0);
+    func_0012C810(D_006A6BC0, arg0->unk_0.v0);
 }
 
-void func_0012D450(Vec *arg0, f32 arg1, f32 arg2, f32 arg3)
+void func_0012D450(Elem_006A6730 *arg0, f32 arg1, f32 arg2, f32 arg3)
 {
-    func_0012C810(arg0, D_006A6BB0);
+    func_0012C810(arg0->unk_0.v0, D_006A6BB0);
     D_006A6BC8[3].x = arg1;
     D_006A6BC8[3].y = arg2;
     D_006A6BC8[3].z = arg3;
-    func_0012C840(D_006A6BC8, D_006A6BB0, arg0);
+    func_0012C840(D_006A6BC8, D_006A6BB0, arg0->unk_0.v0);
 }
 
-void func_0012D4E0(Vec *arg0, f32 arg1)
+void func_0012D4E0(Elem_006A6730 *arg0, f32 arg1)
 {
-    func_0012C810(arg0, D_006A6BB0);
+    func_0012C810(arg0->unk_0.v0, D_006A6BB0);
     D_006A6BC8[3].x = 0.0f;
     D_006A6BC8[3].y = arg1;
     D_006A6BC8[3].z = 0.0f;
-    func_0012C840(D_006A6BC8, D_006A6BB0, arg0);
+    func_0012C840(D_006A6BC8, D_006A6BB0, arg0->unk_0.v0);
 }
 
-void func_0012D560(Vec *arg0, f32 arg1)
+void func_0012D560(Elem_006A6730 *arg0, f32 arg1)
 {
-    func_0012C810(arg0, D_006A6BB0);
+    func_0012C810(arg0->unk_0.v0, D_006A6BB0);
     D_006A6BC8[3].x = 0.0f;
     D_006A6BC8[3].y = 0.0f;
     D_006A6BC8[3].z = arg1;
-    func_0012C840(D_006A6BC8, D_006A6BB0, arg0);
+    func_0012C840(D_006A6BC8, D_006A6BB0, arg0->unk_0.v0);
 }
 
 /* Probably the axis-angle rotation in Rodrigues' form: arg1 the angle, (arg2, arg3, arg4)
    the axis, normalised first; the outer product of the axis is blended toward the
    identity by the cosine and the cross terms take the sine. */
-void func_0012D5E0(Vec *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4)
+void func_0012D5E0(Elem_006A6730 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4)
 {
     f32 c;
     f32 s;
     Vec v;
 
-    func_0012C810(arg0, D_006A6BB0);
+    func_0012C810(arg0->unk_0.v0, D_006A6BB0);
     c = cosf(arg1);
     s = sinf(arg1);
     v.x = arg2;
@@ -293,14 +285,14 @@ void func_0012D5E0(Vec *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4)
     D_006A6BB8[1].z += c * -D_006A6BB8[1].z + s * v.x;
     D_006A6BB8[2].z += c * (1.0f - D_006A6BB8[2].z);
 
-    func_0012C840(D_006A6BB8, D_006A6BB0, arg0);
+    func_0012C840(D_006A6BB8, D_006A6BB0, arg0->unk_0.v0);
 }
 
 /* Probably a rotation about the x axis: the rows of D_006A6BD0 take the sine and
    cosine of arg1 the way func_0012DBA0 fills them, then the result goes back to arg0. */
-void func_0012D900(Vec *arg0, f32 arg1)
+void func_0012D900(Elem_006A6730 *arg0, f32 arg1)
 {
-    func_0012C810(arg0, D_006A6BB0);
+    func_0012C810(arg0->unk_0.v0, D_006A6BB0);
     D_006A6BD0[0].z = 0.0f;
     D_006A6BD0[1].z = sinf(arg1);
     D_006A6BD0[2].z = cosf(arg1);
@@ -310,14 +302,14 @@ void func_0012D900(Vec *arg0, f32 arg1)
     D_006A6BD0[0].x = 1.0f;
     D_006A6BD0[1].x = 0.0f;
     D_006A6BD0[2].x = 0.0f;
-    func_0012C840(D_006A6BD0, D_006A6BB0, arg0);
+    func_0012C840(D_006A6BD0, D_006A6BB0, arg0->unk_0.v0);
 }
 
 /* Probably a rotation about the y axis: the rows of D_006A6BD0 take the cosine and
    sine of arg1 the way func_0012D900 fills them for x, then the result goes back to arg0. */
-void func_0012D9E0(Vec *arg0, f32 arg1)
+void func_0012D9E0(Elem_006A6730 *arg0, f32 arg1)
 {
-    func_0012C810(arg0, D_006A6BB0);
+    func_0012C810(arg0->unk_0.v0, D_006A6BB0);
     D_006A6BD0[0].x = cosf(arg1);
     D_006A6BD0[1].x = 0.0f;
     D_006A6BD0[2].x = sinf(arg1);
@@ -327,14 +319,14 @@ void func_0012D9E0(Vec *arg0, f32 arg1)
     D_006A6BD0[0].z = -D_006A6BD0[2].x;
     D_006A6BD0[1].z = 0.0f;
     D_006A6BD0[2].z = D_006A6BD0[0].x;
-    func_0012C840(D_006A6BD0, D_006A6BB0, arg0);
+    func_0012C840(D_006A6BD0, D_006A6BB0, arg0->unk_0.v0);
 }
 
 /* Probably a rotation about the z axis: the rows of D_006A6BD0 take the sine and
    cosine of arg1 the way func_0012D900 fills them, then the result goes back to arg0. */
-void func_0012DAC0(Vec *arg0, f32 arg1)
+void func_0012DAC0(Elem_006A6730 *arg0, f32 arg1)
 {
-    func_0012C810(arg0, D_006A6BB0);
+    func_0012C810(arg0->unk_0.v0, D_006A6BB0);
     D_006A6BD0[0].z = 0.0f;
     D_006A6BD0[1].z = 0.0f;
     D_006A6BD0[2].z = 1.0f;
@@ -344,10 +336,10 @@ void func_0012DAC0(Vec *arg0, f32 arg1)
     D_006A6BD0[0].x = D_006A6BD0[1].y;
     D_006A6BD0[1].x = -D_006A6BD0[0].y;
     D_006A6BD0[2].x = 0.0f;
-    func_0012C840(D_006A6BD0, D_006A6BB0, arg0);
+    func_0012C840(D_006A6BD0, D_006A6BB0, arg0->unk_0.v0);
 }
 
-void func_0012DBA0(Vec *arg0, f32 arg1, f32 arg2, f32 arg3)
+void func_0012DBA0(Elem_006A6730 *arg0, f32 arg1, f32 arg2, f32 arg3)
 {
     f32 cx;
     f32 cy;
@@ -356,7 +348,7 @@ void func_0012DBA0(Vec *arg0, f32 arg1, f32 arg2, f32 arg3)
     f32 sy;
     f32 sz;
 
-    func_0012C810(arg0, D_006A6BB0);
+    func_0012C810(arg0->unk_0.v0, D_006A6BB0);
     cx = cosf(arg1);
     cy = cosf(arg2);
     cz = cosf(arg3);
@@ -372,35 +364,35 @@ void func_0012DBA0(Vec *arg0, f32 arg1, f32 arg2, f32 arg3)
     D_006A6BD0[0].z = -cz * sy + cy * (sx * sz);
     D_006A6BD0[1].z = sy * sz + sx * (cy * cz);
     D_006A6BD0[2].z = cx * cy;
-    func_0012C840(D_006A6BD0, D_006A6BB0, arg0);
+    func_0012C840(D_006A6BD0, D_006A6BB0, arg0->unk_0.v0);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012C810", func_0012DD20);
 
 /* Probably a scale along three axes: unless arg1, arg2 and arg3 are all 1, the diagonal of
    D_006A6BD8 takes them and the product goes back to arg0, whose word at +0x40 is cleared first. */
-void func_0012DDB0(Obj_0012D430 *arg0, f32 arg1, f32 arg2, f32 arg3)
+void func_0012DDB0(Elem_006A6730 *arg0, f32 arg1, f32 arg2, f32 arg3)
 {
     if (arg1 != 1.0f || arg2 != 1.0f || arg3 != 1.0f) {
         arg0->unk_40 = 0;
-        func_0012C810((Vec *)arg0, D_006A6BB0);
+        func_0012C810(arg0->unk_0.v0, D_006A6BB0);
         D_006A6BD8[0].x = arg1;
         D_006A6BD8[1].y = arg2;
         D_006A6BD8[2].z = arg3;
-        func_0012C840(D_006A6BD8, D_006A6BB0, (Vec *)arg0);
+        func_0012C840(D_006A6BD8, D_006A6BB0, arg0->unk_0.v0);
     }
 }
 
 /* Probably a scale along the y axis: unless arg1 is 1, the diagonal of D_006A6BD8 takes
    1, arg1, 1 and the product goes back to arg0, whose word at +0x40 is cleared first. */
-void func_0012DE80(Obj_0012D430 *arg0, f32 arg1)
+void func_0012DE80(Elem_006A6730 *arg0, f32 arg1)
 {
     if (arg1 != 1.0f) {
         arg0->unk_40 = 0;
-        func_0012C810((Vec *)arg0, D_006A6BB0);
+        func_0012C810(arg0->unk_0.v0, D_006A6BB0);
         D_006A6BD8[0].x = 1.0f;
         D_006A6BD8[1].y = arg1;
         D_006A6BD8[2].z = 1.0f;
-        func_0012C840(D_006A6BD8, D_006A6BB0, (Vec *)arg0);
+        func_0012C840(D_006A6BD8, D_006A6BB0, arg0->unk_0.v0);
     }
 }

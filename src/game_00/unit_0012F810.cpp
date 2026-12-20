@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game_00/unit_0012C810.h"
 
 #include "game_00/obj_0012FB30.h"
 
@@ -48,20 +49,16 @@ extern void (*D_001A0AC0[])(Vec *, s32, s32, s32);
 
 extern "C" void func_0012FF10(Obj_0012FF10 *arg0, Sub_0012FF10 *arg1, s32 arg2, s32 arg3);
 
-void func_0012CA60(...);
-
-void func_0012CA30(...);
-
 /* passes unk_8's shape through func_0012CA60 into unk_C and unk_10, then rebuilds each unk_10 element's
    unk_0 from its three points: probably the plane through them (the cross product of two edges,
    func_0012E8A0 on it, and w the negated func_0012E950 of the first point against it) */
-void func_0012F810(Obj_0012FB30 *a, void *b)
+void func_0012F810(Obj_0012FB30 *a, Vec *b)
 {
     Vec d1;
     Vec d2;
     s32 i;
 
-    func_0012CA60(b, a->unk_8->unk_0, a->unk_C);
+    func_0012CA60(b, &a->unk_8->unk_0->unk_0, &a->unk_C->unk_0);
     for (i = 0; i < a->unk_10->count; i++) {
         register Vec *pd1;
         register Vec *pd2;
@@ -111,13 +108,13 @@ void func_0012F810(Obj_0012FB30 *a, void *b)
 /* passes unk_C and each element's three vectors at 0x10..0x30 to func_0012CA30 with b, then rebuilds the
    element's unk_0 as the cross product of (unk_20 - unk_10) and (unk_30 - unk_10), passes it to func_0012E8A0
    and stores minus func_0012E950's result in its w: probably the plane through the three points */
-void func_0012F9C0(Obj_0012FB30 *a, void *b)
+void func_0012F9C0(Obj_0012FB30 *a, Vec *b)
 {
     s32 i;
     Vec diff1;
     Vec diff2;
 
-    func_0012CA30(b, a->unk_C);
+    func_0012CA30(b, &a->unk_C->unk_0);
     for (i = 0; i < a->unk_10->count; i++) {
         register Vec *pd1;
         register Vec *pd2;

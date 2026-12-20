@@ -1,5 +1,7 @@
 #include "common.h"
 #include "obj_006A6730.h"
+#include "mw_runtime.h"
+#include "vec.h"
 
 extern s32 D_0062FEA0;
 
@@ -14,6 +16,16 @@ void func_00170E00(s32 arg0, s32 arg1, s32 arg2, f32 arg3);
 void func_00170F30(s32 arg0, s32 arg1, s32 arg2, f32 arg3);
 
 void func_00171070(s32 arg0, s32 arg1, s32 arg2, f32 arg3);
+
+void func_00171320(s32 arg0, f32 arg1, f32 arg2, f32 arg3);
+
+void func_0017C840(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, s32 arg10);
+
+s32 func_0016FAB0(f32 arg0);
+
+void func_001711B0(s32 arg0, s32 arg1, Vec *arg2, s32 arg3);
+
+void func_001780C0(void *arg0, s32 arg1, s32 arg2, Vec *arg3, f32 arg4, f32 arg5);
 
 void func_00170BE0(void) {
     func_00125D20(D_006A6730, 0, &D_0062FEA0);
@@ -49,19 +61,75 @@ void func_00170C20(s32 arg0, s32 arg1, s32 arg2, f32 arg3)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00170BE0", func_00170CD0);
+/* Makes the two calls of func_00171320 and the one of func_001711B0, then allocates arg2 objects of
+   0xD0 bytes; func_001780C0 fills each, so it is probably their constructor. */
+void func_00170CD0(s32 arg0, s32 arg1, s32 arg2, f32 arg3)
+{
+    Vec v;
+    void *p;
+    f32 k = 1.035f;
+    f32 a = 2.0f;
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00170BE0", func_00170E00);
+    inline_00157920(&v, 0.0f, 0.3f, 1.0f, 1.0f);
+    func_00171320(arg0, a, 3.0f, k);
+    func_00171320(arg0, a, 3.0f, k);
+    func_001711B0(arg0, arg1, &v, 0x10);
+    if (arg2 != 0) {
+        do {
+            if ((p = __nw__FUi(0xD0)) != 0) {
+                func_001780C0(p, arg0, func_0016FAB0(0.75f), &v, 0.2f * arg3, arg3);
+            }
+        } while (--arg2 != 0);
+    }
+}
+
+/* As func_00170CD0, with another vector and other factors. */
+void func_00170E00(s32 arg0, s32 arg1, s32 arg2, f32 arg3)
+{
+    Vec v;
+    void *p;
+    f32 k = 1.035f;
+    f32 a = 2.0f;
+
+    inline_00157920(&v, 0.85f, 1.0f, 0.2f, 1.0f);
+    func_00171320(arg0, a, 1.0f, k);
+    func_00171320(arg0, a, 1.0f, k);
+    func_001711B0(arg0, arg1, &v, 0x10);
+    while (arg2 != 0) {
+        if ((p = __nw__FUi(0xD0)) != 0) {
+            func_001780C0(p, arg0, func_0016FAB0(1.0f), &v, 0.2f * arg3, arg3);
+        }
+        arg2--;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00170BE0", func_00170F30);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00170BE0", func_00171070);
+void func_00171070(s32 arg0, s32 arg1, s32 arg2, f32 arg3)
+{
+    f32 k = 1.035f;
+    f32 a = 2.0f;
+
+    func_00171320(arg0, a, a, k);
+    func_00171320(arg0, a, a, k);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00170BE0", func_001710D0);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00170BE0", func_001711B0);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00170BE0", func_00171260);
+/* Allocates an object of 0x30E0 bytes; func_0017C840 fills it from the arguments and four
+   constants, so it is probably the constructor. */
+void func_00171260(s32 arg0, f32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5)
+{
+    void *p;
+    f32 a = 0.1f;
+    f32 b = -0.001f;
+
+    if ((p = __nw__FUi(0x30E0)) != 0) {
+        func_0017C840(p, arg0, arg2, arg5, arg4, a, b, 0.93f, arg1, 0.015625f, arg3);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00170BE0", func_00171320);
 

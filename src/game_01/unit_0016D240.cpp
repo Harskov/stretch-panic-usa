@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game_01/scratchpad.h"
 #include "types.h"
+#include "game_00/unit_00132690.h"
 
 extern "C" {
 
@@ -131,8 +132,8 @@ typedef struct Obj_0016D430 {
     unsigned char unk_5C[0x4];
     /* 0x060 */ u32 unk_60;
     unsigned char unk_64[0x6C];
-    /* 0x0D0 */ s32 unk_D0;
-    /* 0x0D4 */ s32 unk_D4;
+    /* 0x0D0 */ Obj_00132690 *unk_D0;
+    /* 0x0D4 */ void *unk_D4;
     unsigned char unk_D8[0x4];
     /* 0x0DC */ s32 unk_DC;
     unsigned char unk_E0[0x4];
@@ -148,7 +149,7 @@ typedef struct Obj_0016D430 {
     unsigned char unk_160[0x4];
     /* 0x164 */ s32 unk_164;
     unsigned char unk_168[0x28];
-    /* 0x190 */ Quad unk_190;
+    /* 0x190 */ Elem_006A6730 unk_190;
 } Obj_0016D430;
 
 typedef struct Src_0016D430 {
@@ -163,8 +164,6 @@ typedef struct Src_0016D430 {
     unsigned char unk_90[0x10];
     /* 0xA0 */ Quad unk_A0;
 } Src_0016D430;
-
-extern void func_00132970(s32 arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4, void *arg5, void *arg6);
 
 extern void func_0016BED0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4);
 
@@ -234,7 +233,7 @@ s32 func_0016D430(Obj_0016D430 *arg0, Src_0016D430 *arg1)
 {
     if (arg1->unk_60 == arg0->unk_58) {
         func_00132970(arg0->unk_D0, arg0->unk_DC, &arg0->unk_190, arg0->unk_D4, arg0->unk_E4,
-                      arg1, &arg1->unk_80);
+                      arg1, &arg1->unk_80.vec0);
         if (arg1->flags & 2) {
             register Quad *out;
             register Quad *rhs;

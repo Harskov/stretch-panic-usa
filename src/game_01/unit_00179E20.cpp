@@ -1,6 +1,9 @@
 #include "common.h"
 #include "obj_006A6730.h"
+#include "game_00/unit_0012C810.h"
 #include "game_01/obj2F8.h"
+#include "game_00/unit_0013DE70.h"
+#include "game_00/unit_0013BD60.h"
 
 extern "C" {
 
@@ -23,8 +26,6 @@ void func_0012E9A0(void *, void *, void *, f32);
 
 void func_0017A220(Obj2F8 *arg0);
 
-void func_00132690(...);
-
 typedef struct Obj_0017C3C0 {
     u8 unk_0[0x10];
     u128 unk_10;
@@ -38,7 +39,6 @@ extern Quad D_00699240;
 
 extern Quad D_00699250;
 
-void func_0012CA60(Elem_006A6730 *, Vec *, Vec *);
 
 void func_0017ABC0(Obj2F8 *arg0);
 
@@ -48,13 +48,7 @@ s32 func_0017C430(Obj2F8 *arg0);
 
 s32 func_0017C370(Obj2F8 *arg0);
 
-extern s32 *D_006A6D10;
-
-s32 func_0013DF50(s32, s32, s32, s32, s32, s32);
-
 bool func_00172C00(Sub2F8_D4 *, s32, f32);
-
-void func_00132780(s32 arg0, Elem_006A6730 *arg1, Sub2F8_D4 *arg2, Obj2F8 *arg3);
 
 typedef struct Obj_0017C0A0 {
     u8 unk_0[0x54];
@@ -70,8 +64,6 @@ typedef struct Obj_0017C0A0 {
     u8 unk_90[0x10];
     /* 0xA0 */ Vec unk_A0;
 } Obj_0017C0A0;
-
-void func_00132970(s32, s32, Elem_006A6730 *, Sub2F8_D4 *, s32, Obj_0017C0A0 *, Vec *);
 
 void func_0016BED0(s32, u32, Holder *, s32, f32);
 
@@ -358,7 +350,7 @@ void func_0017BA40(Obj_0017BA40 *arg0)
 
         func_00127930(D_006A6730, 0);
         func_00127930(D_006A6730, 10);
-        inline_00178990(D_006A6730, D_006A6730->unk_360 | 0x100);
+        inline_00178990(D_006A6730, D_006A6730->flags_360 | 0x100);
         entry = &D_001A0880[arg0->unk_164];
         obj = D_006A6730;
         val10 = entry->unk_10;
@@ -379,15 +371,9 @@ void func_0017BA40(Obj_0017BA40 *arg0)
    entry over it for the call, then steps it back; both changes set the entry's bit at 0x100. */
 void func_0017BBA0(Obj2F8 *arg0)
 {
-    Obj_006A6730 *obj = D_006A6730;
-
-    obj->cursor[obj->unk_378][1] = arg0->unk_190;
-    obj->cursor[obj->unk_378]++;
-    obj->unk_350 |= 0x100 << obj->unk_378;
+    inline_0013E530(D_006A6730, &arg0->unk_190);
     func_00132690(arg0->unk_D0, D_006A6730, arg0->unk_DC, arg0->unk_D4, 0);
-    obj = D_006A6730;
-    obj->cursor[obj->unk_378]--;
-    obj->unk_350 |= 0x100 << obj->unk_378;
+    inline_0013E530_2(D_006A6730);
 }
 
 /* Hands the object to func_0017ABC0 when func_0017C4A0 agrees and the word at +0x2B0 is not 9;
@@ -477,21 +463,21 @@ void func_0017BEF0(Obj2F8 *arg0, s32 arg1)
 
     switch (arg1) {
     case 3:
-        arg0->unk_520 = D_006A6730->cursor[D_006A6730->unk_378]->unk_30;
+        arg0->unk_520 = D_006A6730->cursor[D_006A6730->unk_378]->unk_0.q0[3];
         entry = D_006A6730->cursor[D_006A6730->unk_378];
-        arg0->unk_530 = entry->unk_0;
-        arg0->unk_540 = entry->unk_10;
-        arg0->unk_550 = entry->unk_20;
+        arg0->unk_530 = entry->unk_0.q0[0];
+        arg0->unk_540 = entry->unk_0.q0[1];
+        arg0->unk_550 = entry->unk_0.q0[2];
         break;
     case 9:
-        func_0012CA60(D_006A6730->cursor[D_006A6730->unk_378], &arg0->unk_590, &arg0->unk_460);
+        func_0012CA60(D_006A6730->cursor[D_006A6730->unk_378]->unk_0.v0, &arg0->unk_590, &arg0->unk_460);
         break;
     case 10:
-        func_0012CA60(D_006A6730->cursor[D_006A6730->unk_378], &arg0->unk_580, &arg0->unk_450);
+        func_0012CA60(D_006A6730->cursor[D_006A6730->unk_378]->unk_0.v0, &arg0->unk_580, &arg0->unk_450);
         break;
     case 12:
         in0 = D_00699240;
-        func_0012CA60(D_006A6730->cursor[D_006A6730->unk_378], &in0.vec0, &out0);
+        func_0012CA60(D_006A6730->cursor[D_006A6730->unk_378]->unk_0.v0, &in0.vec0, &out0);
         src = &out0;
         base = &arg0->unk_10.vec0;
         dst = &arg0->unk_5A0;
@@ -504,7 +490,7 @@ void func_0017BEF0(Obj2F8 *arg0, s32 arg1)
         break;
     case 11:
         in1 = D_00699250;
-        func_0012CA60(D_006A6730->cursor[D_006A6730->unk_378], &in1.vec0, &out1);
+        func_0012CA60(D_006A6730->cursor[D_006A6730->unk_378]->unk_0.v0, &in1.vec0, &out1);
         src = &out1;
         base = &arg0->unk_10.vec0;
         dst = &arg0->unk_5B0;

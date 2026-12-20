@@ -4,6 +4,8 @@
 #include "vec.h"
 #include "game_00/unit_0012DF10.h"
 #include "game_01/obj_006A6B80.h"
+#include "game_00/unit_0013DE70.h"
+#include "game_00/unit_0013BD60.h"
 
 extern "C" {
 
@@ -13,10 +15,6 @@ typedef struct Node {
     unsigned char unk_64[0x10];
     /* 0x74 */ struct Node *next;
 } Node;
-
-extern s32 *D_006A6D10;
-
-extern s32 func_0013DF50(s32, s32, s32, s32, s32, s32);
 
 extern Node *D_006A6C38;
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game_00/unit_0012C810.h"
 #include "game_00/unit_0012DF10.h"
 #include "vec.h"
 
@@ -9,14 +10,9 @@ typedef struct Obj_00177FF0 {
 
 void func_0017A5B0();
 
-typedef struct Sub_00177080 {
-    u8 pad_0[0x30];
-    /* 0x30 */ Quad unk_30;
-} Sub_00177080;
-
 typedef struct Obj_00177170 {
     u8 pad_0[0x50];
-    /* 0x50 */ Sub_00177080 *unk_50;
+    /* 0x50 */ Elem_006A6730 *unk_50;
     u8 pad_54[0xC];
     /* 0x60 */ Vec unk_60;
     /* 0x70 */ Quad unk_70;
@@ -65,8 +61,6 @@ typedef struct Obj_00178380 {
 
 int rand(void);
 
-void func_0012CA60(Sub_00177080 *, Vec *, Vec *);
-
 /* converts n to a float with the FPU's own instruction */
 static inline f32 inline_00177080(register s32 n)
 {
@@ -95,8 +89,8 @@ s32 func_00177080(Obj_00177170 *arg0)
 {
     Vec step;
 
-    arg0->unk_70 = arg0->unk_50->unk_30;
-    func_0012CA60(arg0->unk_50, &arg0->unk_60, &step);
+    arg0->unk_70.unk_0 = arg0->unk_50->unk_0.q0[3];
+    func_0012CA60(arg0->unk_50->unk_0.v0, &arg0->unk_60, &step);
     inline_00156B40_4(&step, &step, 1.0f + inline_00177080_2(0.7f));
     func_0012E9A0(&arg0->unk_70.vec0, &step, &arg0->unk_80, 0.3f);
     func_0012E9A0(&arg0->unk_70.vec0, &step, &arg0->unk_90, 0.7f);

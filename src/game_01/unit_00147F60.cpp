@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game_00/unit_0013DE70.h"
+#include "game_00/unit_0013BD60.h"
 
 class Obj_00149518 {
 public:
@@ -27,11 +29,6 @@ typedef struct Obj_00149580 {
     /* 0x00 */ u8 pad_0[0x60];
     /* 0x60 */ Obj_00149598 *unk_60;
 } Obj_00149580;
-
-typedef struct Obj_006A6D10 {
-    /* 0x0 */ u8 pad_0[0x4];
-    /* 0x4 */ s32 unk_4;
-} Obj_006A6D10;
 
 typedef struct Obj_001494C0 {
     /* 0x000 */ u8 pad_0[0x60];
@@ -72,8 +69,6 @@ INCLUDE_ASM("asm/nonmatchings/game_01/unit_00147F60", func_00148DB0);
 
 extern "C" {
 extern s32 D_00555DC0[];
-extern Obj_006A6D10 *D_006A6D10;
-s32 func_0013DF50(s32, s32, s32, s32, s32, s32);
 s32 func_0014E120(Obj_001494C0 *);
 void func_0014DDF0(Obj_001494C0 *);
 void func_001494C0(Obj_001494C0 *o);
@@ -99,7 +94,7 @@ void func_001494C0(Obj_001494C0 *o)
         if (D_00555DC0[o->counter & 7] != -1) {
             o->unk_56C->unk_60->unk_58 = 0.8f;
             sub = o->unk_56C;
-            sub->unk_60->unk_40 = func_0013DF50(sub->unk_60->unk_40, D_006A6D10->unk_4,
+            sub->unk_60->unk_40 = func_0013DF50(sub->unk_60->unk_40, D_006A6D10[1],
                                                 D_00555DC0[o->counter & 7], sub->unk_60->unk_44,
                                                 sub->unk_60->unk_4C, sub->unk_60->unk_48);
         }

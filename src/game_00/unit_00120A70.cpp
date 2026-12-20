@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game_00/obj_001211E0.h"
+#include "mw_runtime.h"
 
 extern "C" {
 
@@ -100,11 +101,7 @@ typedef struct Obj_001215E0 {
     /* 0x24 */ Elem_001215E0 *unk_24;
 } Obj_001215E0;
 
-void * __nw__FUi(u32);
-
 void *__construct_new_array(void *block, void *ctor, void *dtor, u32 size, s64 n);
-
-void *func_001006F0(s32 size);
 
 void func_00120100(...);
 

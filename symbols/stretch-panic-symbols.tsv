@@ -795,7 +795,7 @@ func_00124E10	unit_00123520	function	wip	gameplay/game_00.003	call-graph communi
 func_00124EC0	unit_00123520	function	matched	platform	VU0 macro mode: lqc2, qmtc2.ni, sqc2, vmulx.xyz
 func_001250F0	unit_00123520	function	matched	core	utility called by 54 functions
 func_00125260	unit_00123520	function	matched	core	utility called by 54 functions
-func_00125350	unit_00123520	function	wip	core	utility called by 54 functions
+func_00125350	unit_00123520	function	matched	core	utility called by 54 functions
 func_00125530	unit_00123520	function	matched	gameplay/game_00.003	call-graph community of 65 function(s) from func_00121C10
 func_00125690	unit_00125690	function	matched	gameplay/game_00.003	call-graph community of 65 function(s) from func_00121C10
 func_001256B0	unit_00125690	function	matched	gameplay/game_00.003	call-graph community of 65 function(s) from func_00121C10
@@ -1634,7 +1634,7 @@ func_001672B0	unit_001666F0	function	wip	gameplay/game_00.012	call-graph communi
 func_001673C0	unit_001666F0	function	asm	platform	VU0 macro mode: lqc2, qmtc2.ni, sqc2, vadd.xyz
 func_00167760	unit_001666F0	function	matched	gameplay/game_00.012	call-graph community of 73 function(s) from func_00132780
 func_00167810	unit_001666F0	function	asm	platform	VU0 macro mode: lqc2, sqc2, vopmsub.xyz, vopmula.xyz
-func_00167BB0	unit_001666F0	function	wip	gameplay/game_01.005	call-graph community of 19 function(s) from func_00167BB0
+func_00167BB0	unit_001666F0	function	matched	gameplay/game_01.005	call-graph community of 19 function(s) from func_00167BB0
 func_00167E20	unit_001666F0	function	asm	gameplay/game_01.005	call-graph community of 19 function(s) from func_00167BB0
 func_00167ED0	unit_00167ED0	function	asm	platform	VU0 macro mode: lqc2, qmtc2.ni, sqc2, vadd.xyz
 func_00168080	unit_00167ED0	function	asm	gameplay/game_01.005	call-graph community of 19 function(s) from func_00167BB0
@@ -1802,13 +1802,13 @@ func_00170AB0	unit_0016FA30	function	wip	gameplay/game_00.009	call-graph communi
 func_00170BE0	unit_00170BE0	function	matched	gameplay/game_00.009	call-graph community of 52 function(s) from func_0012ED30
 func_00170C00	unit_00170BE0	function	matched	gameplay/game_00.009	call-graph community of 52 function(s) from func_0012ED30
 func_00170C20	unit_00170BE0	function	matched	gameplay/game_00.009	call-graph community of 52 function(s) from func_0012ED30
-func_00170CD0	unit_00170BE0	function	wip	gameplay/game_00.009	call-graph community of 52 function(s) from func_0012ED30
-func_00170E00	unit_00170BE0	function	wip	gameplay/game_00.009	call-graph community of 52 function(s) from func_0012ED30
+func_00170CD0	unit_00170BE0	function	matched	gameplay/game_00.009	call-graph community of 52 function(s) from func_0012ED30
+func_00170E00	unit_00170BE0	function	matched	gameplay/game_00.009	call-graph community of 52 function(s) from func_0012ED30
 func_00170F30	unit_00170BE0	function	wip	gameplay/game_00.009	call-graph community of 52 function(s) from func_0012ED30
-func_00171070	unit_00170BE0	function	wip	gameplay/game_00.009	call-graph community of 52 function(s) from func_0012ED30
+func_00171070	unit_00170BE0	function	matched	gameplay/game_00.009	call-graph community of 52 function(s) from func_0012ED30
 func_001710D0	unit_00170BE0	function	wip	gameplay/game_00.009	call-graph community of 52 function(s) from func_0012ED30
 func_001711B0	unit_00170BE0	function	wip	gameplay/game_00.009	call-graph community of 52 function(s) from func_0012ED30
-func_00171260	unit_00170BE0	function	wip	gameplay/game_00.009	call-graph community of 52 function(s) from func_0012ED30
+func_00171260	unit_00170BE0	function	matched	gameplay/game_00.009	call-graph community of 52 function(s) from func_0012ED30
 func_00171320	unit_00170BE0	function	wip	gameplay/game_00.009	call-graph community of 52 function(s) from func_0012ED30
 func_00171510	unit_00170BE0	function	wip	gameplay/game_00.009	call-graph community of 52 function(s) from func_0012ED30
 func_00171760	unit_00170BE0	function	wip	gameplay/game_00.009	call-graph community of 52 function(s) from func_0012ED30

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "obj_006A6730.h"
+#include "game_00/unit_0012C810.h"
 
 #include "game_00/unit_0012DF10.h"
 
@@ -7,21 +8,11 @@
 
 void func_0016FBE0();
 
-void func_0012D430(Elem_006A6730 *);
-
-void func_0012D450(Elem_006A6730 *, f32, f32, f32);
-
-void func_0012C8F0(Elem_006A6730 *, Vec *);
-
 void func_0016E5A0();
-
-void func_0012CA30();
 
 void func_0012EA20(Vec *, f32, f32);
 
 f32 func_0012E920(Vec *a);
-
-void func_0012DBA0(Elem_006A6730 *, f32, f32, f32);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016DE30", func_0016DE30);
 
@@ -80,7 +71,7 @@ void func_0016DFF0(Obj2F8 *arg0, f32 arg1)
 void func_0016E040(Obj2F8 *arg0, f32 arg1)
 {
     arg0->unk_270.w = 0.0f;
-    func_0012CA30(&arg0->unk_190, &arg0->unk_270);
+    func_0012CA30(arg0->unk_190.unk_0.v0, &arg0->unk_270);
     func_0012E9A0(&arg0->unk_270, &arg0->unk_30, &arg0->unk_30, arg1);
     {
         register Vec *e;
@@ -165,36 +156,22 @@ void func_0016E390(int arg0, int arg1, int arg2) {
    onto the current stack of D_006A6730 around the call to func_0016E5A0, then pops it. */
 void func_0016E3A0(Obj2F8 *arg0, s32 arg1, s32 arg2, s32 arg3)
 {
-    Obj_006A6730 *p;
-
     func_0012D430(&arg0->unk_190);
     func_0012D450(&arg0->unk_190, arg0->unk_10.vec0.x, arg0->unk_10.vec0.y, arg0->unk_10.vec0.z);
     func_0012DBA0(&arg0->unk_190, arg0->unk_20.x, arg0->unk_20.y, arg0->unk_20.z);
 
-    p = D_006A6730;
-    p->cursor[p->unk_378][1] = arg0->unk_190;
-    p->cursor[p->unk_378]++;
-    p->unk_350 |= 0x100 << p->unk_378;
+    inline_0013E530(D_006A6730, &arg0->unk_190);
 
     func_0016E5A0(arg0, arg1, arg2, arg3);
 
-    p = D_006A6730;
-    p->cursor[p->unk_378]--;
-    p->unk_350 |= 0x100 << p->unk_378;
+    inline_0013E530_2(D_006A6730);
 }
 
 void func_0016E4D0(Obj2F8 *arg0, Elem_006A6730 *arg1, s32 arg2, Sub2F8_D4 *arg3, s32 arg4)
 {
-    Obj_006A6730 *s = D_006A6730;
-    Obj_006A6730 *s2;
-
-    s->cursor[s->unk_378][1] = *arg1;
-    s->cursor[s->unk_378] += 1;
-    s->unk_350 |= 0x100 << s->unk_378;
+    inline_0013E530(D_006A6730, arg1);
     func_0016E5A0(arg0, arg2, arg3, arg4);
-    s2 = D_006A6730;
-    s2->cursor[s2->unk_378] -= 1;
-    s2->unk_350 |= 0x100 << s2->unk_378;
+    inline_0013E530_2(D_006A6730);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016DE30", func_0016E5A0);

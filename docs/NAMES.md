@@ -13,9 +13,9 @@ Classes of evidence:
 |---|---|
 | Game functions | 2 of 1351 (1349 placeholders, 0 awaiting evidence) |
 | Functions, library included | 598 of 2062 (1464 placeholders, 0 awaiting evidence) |
-| Types | 3 of 451 (448 placeholders, 0 awaiting evidence) |
-| Members the matched code reaches | 113 of 1585 (1472 placeholders, 0 awaiting evidence) |
-| Globals the matched code reaches | 11 of 327 (316 placeholders, 0 awaiting evidence) |
+| Types | 3 of 439 (436 placeholders, 0 awaiting evidence) |
+| Members the matched code reaches | 108 of 1562 (1454 placeholders, 0 awaiting evidence) |
+| Globals the matched code reaches | 11 of 328 (317 placeholders, 0 awaiting evidence) |
 
 ## Functions
 
@@ -673,12 +673,6 @@ Classes of evidence:
 | `Obj_00122FE0.link_18` | 0x18 | behavioural | self-link — checked: it points to another Obj_00122FE0 |
 | `Obj_00122FE0.link_1C` | 0x1C | behavioural | self-link — checked: it points to another Obj_00122FE0 |
 | `Obj_00123F70.next` | 0x10 | behavioural | self-link — checked: it points to another Obj_00123F70 |
-| `Obj_001243D0.cursor_500` | 0x500 | behavioural | cursor — checked: func_001243D0 steps it by a constant |
-| `Obj_001243D0.cursor_504` | 0x504 | behavioural | cursor — checked: func_001243D0 steps it by a constant |
-| `Obj_001243D0.cursor_508` | 0x508 | behavioural | cursor — checked: func_001243D0 steps it by a constant |
-| `Obj_001243D0.cursor_50C` | 0x50C | behavioural | cursor — checked: func_001243D0 steps it by a constant |
-| `Obj_001250F0.flags_350` | 0x350 | behavioural | mask-test — checked: func_001250F0 tests it against 0xf, 0x7f0, 0x800, 0x1000, 0x2300, 0x4000 |
-| `Obj_001250F0.flags_360` | 0x360 | behavioural | mask-test — checked: func_001250F0 tests it against 0x100, 0x200, 0x400, 0x800 |
 | `Obj_0012B260.count` | 0xB8 | behavioural | func_0012B260 calls a virtual function of each pointer in the array at 0xCC, and this word is the number of pointers — checked: func_0012B260 bounds the index i with it |
 | `Obj_0012ED30.count` | 0x0 | behavioural | bound — checked: func_0012F440 bounds the index i with it |
 | `Obj_001318C0.link_6C` | 0x6C | behavioural | self-link — checked: it points to another Obj_001318C0 |
@@ -728,6 +722,8 @@ Classes of evidence:
 | `Obj_0017BA40.flags` |  | behavioural | func_0017BA40 tests bit 0 of this word and makes extra calls around its virtual call when the bit is set — checked: func_0017BA40 tests it against 0x1 |
 | `Obj_0017DBF0.counter` | 0x58 | behavioural | counter; mask-test — checked: func_0017DBF0 tests it against 0x1; func_0017DBF0 steps it by a constant |
 | `Obj_006A6730.cursor` | 0x500 | behavioural | func_001667C0, func_0016E4D0 and func_0017BBA0 step the entry by one block to push and back to pop — checked: func_001667C0 steps it by a constant; func_0016E4D0 steps it by a constant; func_0017BBA0 steps it by a constant |
+| `Obj_006A6730.flags_350` | 0x350 | behavioural | func_001250F0 tests the word's bits with masks — checked: func_001250F0 tests it against 0xf, 0x7f0, 0x800, 0x1000, 0x2300, 0x4000 |
+| `Obj_006A6730.flags_360` | 0x360 | behavioural | func_001250F0 tests the word's bits with masks — checked: func_001250F0 tests it against 0x100, 0x200, 0x400, 0x800 |
 | `Src@unit_001793C0.v10` | 0x10 |  | no fact the checker can verify supports this name |
 | `Src@unit_001793C0.v20` | 0x20 |  | no fact the checker can verify supports this name |
 | `Src@unit_001793C0.v30` | 0x30 |  | no fact the checker can verify supports this name |

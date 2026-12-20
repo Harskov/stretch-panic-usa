@@ -185,20 +185,14 @@ extern "C" s32 func_00178810(Obj_00178810 *e)
 extern "C" void func_00178880(Obj_00178810 *e)
 {
     f32 f;
-    Obj_006A6730 *p;
     Obj_006A6700 *v;
 
     f = e->unk_5C;
     func_00127840(D_006A6730, 0, 1, 2, 1, f);
-    p = D_006A6730;
-    p->cursor[p->unk_378][1] = e->unk_80;
-    p->cursor[p->unk_378]++;
-    p->unk_350 |= 0x100 << p->unk_378;
+    inline_0013E530(D_006A6730, &e->unk_80);
     v = func_00121C10(e->unk_54);
     func_00127040(D_006A6730, (s32)e->unk_50, v->unk_0, v->unk_4, 0, v->unk_8);
-    p = D_006A6730;
-    p->cursor[p->unk_378]--;
-    p->unk_350 |= 0x100 << p->unk_378;
+    inline_0013E530_2(D_006A6730);
 }
 
 // probably a mode switch on the global object: two calls with 0 and 5, bit 0x400 set,
@@ -207,8 +201,8 @@ extern "C" void func_00178990(void)
 {
     func_00127930(D_006A6730, 0);
     func_00127930(D_006A6730, 5);
-    inline_00178990(D_006A6730, D_006A6730->unk_360 | 0x400);
-    inline_00178990(D_006A6730, D_006A6730->unk_360 & ~0x900);
+    inline_00178990(D_006A6730, D_006A6730->flags_360 | 0x400);
+    inline_00178990(D_006A6730, D_006A6730->flags_360 & ~0x900);
     func_001277C0(D_006A6730, 1);
 }
 

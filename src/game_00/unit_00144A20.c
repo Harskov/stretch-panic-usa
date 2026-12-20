@@ -1,5 +1,6 @@
 #include "common.h"
 #include "obj_006A6730.h"
+#include "game_00/unit_0012C810.h"
 #include "types.h"
 
 typedef struct M128 {
@@ -36,10 +37,6 @@ void func_0013BC80();
 void func_001319D0();
 
 extern s32 D_006A6D18;
-
-void func_0012D430();
-
-void func_0012D450(Vec *, f32, f32, f32);
 
 void func_0013BD20();
 
@@ -101,11 +98,11 @@ Obj_00145790 *func_00145790(Obj_00145790 *self, s16 flags) {
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00144A20", func_00145800);
 
 void func_001459B0(Obj_00145790 *o) {
-    Vec m[5];
+    Elem_006A6730 m;
 
-    func_0012D430(m);
-    func_0012D450(m, o->unk_110.unk_0.vec0.x, o->unk_110.unk_0.vec0.y, o->unk_110.unk_0.vec0.z);
-    func_0013BD20(o->unk_150, m);
+    func_0012D430(&m);
+    func_0012D450(&m, o->unk_110.unk_0.vec0.x, o->unk_110.unk_0.vec0.y, o->unk_110.unk_0.vec0.z);
+    func_0013BD20(o->unk_150, &m);
     func_0013BFB0(D_006A6D18, o->unk_150);
 }
 

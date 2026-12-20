@@ -1,27 +1,10 @@
 #include "common.h"
+#include "game_00/unit_001227B0.h"
+#include "mw_runtime.h"
 
 extern "C" {
 
-typedef struct Sub_00123370 {
-    /* 0x00 */ u32 pad_0 : 6;
-    /* 0x00 */ u32 unk_0 : 1;
-} Sub_00123370;
-
-typedef struct Elem_00123370 {
-    /* 0x00 */ u64 *unk_0;
-    /* 0x04 */ u64 *cursor;
-} Elem_00123370;
-
-typedef struct Obj_00123370 {
-    /* 0x00 */ Sub_00123370 *unk_0;
-    /* 0x04 */ s32 unk_4;
-    /* 0x08 */ Elem_00123370 *unk_8;
-    /* 0x0C */ Elem_00123370 unk_C[2];
-} Obj_00123370;
-
 Sub_00123370 *sceDmaGetChan(s32 id);
-
-void *func_001006F0(s32 size);
 
 typedef struct Obj_00122870 {
     /* 0x00 */ u8 pad_0[0x25];
@@ -30,8 +13,6 @@ typedef struct Obj_00122870 {
 } Obj_00122870;
 
 extern s32 D_0069C250;
-
-void __dl__FPv(void *);
 
 extern s32 D_001972C0;
 
@@ -62,8 +43,6 @@ typedef struct Obj_00122FE0 {
     /* 0x18 */ struct Obj_00122FE0 *link_18;
     /* 0x1C */ struct Obj_00122FE0 *link_1C;
 } Obj_00122FE0;
-
-void __dla__FPv(void *);
 
 void func_00122FE0(Obj_00122FE0 *o, u32 i);
 
@@ -211,18 +190,18 @@ Obj_00123370 *func_00123370(Obj_00123370 *o)
 
 /* Appends one quadword to the current buffer: a tag word built from the three arguments
    (bits 28-29 set) and a second word carrying arg2 in its upper half. */
-void func_00123400(Obj_00123370 *o, s32 arg1, u32 arg2, u32 arg3)
+void func_00123400(Obj_00123370 *o, s32 arg1, u32 arg2, void *arg3)
 {
-    o->unk_8->cursor[0] = ((u64)arg3 << 32) | ((u64)arg2 | ((s64)arg1 << 16) | 0x30000000);
+    o->unk_8->cursor[0] = ((u64)(u32)arg3 << 32) | ((u64)arg2 | ((s64)arg1 << 16) | 0x30000000);
     o->unk_8->cursor[1] = ((u64)arg2 << 32) | 0x5100000011000000;
     o->unk_8->cursor += 2;
 }
 
 /* Appends one quadword to the current buffer: a tag word built from arg1, arg3 and arg4
    (bits 28-29 set, arg4 in the upper half) and a second word that is arg2 as given. */
-void func_00123480(Obj_00123370 *o, s32 arg1, s64 arg2, u32 arg3, u32 arg4)
+void func_00123480(Obj_00123370 *o, s32 arg1, s64 arg2, u32 arg3, void *arg4)
 {
-    o->unk_8->cursor[0] = ((u64)arg4 << 32) | ((u64)arg3 | ((u64)arg1 << 16) | 0x30000000);
+    o->unk_8->cursor[0] = ((u64)(u32)arg4 << 32) | ((u64)arg3 | ((u64)arg1 << 16) | 0x30000000);
     o->unk_8->cursor[1] = arg2;
     o->unk_8->cursor += 2;
 }

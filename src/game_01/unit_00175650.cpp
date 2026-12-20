@@ -1,5 +1,6 @@
 #include "common.h"
 #include "obj_006A6730.h"
+#include "game_00/unit_0012C810.h"
 #include "vec.h"
 #include "game_00/obj_006A6700.h"
 #include "types.h"
@@ -82,10 +83,9 @@ typedef struct Obj_00175C00 {
     /* 0x60 */ f32 unk_60;
     /* 0x64 */ f32 unk_64;
     u8 pad_68[0x18];
-    /* 0x80 */ s32 unk_80;
+    /* 0x80 */ Elem_006A6730 unk_80;
 } Obj_00175C00;
 
-extern "C" void func_0012D9E0(void *, f32);
 
 extern "C" void func_00121B10(s32, f32);
 
@@ -185,20 +185,14 @@ s32 func_00175C00(Obj_00175C00 *o)
 void func_00175C90(Obj_00175C90 *arg0)
 {
     f32 f;
-    Obj_006A6730 *p;
     Obj_006A6700 *v;
 
     f = arg0->unk_60;
     func_00127840(D_006A6730, 0, 1, 2, 1, f);
-    p = D_006A6730;
-    p->cursor[p->unk_378][1] = arg0->unk_80;
-    p->cursor[p->unk_378]++;
-    p->unk_350 |= 0x100 << p->unk_378;
+    inline_0013E530(D_006A6730, &arg0->unk_80);
     v = func_00121C10(arg0->unk_54);
     func_00127040(D_006A6730, arg0->unk_50, v->unk_0, v->unk_4, 0, v->unk_8);
-    p = D_006A6730;
-    p->cursor[p->unk_378]--;
-    p->unk_350 |= 0x100 << p->unk_378;
+    inline_0013E530_2(D_006A6730);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00175650", func_00175DA0);

@@ -172,7 +172,7 @@ void func_00174A40(Obj_00174A40 *arg0)
     z = arg0->unk_60.z;
     y = arg0->unk_60.y;
     x = arg0->unk_60.x;
-    func_00123F50(&D_006A6730->unk_1690, x, y, z, w);
+    func_00123F50(&D_006A6730->unk_1690.vec0, x, y, z, w);
     e = arg0->unk_78;
     for (i = 0; i != arg0->unk_70; i++) {
         func_00174DD0(arg0, &e->unk_0, &scaled0, &scaled1);

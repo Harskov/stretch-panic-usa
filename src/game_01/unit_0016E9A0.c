@@ -1,6 +1,8 @@
 #include "common.h"
 #include "game_00/unit_0012DF10.h"
 #include "game_01/scratchpad.h"
+#include "game_00/unit_0013DE70.h"
+#include "game_00/unit_0013BD60.h"
 
 typedef struct Obj {
     unsigned char unk_00[0x10];
@@ -45,10 +47,6 @@ extern Vec D_006AEE40;
 extern u8 D_006AEE58;
 
 extern u8 D_006AEE60;
-
-extern s32 *D_006A6D10;
-
-extern s32 func_0013DF50(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 
 void func_0013E050();
 

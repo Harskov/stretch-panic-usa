@@ -1,5 +1,6 @@
 #include "common.h"
 #include "obj_006A6730.h"
+#include "game_00/unit_0012C810.h"
 #include "vec.h"
 #include "game_01/pool70.h"
 
@@ -60,7 +61,6 @@ f32 cosf(f32);
 
 f32 sinf(f32);
 
-void func_0012C950(Vec *m, Vec *v);
 
 void func_00172DA0();
 
@@ -235,8 +235,8 @@ void func_00157920(Obj270 *p, s32 i)
 
     inline_00157920(&axis0, cosf(p->unk_70[i].unk_28), sinf(p->unk_70[i].unk_28), 0.0f, 0.0f);
     inline_00157920(&axis1, -axis0.y, axis0.x, 0.0f, 0.0f);
-    func_0012C950((Vec *)D_006A6730->cursor[1], &axis0);
-    func_0012C950((Vec *)D_006A6730->cursor[1], &axis1);
+    func_0012C950(D_006A6730->cursor[1]->unk_0.v0, &axis0);
+    func_0012C950(D_006A6730->cursor[1]->unk_0.v0, &axis1);
     inline_00156B40_4(&axis0, &axis0, p->unk_70[i].unk_20 * p->unk_54);
     inline_00156B40_4(&axis1, &axis1, p->unk_70[i].unk_20 * p->unk_54);
     inline_00157920_2(&centre, &p->unk_10, &p->unk_70[i].unk_10);

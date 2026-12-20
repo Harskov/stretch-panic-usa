@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game_00/unit_0012DF10.h"
 #include "obj_006A6730.h"
+#include "game_00/unit_0012C810.h"
 #include "game_01/obj2F8.h"
 #include "vec.h"
 #include "game_01/obj_006A6B80.h"
@@ -53,10 +54,8 @@ typedef struct Obj_0017CAB0 {
     /* 0x3084 */ f32 unk_3084;
     /* 0x3088 */ f32 unk_3088;
     /* 0x308C */ u8 pad_308C[0x4];
-    /* 0x3090 */ s32 unk_3090;
+    /* 0x3090 */ Elem_006A6730 unk_3090;
 } Obj_0017CAB0;
-
-void func_0012D5E0(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
 
 s32 func_0016FA80(s32);
 
@@ -71,9 +70,10 @@ typedef struct Obj_0017D0A0 {
     /* 0x010 */ Vec unk_10;
     /* 0x020 */ Vec unk_20;
     /* 0x030 */ u8 pad_30[0x20];
-    /* 0x050 */ u8 unk_50[0x50];
-    /* 0x0A0 */ u8 unk_A0[0x50];
-    /* 0x0F0 */ u8 unk_F0[0x8C];
+    /* 0x050 */ Elem_006A6730 unk_50;
+    /* 0x0A0 */ Elem_006A6730 unk_A0;
+    /* 0x0F0 */ Elem_006A6730 unk_F0;
+    /* 0x140 */ u8 pad_140[0x3C];
     /* 0x17C */ f32 unk_17C;
     /* 0x180 */ f32 unk_180;
 } Obj_0017D0A0;
@@ -83,9 +83,10 @@ typedef struct Obj_0017D5C0 {
     /* 0x010 */ Vec unk_10;
     /* 0x020 */ Vec unk_20;
     /* 0x030 */ u8 pad_30[0x20];
-    /* 0x050 */ u8 unk_50[0x50];
-    /* 0x0A0 */ u8 unk_A0[0x50];
-    /* 0x0F0 */ u8 unk_F0[0x8C];
+    /* 0x050 */ Elem_006A6730 unk_50;
+    /* 0x0A0 */ Elem_006A6730 unk_A0;
+    /* 0x0F0 */ Elem_006A6730 unk_F0;
+    /* 0x140 */ u8 pad_140[0x3C];
     /* 0x17C */ f32 unk_17C;
     /* 0x180 */ f32 unk_180;
 } Obj_0017D5C0;
@@ -246,9 +247,6 @@ s32 **func_0017D040(s32 **self, s16 flags) {
 }
 
 extern "C" {
-void func_0012C8F0(void *arg0, void *arg1);
-void func_0012D430(void *arg0);
-void func_0012D450(void *arg0, f32 arg1, f32 arg2, f32 arg3);
 s32 func_0017D0A0(Obj_0017D0A0 *arg0);
 }
 
@@ -263,10 +261,10 @@ s32 func_0017D0A0(Obj_0017D0A0 *arg0) {
     inline_0015A4A0(&arg0->unk_10, &arg0->unk_20);
     inline_00156B40_4(&arg0->unk_20, &arg0->unk_20, 0.98f);
 
-    func_0012C8F0(arg0->unk_A0, arg0->unk_F0);
-    func_0012D430(arg0->unk_50);
-    func_0012D450(arg0->unk_50, arg0->unk_10.x, arg0->unk_10.y, arg0->unk_10.z);
-    func_0012C8F0(arg0->unk_50, arg0->unk_A0);
+    func_0012C8F0(&arg0->unk_A0, &arg0->unk_F0);
+    func_0012D430(&arg0->unk_50);
+    func_0012D450(&arg0->unk_50, arg0->unk_10.x, arg0->unk_10.y, arg0->unk_10.z);
+    func_0012C8F0(&arg0->unk_50, &arg0->unk_A0);
 
     r = 1;
     arg0->unk_17C += arg0->unk_180;
@@ -292,9 +290,6 @@ s32 **func_0017D560(s32 **self, s16 flags) {
 }
 
 extern "C" {
-void func_0012C8F0(void *arg0, void *arg1);
-void func_0012D430(void *arg0);
-void func_0012D450(void *arg0, f32 arg1, f32 arg2, f32 arg3);
 
 s32 func_0017D5C0(Obj_0017D5C0 *arg0);
 }
@@ -310,10 +305,10 @@ s32 func_0017D5C0(Obj_0017D5C0 *arg0) {
     inline_0015A4A0(&arg0->unk_10, &arg0->unk_20);
     inline_00156B40_4(&arg0->unk_20, &arg0->unk_20, 0.98f);
 
-    func_0012C8F0(arg0->unk_A0, arg0->unk_F0);
-    func_0012D430(arg0->unk_50);
-    func_0012D450(arg0->unk_50, arg0->unk_10.x, arg0->unk_10.y, arg0->unk_10.z);
-    func_0012C8F0(arg0->unk_50, arg0->unk_A0);
+    func_0012C8F0(&arg0->unk_A0, &arg0->unk_F0);
+    func_0012D430(&arg0->unk_50);
+    func_0012D450(&arg0->unk_50, arg0->unk_10.x, arg0->unk_10.y, arg0->unk_10.z);
+    func_0012C8F0(&arg0->unk_50, &arg0->unk_A0);
 
     result = 1;
     arg0->unk_17C += arg0->unk_180;

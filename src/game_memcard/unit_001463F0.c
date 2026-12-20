@@ -374,7 +374,7 @@ s32 func_00146EE0(void)
     return -3;
 }
 
-void func_00146FC0(void)
+s32 func_00146FC0(void)
 {
-    func_00147B80(2);
+    return func_00147B80(2);
 }

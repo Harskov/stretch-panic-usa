@@ -160,6 +160,6 @@ segments:
       - [0x0009CC50, data, data_game]
       - [0x005E1300, rodata, rodata_00]
       - [0x005E2EC0, .rodata, game_00/unit_00123520]
-      - [0x005E2EDC, rodata, rodata_00_1]
+      - [0x005E2EFC, rodata, rodata_00_1]
       - [0x005E7480, bss, main_bss]
   - [0x005E7480]

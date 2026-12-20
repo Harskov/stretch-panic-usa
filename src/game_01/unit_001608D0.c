@@ -1,6 +1,8 @@
 #include "common.h"
 #include "obj_006A6730.h"
+#include "game_00/unit_0012C810.h"
 #include "game_01/obj80.h"
+#include "game_00/unit_0013B1F0.h"
 
 typedef struct Src {
     unsigned char unk_00[0x1B0];
@@ -26,26 +28,17 @@ typedef struct Dst_00162900 {
 
 extern s32 D_0069CAA0;
 
-void func_001355E0();
-
 void __dl__FPv(void *);
 
 typedef struct Obj_001608D0 {
-    s32 *unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    u8 unk_0C[0x18];
-    s32 *unk_24;
-    f32 unk_28;
-    f32 unk_2C;
-    s32 unk_30;
+    /* 0x00 */ Obj_00135570 unk_0;
+    /* 0x24 */ s32 *unk_24;
+    /* 0x28 */ f32 unk_28;
+    /* 0x2C */ f32 unk_2C;
+    /* 0x30 */ s32 unk_30;
 } Obj_001608D0;
 
 extern s32 D_00601A00;
-
-extern s32 D_006A6D00;
-
-void func_00135570();
 
 void func_00162790(Src *a0, Dst *a1);
 
@@ -63,18 +56,16 @@ typedef struct Obj_00161840 {
     /* 0x240 */ Vec unk_240;
 } Obj_00161840;
 
-void func_0012CA30();
-
 extern s32 D_006AF4D0;
 
 extern s32 D_006AF4D4;
 
 Obj_001608D0 *func_001608D0(Obj_001608D0 *self)
 {
-    func_00135570(self, D_006A6D00 + 0x100, D_006A6D00 + 0x118);
-    self->unk_00 = &D_0069CAA0;
-    self->unk_04 = 0;
-    self->unk_08 = 0;
+    func_00135570(&self->unk_0, &D_006A6D00->unk_100, &D_006A6D00->unk_104[5]);
+    self->unk_0.unk_0 = &D_0069CAA0;
+    self->unk_0.unk_4 = 0.0f;
+    self->unk_0.unk_8 = 0.0f;
     self->unk_24 = &D_00601A00;
     self->unk_28 = 12.0f;
     self->unk_2C = 1.0f;
@@ -86,10 +77,10 @@ INCLUDE_ASM("asm/nonmatchings/game_01/unit_001608D0", func_00160940);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_001608D0", func_001609D0);
 
-s32 **func_00160CE0(s32 **self, s16 flags) {
+Obj_001608D0 *func_00160CE0(Obj_001608D0 *self, s16 flags) {
     if (self != 0) {
-        *self = &D_0069CAA0;
-        func_001355E0(self, 0);
+        self->unk_0.unk_0 = &D_0069CAA0;
+        func_001355E0(&self->unk_0, 0);
         if (flags > 0) {
             __dl__FPv(self);
         }
@@ -139,7 +130,7 @@ void func_00161840(Obj_00161840 *o, s32 mode)
         o->unk_210.y = 0.0f;
         o->unk_210.z = 0.25f;
         o->unk_210.w = 1.0f;
-        func_0012CA30(D_006A6730->cursor[D_006A6730->unk_378], &o->unk_210);
+        func_0012CA30(D_006A6730->cursor[D_006A6730->unk_378]->unk_0.v0, &o->unk_210);
         break;
     case 3:
         o->unk_220.x = 0.085f;
@@ -154,9 +145,9 @@ void func_00161840(Obj_00161840 *o, s32 mode)
         o->unk_240.y = 0.3f;
         o->unk_240.z = -1.0f;
         o->unk_240.w = 1.0f;
-        func_0012CA30(D_006A6730->cursor[D_006A6730->unk_378], &o->unk_220);
-        func_0012CA30(D_006A6730->cursor[D_006A6730->unk_378], &o->unk_230);
-        func_0012CA30(D_006A6730->cursor[D_006A6730->unk_378], &o->unk_240);
+        func_0012CA30(D_006A6730->cursor[D_006A6730->unk_378]->unk_0.v0, &o->unk_220);
+        func_0012CA30(D_006A6730->cursor[D_006A6730->unk_378]->unk_0.v0, &o->unk_230);
+        func_0012CA30(D_006A6730->cursor[D_006A6730->unk_378]->unk_0.v0, &o->unk_240);
         break;
     }
 }

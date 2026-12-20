@@ -1,5 +1,7 @@
 #include "common.h"
 #include "obj_006A6730.h"
+#include "game_00/unit_0012C810.h"
+#include "game_00/unit_00132690.h"
 
 extern "C" {
 
@@ -68,8 +70,8 @@ typedef struct Sub_0015C300 {
     /* 0x00 */ u8 unk_0[0xC];
     /* 0x0C */ s32 unk_C;
     /* 0x10 */ u8 unk_10[0x4];
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
+    /* 0x14 */ Obj_00132690 *unk_14;
+    /* 0x18 */ void *unk_18;
 } Sub_0015C300;
 
 typedef struct Obj_0015C300 {
@@ -89,11 +91,7 @@ typedef struct Obj_0015C300 {
     /* 0x180 */ u8 unk_180;
 } Obj_0015C300;
 
-void func_0012D450(Elem_006A6730 *, f32, f32, f32);
 
-void func_0012DBA0(Elem_006A6730 *, f32, f32, f32);
-
-void func_00132690(s32, Obj_006A6730 *, s32, s32, s32);
 
 class Sub_0015BE20 {
 public:
@@ -163,31 +161,19 @@ INCLUDE_ASM("asm/nonmatchings/game_01/unit_0015BD80", func_0015C1A0);
    a stack sets that stack's bit (0x100 << index) in the word at +0x350 */
 void func_0015C300(Obj_0015C300 *arg0)
 {
-    Obj_006A6730 *g;
-    Elem_006A6730 *top;
     Sub_0015C300 *sub;
 
     if (arg0->unk_180 != 0) {
-        g = D_006A6730;
-        top = g->cursor[g->unk_378];
-        top[1] = arg0->unk_90;
-        g->cursor[g->unk_378]++;
-        g->unk_350 |= 0x100 << g->unk_378;
+        inline_0013E530(D_006A6730, &arg0->unk_90);
 
-        g = D_006A6730;
-        func_0012D450(g->cursor[g->unk_378], arg0->unk_140, arg0->unk_144, arg0->unk_148);
-        g->unk_350 |= 0x100 << g->unk_378;
+        inline_0015C300(D_006A6730, arg0->unk_140, arg0->unk_144, arg0->unk_148);
 
-        g = D_006A6730;
-        func_0012DBA0(g->cursor[g->unk_378], arg0->unk_170, arg0->unk_174, arg0->unk_178);
-        g->unk_350 |= 0x100 << g->unk_378;
+        inline_0015C300_2(D_006A6730, arg0->unk_170, arg0->unk_174, arg0->unk_178);
 
         sub = arg0->unk_114;
         func_00132690(sub->unk_14, D_006A6730, sub->unk_C, sub->unk_18, 0);
 
-        g = D_006A6730;
-        g->cursor[g->unk_378]--;
-        g->unk_350 |= 0x100 << g->unk_378;
+        inline_0013E530_2(D_006A6730);
     }
 }
 

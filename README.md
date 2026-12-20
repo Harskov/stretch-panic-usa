@@ -29,19 +29,19 @@ You need Linux x86-64 (WSL2 on Windows works), Python 3.9 or newer, git, and you
 
 ## Progress
 
-**799 of 1351 game functions are matched** (22,911 of 95,883 instructions, 23.89 %). 2 of the matched and 2 of all game functions carry a name whose evidence a script checked; so do 3 of 451 types, 113 of 1585 members the matched code reaches, 11 of 327 globals the matched code reaches; 1351 functions carry a subsystem label. Every name and its evidence: [docs/NAMES.md](docs/NAMES.md).
+**805 of 1351 game functions are matched** (23,402 of 95,883 instructions, 24.41 %). 2 of the matched and 2 of all game functions carry a name whose evidence a script checked; so do 3 of 439 types, 108 of 1562 members the matched code reaches, 11 of 328 globals the matched code reaches; 1351 functions carry a subsystem label. Every name and its evidence: [docs/NAMES.md](docs/NAMES.md).
 
 | Milestone | Status | Exit judged on |
 |---|---|---|
 | M1 Contributable | done | public-build.json ok=True; matched outside their unit: 0 |
 | M2 Identified | done | name pass closed: True; unlabelled game functions: 0; review pending: 0 |
 | M3 Platform boundary | current | 113/293 platform functions matched; PLATFORM.md present |
-| M4 Core | later | 30/51 core functions matched; FORMATS.md missing |
-| M5 Gameplay | later | 656/1007 gameplay functions matched |
-| M6 Complete | later | 799/1351 game functions matched; check ok=True |
-| M7 Documented | later | docs.py check on the tree as it stands: 33 gap(s), first: 799 matched function(s) without a purpose line: ['func_0011F5E0', 'func_0011FA00', 'func_0011FA50', 'func_0011FE50', ...; last recorded ok=None (never run) |
+| M4 Core | later | 31/51 core functions matched; FORMATS.md missing |
+| M5 Gameplay | later | 661/1007 gameplay functions matched |
+| M6 Complete | later | 805/1351 game functions matched; check ok=True |
+| M7 Documented | later | docs.py check on the tree as it stands: 33 gap(s), first: 805 matched function(s) without a purpose line: ['func_0011F5E0', 'func_0011FA00', 'func_0011FA50', 'func_0011FE50', ...; last recorded ok=None (never run) |
 | M8 Behaviour-verified | not required | last behaviour compare ok=None at never |
-| M9 Reverse-engineered | later | names without checked evidence: 0; matches since the last name pass: 52; named types with two layouts: 0 |
+| M9 Reverse-engineered | later | names without checked evidence: 0; matches since the last name pass: 58; named types with two layouts: 0 |
 | M10 Designed | later | no design document yet |
 
 The milestones and why they come in this order: [ROADMAP.md](ROADMAP.md).

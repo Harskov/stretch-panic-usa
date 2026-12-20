@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game_00/unit_0013B1F0.h"
 
 extern "C" {
 
@@ -9,11 +10,9 @@ typedef struct Obj0013BD20 {
     /* 0x30 */ Vec unk_30[3];
 } Obj0013BD20;
 
-extern s32 D_006A6D00;
-
 void *__nw__FUi(u32 size);
 
-void func_00138F80(void *obj, s32 a, s32 b, f32 x, f32 y);
+void func_00138F80(void *obj, Obj_00135570 **head_a, Obj_00135570 **head_b, f32 x, f32 y);
 
 typedef struct Obj_0013BC80 {
     /* 0x00 */ s32 *unk_0;
@@ -32,46 +31,9 @@ void __dla__FPv(void *p);
 
 void __dl__FPv(void *p);
 
-typedef struct Obj_0013B350 {
-    /* 0x00 */ s32 *unk_0;
-    u8 pad_4[0x60];
-    /* 0x64 */ s32 unk_64;
-    /* 0x68 */ s32 unk_68;
-    u8 pad_6C[0x24];
-    /* 0x90 */ void *unk_90;
-    /* 0x94 */ void *unk_94;
-    /* 0x98 */ void *unk_98;
-    /* 0x9C */ void *unk_9C;
-    /* 0xA0 */ void *unk_A0;
-    /* 0xA4 */ void *unk_A4;
-    u8 pad_A8[0x8];
-    /* 0xB0 */ Vec unk_B0;
-    /* 0xC0 */ Vec unk_C0;
-    /* 0xD0 */ Vec unk_D0;
-    /* 0xE0 */ Vec unk_E0;
-    /* 0xF0 */ f32 unk_F0;
-    /* 0xF4 */ f32 unk_F4;
-    /* 0xF8 */ f32 unk_F8;
-    u8 pad_FC[0x4];
-    /* 0x100 */ s32 unk_100;
-    /* 0x104 */ s32 unk_104[12];
-} Obj_0013B350;
-
 extern s32 D_0069C580;
 
 void func_001318C0(void *obj, s32 a, s32 b);
-
-void func_00139ED0(void *obj, s32 *a, s32 *b);
-
-void func_001356A0(void *obj, s32 *a, s32 *b);
-
-void func_001368A0(void *obj, s32 *a, s32 *b);
-
-void func_00136440(void *obj, s32 *a, s32 *b);
-
-void func_0013A880(void *obj, s32 *a, s32 *b);
-
-void func_0013AC50(void *obj, s32 *a, s32 *b);
 
 class Sub_0013B720 {
 public:
@@ -88,8 +50,6 @@ struct Obj_0013B720 {
 
 extern "C" s32 func_0013B720(Obj_0013B720 *arg0);
 
-void func_00139740(void *obj, s32 a, s32 b, s32 c, f32 x, f32 y);
-
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013B1F0", func_0013B1F0);
 
 void *func_0013B220(void)
@@ -97,19 +57,19 @@ void *func_0013B220(void)
     void *obj;
 
     if ((obj = __nw__FUi(0x50)) != 0) {
-        func_00138F80(obj, D_006A6D00 + 0x100, D_006A6D00 + 0x120, 240.0f, -136.0f);
+        func_00138F80(obj, &D_006A6D00->unk_100, &D_006A6D00->unk_104[7], 240.0f, -136.0f);
     }
     return obj;
 }
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013B1F0", func_0013B280);
 
-void *func_0013B2B0(s32 arg0)
+Obj_00139740 *func_0013B2B0(s32 arg0)
 {
-    void *obj;
+    Obj_00139740 *obj;
 
-    if ((obj = __nw__FUi(0x38)) != 0) {
-        func_00139740(obj, arg0, D_006A6D00 + 0x100, D_006A6D00 + 0x124, 0.0f, -176.0f);
+    if ((obj = (Obj_00139740 *)__nw__FUi(sizeof(Obj_00139740))) != 0) {
+        func_00139740(obj, arg0, &D_006A6D00->unk_100, &D_006A6D00->unk_104[8], 0.0f, -176.0f);
     }
     return obj;
 }
@@ -129,7 +89,7 @@ Obj_0013B350 *func_0013B350(Obj_0013B350 *arg0)
     func_001318C0(o, 0x24, 0);
     o->unk_0 = &D_0069C580;
     self = o;
-    D_006A6D00 = (s32)self;
+    D_006A6D00 = self;
     self->unk_64 = 0;
     o->unk_68 = 0;
     o->unk_B0.x = 0.0f;
@@ -156,36 +116,36 @@ Obj_0013B350 *func_0013B350(Obj_0013B350 *arg0)
         o->unk_104[i] = 0;
     }
 
-    if ((obj = __nw__FUi(0x170)) != 0) {
+    if ((obj = __nw__FUi(sizeof(Obj_00139ED0))) != 0) {
         self = o;
-        func_00139ED0(obj, &self->unk_100, &self->unk_104[4]);
+        func_00139ED0((Obj_00139ED0 *)obj, &self->unk_100, &self->unk_104[4]);
     }
-    o->unk_90 = obj;
-    if ((obj = __nw__FUi(0x48)) != 0) {
+    o->unk_90 = (Obj_00139ED0 *)obj;
+    if ((obj = __nw__FUi(sizeof(Obj_00135770))) != 0) {
         self = o;
-        func_001356A0(obj, &self->unk_100, &self->unk_104[0]);
+        func_001356A0((Obj_00135770 *)obj, &self->unk_100, &self->unk_104[0]);
     }
-    o->unk_94 = obj;
-    if ((obj = __nw__FUi(0x34)) != 0) {
+    o->unk_94 = (Obj_00135770 *)obj;
+    if ((obj = __nw__FUi(sizeof(Obj_001368A0))) != 0) {
         self = o;
-        func_001368A0(obj, &self->unk_100, &self->unk_104[3]);
+        func_001368A0((Obj_001368A0 *)obj, &self->unk_100, &self->unk_104[3]);
     }
-    o->unk_98 = obj;
-    if ((obj = __nw__FUi(0x38)) != 0) {
+    o->unk_98 = (Obj_001368A0 *)obj;
+    if ((obj = __nw__FUi(sizeof(Obj_00136440))) != 0) {
         self = o;
-        func_00136440(obj, &self->unk_100, &self->unk_104[9]);
+        func_00136440((Obj_00136440 *)obj, &self->unk_100, &self->unk_104[9]);
     }
-    o->unk_9C = obj;
-    if ((obj = __nw__FUi(0x50)) != 0) {
+    o->unk_9C = (Obj_00136440 *)obj;
+    if ((obj = __nw__FUi(sizeof(Obj_0013A880))) != 0) {
         self = o;
-        func_0013A880(obj, &self->unk_100, &self->unk_104[10]);
+        func_0013A880((Obj_0013A880 *)obj, &self->unk_100, &self->unk_104[10]);
     }
-    o->unk_A0 = obj;
-    if ((obj = __nw__FUi(0x28)) != 0) {
+    o->unk_A0 = (Obj_0013A880 *)obj;
+    if ((obj = __nw__FUi(sizeof(Obj_0013AC50))) != 0) {
         self = o;
-        func_0013AC50(obj, &self->unk_100, &self->unk_104[11]);
+        func_0013AC50((Obj_0013AC50 *)obj, &self->unk_100, &self->unk_104[11]);
     }
-    o->unk_A4 = obj;
+    o->unk_A4 = (Obj_0013AC50 *)obj;
     return o;
 }
 

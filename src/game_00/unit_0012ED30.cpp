@@ -1,11 +1,8 @@
 #include "common.h"
+#include "game_00/unit_0012C810.h"
 #include "game_00/unit_0012DF10.h"
 
 extern "C" {
-
-void func_0012CA30(...);
-
-void func_0012CA60(...);
 
 typedef struct Obj_0012EEC0 {
     u8 pad_0[0x10];
@@ -13,7 +10,7 @@ typedef struct Obj_0012EEC0 {
     u8 pad_20[4];
     /* 0x24 */ f32 unk_24;
     u8 pad_28[8];
-    void *unk_30;
+    Vec *unk_30;
 } Obj_0012EEC0;
 
 typedef struct Elem_0012F440 {

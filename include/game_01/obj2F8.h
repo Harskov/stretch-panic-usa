@@ -3,6 +3,7 @@
 #include "common.h"
 #include "obj_006A6730.h"
 #include "game_01/obj530.h"
+#include "game_00/unit_00132690.h"
 
 typedef struct Sub2F8_D4 {
     u8 unk_0[0x4];
@@ -53,7 +54,7 @@ typedef struct Obj2F8 {
     /* 0x0A0 */ Quad unk_A0;
     /* 0x0B0 */ Quad unk_B0;
     unsigned char unk_C0[0x10];
-    /* 0x0D0 */ s32 unk_D0;
+    /* 0x0D0 */ Obj_00132690 *unk_D0;
     /* 0x0D4 */ Sub2F8_D4 *unk_D4;
     unsigned char unk_D8[0x4];
     /* 0x0DC */ s32 unk_DC;
@@ -81,8 +82,8 @@ typedef struct Obj2F8 {
     /* 0x180 */ f32 unk_180;
     unsigned char unk_184[0xC];
     /* 0x190 */ Elem_006A6730 unk_190;
-    /* 0x1E0 */ Vec unk_1E0;
-    unsigned char unk_1F0[0x50];
+    /* 0x1E0 */ Elem_006A6730 unk_1E0;
+    unsigned char unk_230[0x10];
     /* 0x240 */ Vec unk_240;
     /* 0x250 */ Vec unk_250;
     /* 0x260 */ Vec unk_260;

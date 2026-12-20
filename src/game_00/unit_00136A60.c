@@ -1,30 +1,7 @@
 #include "common.h"
-
-typedef struct Obj_001392C0 {
-    /* 0x00 */ s32 *unk_0;
-    u8 pad_4[0xC];
-    /* 0x10 */ s32 *unk_10;
-    u8 pad_14[0x30];
-    /* 0x44 */ f32 unk_44;
-    u8 pad_48[0xC];
-    /* 0x54 */ u32 unk_54;
-    u8 pad_58[0x8];
-    /* 0x60 */ s32 *unk_60;
-    u8 pad_64[0x30];
-    /* 0x94 */ f32 unk_94;
-    u8 pad_98[0xC];
-    /* 0xA4 */ u32 unk_A4;
-    u8 pad_A8[0x8];
-    /* 0xB0 */ s32 *unk_B0;
-    u8 pad_B4[0x30];
-    /* 0xE4 */ f32 unk_E4;
-    u8 pad_E8[0xC];
-    /* 0xF4 */ u32 unk_F4;
-    u8 pad_F8[0x8];
-    /* 0x100 */ s32 *unk_100;
-    u8 pad_104[0x10];
-    /* 0x114 */ u32 unk_114;
-} Obj_001392C0;
+#include "game_00/unit_00136A60.h"
+#include "mw_runtime.h"
+#include "game_00/unit_00122260.h"
 
 extern s32 D_0069C1E0;
 
@@ -34,63 +11,12 @@ extern s32 D_0069C200;
 
 extern s32 D_0069C610;
 
-void func_001355E0();
-
-void __dl__FPv(void *);
-
 typedef struct Obj_001386B0 {
     u8 pad_0[0x20];
     /* 0x20 */ struct Obj_001386B0 *link_20;
     /* 0x24 */ struct Obj_001386B0 *link_24;
     /* 0x28 */ struct Obj_001386B0 **unk_28;
 } Obj_001386B0;
-
-typedef struct Obj_00139740 {
-    /* 0x00 */ s32 *unk_0;
-    /* 0x04 */ f32 unk_4;
-    /* 0x08 */ f32 unk_8;
-    u8 pad_C[0x18];
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ s32 unk_28;
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ s8 counter_34;
-    /* 0x35 */ s8 counter_35;
-} Obj_00139740;
-
-void func_00135570();
-
-typedef struct Sub_00139ED0 {
-    /* 0x00 */ s32 *unk_0;
-    /* 0x04 */ s32 unk_4;
-    /* 0x08 */ u32 unk_8;
-    /* 0x0C */ s32 unk_C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ void *unk_20;
-    /* 0x24 */ u8 unk_24;
-    /* 0x25 */ u8 unk_25;
-    /* 0x26 */ u8 unk_26;
-    u8 pad_27[0x1];
-} Sub_00139ED0;
-
-typedef struct Obj_00139ED0 {
-    /* 0x00 */ s32 *unk_0;
-    u8 pad_4[0x13C];
-    /* 0x140 */ f32 unk_140;
-    /* 0x144 */ f32 unk_144;
-    /* 0x148 */ f32 unk_148;
-    /* 0x14C */ f32 unk_14C;
-    /* 0x150 */ f32 unk_150;
-    u8 pad_154[0x4];
-    /* 0x158 */ Sub_00139ED0 *unk_158;
-    /* 0x15C */ Sub_00139ED0 *unk_15C;
-    /* 0x160 */ u8 unk_160;
-} Obj_00139ED0;
-
-void * __nw__FUi(u32);
 
 extern s32 D_001A37E0;
 
@@ -123,8 +49,6 @@ extern s32 D_001A3814;
 extern s32 D_0069C270;
 
 extern s32 D_0069C5F0;
-
-void *func_001006F0(u32);
 
 typedef struct Obj_00138730 {
     u8 pad_0[0x4];
@@ -212,7 +136,7 @@ INCLUDE_ASM("asm/nonmatchings/game_00/unit_00136A60", func_00138890);
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00136A60", func_00138F80);
 
 /* The 0x7000xxxx words are addresses in the EE's scratchpad RAM (0x70000000-0x70003FFF). */
-Obj_001392C0 *func_001392C0(Obj_001392C0 *arg0)
+Obj_00122260 *func_001392C0(Obj_00122260 *arg0)
 {
     arg0->unk_0 = &D_0069C1F0;
     arg0->unk_10 = &D_0069C200;
@@ -235,33 +159,33 @@ INCLUDE_ASM("asm/nonmatchings/game_00/unit_00136A60", func_00139430);
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00136A60", func_001394F0);
 
-Obj_00139740 *func_00139740(Obj_00139740 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, f32 arg5)
+Obj_00139740 *func_00139740(Obj_00139740 *self, s32 arg1, Obj_00135570 **head_a, Obj_00135570 **head_b, f32 arg4, f32 arg5)
 {
-    func_00135570(arg0, arg2, arg3);
-    arg0->unk_0 = &D_0069C610;
-    arg0->unk_4 = arg4;
-    arg0->unk_8 = arg5;
-    arg0->unk_24 = arg1;
-    arg0->unk_28 = arg1;
-    arg0->counter_34 = 0;
-    arg0->counter_35 = 0;
-    arg0->unk_2C = 24.0f;
-    arg0->unk_30 = 0;
+    func_00135570(&self->unk_0, head_a, head_b);
+    self->unk_0.unk_0 = &D_0069C610;
+    self->unk_0.unk_4 = arg4;
+    self->unk_0.unk_8 = arg5;
+    self->unk_24 = arg1;
+    self->unk_28 = arg1;
+    self->counter_34 = 0;
+    self->counter_35 = 0;
+    self->unk_2C = 24.0f;
+    self->unk_30 = 0;
     while (arg1 >= 10) {
         arg1 -= 10;
-        arg0->counter_34++;
+        self->counter_34++;
     }
     while (arg1 > 0) {
         arg1 -= 1;
-        arg0->counter_35++;
+        self->counter_35++;
     }
-    return arg0;
+    return self;
 }
 
-s32 **func_00139810(s32 **self, s16 flags) {
+Obj_00139740 *func_00139810(Obj_00139740 *self, s16 flags) {
     if (self != 0) {
-        *self = &D_0069C610;
-        func_001355E0(self, 0);
+        self->unk_0.unk_0 = &D_0069C610;
+        func_001355E0(&self->unk_0, 0);
         if (flags > 0) {
             __dl__FPv(self);
         }
@@ -275,12 +199,12 @@ INCLUDE_ASM("asm/nonmatchings/game_00/unit_00136A60", func_00139A00);
 
 /* builds the object over its base, then allocates and fills its two 0x28-byte sub-objects */
 // !FAKE: probably a constructor whose this the compiler kept in a stack slot and reloads before every access; volatile forces that in C
-Obj_00139ED0 *func_00139ED0(Obj_00139ED0 *volatile self, void *arg1, void *arg2)
+Obj_00139ED0 *func_00139ED0(Obj_00139ED0 *volatile self, Obj_00135570 **head_a, Obj_00135570 **head_b)
 {
-    Sub_00139ED0 *sub;
+    Obj_0012AF20 *sub;
 
-    func_00135570(self, arg1, arg2);
-    self->unk_0 = &D_0069C5F0;
+    func_00135570(&self->unk_0, head_a, head_b);
+    self->unk_0.unk_0 = &D_0069C5F0;
     self->unk_148 = 8.0f;
     self->unk_150 = 0.0f;
     /* 1.5707964f is pi / 2 */
@@ -289,7 +213,7 @@ Obj_00139ED0 *func_00139ED0(Obj_00139ED0 *volatile self, void *arg1, void *arg2)
     self->unk_144 = 0.0f;
     self->unk_160 = 0;
 
-    if ((sub = __nw__FUi(sizeof(Sub_00139ED0))) != 0) {
+    if ((sub = __nw__FUi(sizeof(Obj_0012AF20))) != 0) {
         sub->unk_0 = &D_0069C270;
         sub->unk_4 = D_001A37E0;
         sub->unk_8 = D_001A37E4;
@@ -305,7 +229,7 @@ Obj_00139ED0 *func_00139ED0(Obj_00139ED0 *volatile self, void *arg1, void *arg2)
     }
     self->unk_15C = sub;
 
-    if ((sub = __nw__FUi(sizeof(Sub_00139ED0))) != 0) {
+    if ((sub = __nw__FUi(sizeof(Obj_0012AF20))) != 0) {
         sub->unk_0 = &D_0069C270;
         sub->unk_4 = D_001A37FC;
         sub->unk_8 = D_001A3800;

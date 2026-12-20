@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game_00/unit_0012DF10.h"
+#include "game_00/unit_00122260.h"
 
 typedef struct Obj_00122460 {
     u8 unk_0[0x10];
@@ -37,18 +38,6 @@ typedef struct Obj_00122360 {
     u8 pad_10[4];
     /* 0x14 */ s32 unk_14;
 } Obj_00122360;
-
-typedef struct Obj_00122260 {
-    /* 0x00 */ s32 *unk_0;
-    u8 unk_4[0xC];
-    /* 0x10 */ s32 *unk_10;
-    u8 unk_14[0x4C];
-    /* 0x60 */ s32 *unk_60;
-    u8 unk_64[0x4C];
-    /* 0xB0 */ s32 *unk_B0;
-    u8 unk_B4[0x4C];
-    /* 0x100 */ s32 *unk_100;
-} Obj_00122260;
 
 extern s32 D_0069C1F0;
 

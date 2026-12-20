@@ -69,24 +69,17 @@ Obj_0013E350 *func_0013E350(Obj_0013E350 *o, s16 arg1)
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013E1D0", func_0013E3E0);
 
 /* pushes the object's five-quad record onto the current stack of D_006A6730, runs the
-   four passes over the object, then pops it again; the bit set in unk_350 is probably
+   four passes over the object, then pops it again; the bit set in flags_350 is probably
    a dirty flag for that stack */
 void func_0013E530(Obj_0013E530 *o)
 {
-    Obj_006A6730 *g;
-
     if (o->unk_130 < 4) {
-        g = D_006A6730;
-        g->cursor[g->unk_378][1] = o->unk_90;
-        g->cursor[g->unk_378]++;
-        g->unk_350 |= 0x100 << g->unk_378;
+        inline_0013E530(D_006A6730, &o->unk_90);
         func_0013E6C0(o);
         func_001404D0(o);
         func_0013FD20(o);
         func_00141000(o);
-        g = D_006A6730;
-        g->cursor[g->unk_378]--;
-        g->unk_350 |= 0x100 << g->unk_378;
+        inline_0013E530_2(D_006A6730);
     }
 }
 

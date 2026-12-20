@@ -110,9 +110,9 @@ s32 func_00145AD0(void)
     return -3;
 }
 
-void func_00145B80(void)
+s32 func_00145B80(void)
 {
-    func_00147B80(2);
+    return func_00147B80(2);
 }
 
 s32 func_00145B90(void)
@@ -133,12 +133,12 @@ s32 func_00145B90(void)
     }
 }
 
-void func_00145C20(void)
+s32 func_00145C20(void)
 {
-    func_00147B80(4);
+    return func_00147B80(4);
 }
 
-void func_00145C30(void)
+s32 func_00145C30(void)
 {
     s32 arg;
 
@@ -159,7 +159,7 @@ void func_00145C30(void)
         arg = 9;
         break;
     }
-    func_00147B80(arg);
+    return func_00147B80(arg);
 }
 
 s32 func_00145C90(s32 arg0, s32 arg1, s32 arg2)
