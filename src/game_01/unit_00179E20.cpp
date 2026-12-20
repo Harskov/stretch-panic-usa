@@ -56,7 +56,7 @@ typedef struct Obj_0017C0A0 {
     u8 unk_58[0x8];
     /* 0x60 */ s32 unk_60;
     u8 unk_64[0x4];
-    /* 0x68 */ s32 unk_68;
+    /* 0x68 */ s32 flags;
     /* 0x6C */ s32 unk_6C;
     /* 0x70 */ f32 unk_70;
     u8 unk_74[0xC];
@@ -515,7 +515,7 @@ s32 func_0017C0A0(Obj2F8 *arg0, Obj_0017C0A0 *arg1)
 
     if (arg1->unk_60 == arg0->unk_58) {
         func_00132970(arg0->unk_D0, arg0->unk_DC, &arg0->unk_190, arg0->unk_D4, arg0->unk_E4, arg1, &arg1->unk_80.vec0);
-        if (arg1->unk_68 & 0x2) {
+        if (arg1->flags & 0x2) {
             arg0->unk_134 = arg1->unk_6C;
             arg0->unk_138 = arg1->unk_70;
             arg0->unk_140 = arg1->unk_80;

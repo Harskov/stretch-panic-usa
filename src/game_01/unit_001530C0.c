@@ -30,7 +30,7 @@ typedef struct Obj_00156460 {
     /* 0x30 */ Quad unk_30;
     /* 0x40 */ f32 unk_40;
     /* 0x44 */ s32 unk_44;
-    /* 0x48 */ s32 unk_48;
+    /* 0x48 */ s32 counter;
     /* 0x4C */ u8 unk_4C;
 } Obj_00156460;
 
@@ -119,17 +119,17 @@ void func_00156460(Obj_00156460 *o)
     case 0:
         o->unk_40 += 0.25f * (1.0f - o->unk_40);
         if (o->unk_4C != 0) {
-            o->unk_48 = 0;
+            o->counter = 0;
             o->unk_44++;
         }
         break;
     case 1:
         o->unk_40 += 0.5f * (1.3f - o->unk_40);
-        if (o->unk_48 >= 8) {
+        if (o->counter >= 8) {
             o->unk_4C = 0;
             o->unk_44--;
         } else {
-            o->unk_48++;
+            o->counter++;
         }
         break;
     }

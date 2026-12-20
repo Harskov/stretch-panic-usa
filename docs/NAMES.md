@@ -14,7 +14,7 @@ Classes of evidence:
 | Game functions | 2 of 1351 (1349 placeholders, 0 awaiting evidence) |
 | Functions, library included | 598 of 2062 (1464 placeholders, 0 awaiting evidence) |
 | Types | 3 of 439 (436 placeholders, 0 awaiting evidence) |
-| Members the matched code reaches | 108 of 1562 (1454 placeholders, 0 awaiting evidence) |
+| Members the matched code reaches | 116 of 1562 (1446 placeholders, 0 awaiting evidence) |
 | Globals the matched code reaches | 11 of 328 (317 placeholders, 0 awaiting evidence) |
 
 ## Functions
@@ -568,7 +568,7 @@ Classes of evidence:
 | `__sread` | 0x0011A080 | anchored | SCE symbol database match (sce-symbol-scanner data via PS2Recomp, GPL-3.0): libc __sread, SDK 1.4.2-3.0.0, relocation-masked sha1 16be9fdcaded — checked: SCE database libc __sread (relocation-masked sha1 16be9fdcaded); byte-identical (relocations masked) to fate-unlimited-codes-jp:__sread |
 | `__swrite` | 0x0011A0E8 | anchored | SCE symbol database match (sce-symbol-scanner data via PS2Recomp, GPL-3.0): libc __swrite, SDK 1.4.2-3.0.0, relocation-masked sha1 83aa27776170 — checked: SCE database libc __swrite (relocation-masked sha1 83aa27776170); byte-identical (relocations masked) to fate-unlimited-codes-jp:__swrite |
 | `__sseek` | 0x0011A168 | anchored | SCE symbol database match (sce-symbol-scanner data via PS2Recomp, GPL-3.0): libc __sseek, SDK 1.4.2-3.0.0, relocation-masked sha1 483d0652b33b — checked: SCE database libc __sseek (relocation-masked sha1 483d0652b33b); byte-identical (relocations masked) to fate-unlimited-codes-jp:__sseek |
-| `__sclose` | 0x0011A1D0 | anchored | byte-identical (relocations masked) to fate-unlimited-codes-jp:__sclose; named there from: SCE symbol database match below the scanner's floor (250 static bits … — checked: byte-identical (relocations masked) to fate-unlimited-codes-jp:__sclose; SCE database libc __sclose (relocation-masked sha1 8b6fe9aff1f1, 250 static bits, below … |
+| `__sclose` | 0x0011A1D0 | anchored | byte-identical (relocations masked) to fate-unlimited-codes-jp:__sclose; named there from: byte-identical (relocations masked) to stretch-panic:__sclose; named … — checked: byte-identical (relocations masked) to fate-unlimited-codes-jp:__sclose; SCE database libc __sclose (relocation-masked sha1 8b6fe9aff1f1, 250 static bits, below … |
 | `strcat` | 0x0011A1F0 | anchored | SCE symbol database match (sce-symbol-scanner data via PS2Recomp, GPL-3.0): libc strcat, SDK 1.4.2-1.5.3, relocation-masked sha1 b665e69a335b — checked: SCE database libc strcat (relocation-masked sha1 b665e69a335b) |
 | `strcmp` | 0x0011A330 | anchored | SCE symbol database match (sce-symbol-scanner data via PS2Recomp, GPL-3.0): libc strcmp, SDK 1.4.2-3.1.0, relocation-masked sha1 2e820dc5ff48 — checked: SCE database libc strcmp (relocation-masked sha1 2e820dc5ff48); byte-identical (relocations masked) to persona-4:strcmp |
 | `strcpy` | 0x0011A478 | anchored | SCE symbol database match (sce-symbol-scanner data via PS2Recomp, GPL-3.0): libc strcpy, SDK 1.4.2-3.0.0, relocation-masked sha1 f09c54cbcbc5 — checked: SCE database libc strcpy (relocation-masked sha1 f09c54cbcbc5); byte-identical (relocations masked) to fate-unlimited-codes-jp:strcpy |
@@ -654,6 +654,7 @@ Classes of evidence:
 | `Obj@unit_00159F10.flags` | 0x1D8 | behavioural | mask-test — checked: func_0015B540 tests it against 0x2 |
 | `Obj@unit_00159F10.flags_60` | 0x60 | behavioural | func_0015A4A0 clears the bits 0x06080000 of this word and returns whether bit 0x10000 is clear — checked: func_0015A4A0 tests it against 0x10000 |
 | `Obj@unit_00164040.count` | 0x50 | behavioural | the member's name already given, with the facts that support it — checked: func_00164E80 bounds the index i with it |
+| `Obj@unit_00167ED0.flags` | 0x64 | behavioural | mask-test — checked: func_00168530 tests it against 0x4 |
 | `Obj@unit_0016D1D0.count` | 0xD8 | behavioural | bound — checked: func_0016D1D0 bounds the index i with it |
 | `Obj@unit_0016D770.count` | 0xD8 | behavioural | bound — checked: func_0016D770 bounds the index i with it |
 | `Obj_001207D0.flags` | 0x10 | behavioural | mask-test — checked: func_001207D0 tests it against 0x1 |
@@ -669,12 +670,14 @@ Classes of evidence:
 | `Obj_001211C0.flags` | 0x28 | behavioural | mask-test — checked: func_00120D90 tests it against 0x2; func_00120DC0 tests it against 0x8 |
 | `Obj_001216E0.count` | 0x10 | behavioural | bound — checked: func_001216E0 bounds the index i with it |
 | `Obj_001216E0.flags` | 0x0 | behavioural | mask-test — checked: func_001216E0 tests it against 0x1 |
+| `Obj_001217C0.cursor` | 0x38 | behavioural | cursor — checked: func_00121930 steps it by a constant |
 | `Obj_00121B10.cursor` | 0x8 | behavioural | cursor — checked: func_00121B10 steps it by a constant |
 | `Obj_00122FE0.link_18` | 0x18 | behavioural | self-link — checked: it points to another Obj_00122FE0 |
 | `Obj_00122FE0.link_1C` | 0x1C | behavioural | self-link — checked: it points to another Obj_00122FE0 |
 | `Obj_00123F70.next` | 0x10 | behavioural | self-link — checked: it points to another Obj_00123F70 |
 | `Obj_0012B260.count` | 0xB8 | behavioural | func_0012B260 calls a virtual function of each pointer in the array at 0xCC, and this word is the number of pointers — checked: func_0012B260 bounds the index i with it |
 | `Obj_0012ED30.count` | 0x0 | behavioural | bound — checked: func_0012F440 bounds the index i with it |
+| `Obj_0012F440.count` | 0xC | behavioural | bound — checked: func_0012F190 bounds the index i with it |
 | `Obj_001318C0.link_6C` | 0x6C | behavioural | self-link — checked: it points to another Obj_001318C0 |
 | `Obj_001318C0.link_70` | 0x70 | behavioural | self-link — checked: it points to another Obj_001318C0 |
 | `Obj_001318C0.link_74` | 0x74 | behavioural | self-link — checked: it points to another Obj_001318C0 |
@@ -704,6 +707,7 @@ Classes of evidence:
 | `Obj_0014DDF0.flags` | 0x60 | behavioural | mask-test — checked: func_0014DDF0 tests it against 0x4000000 |
 | `Obj_0014ED70.counter_574` | 0x574 | behavioural | counter — checked: func_0014ED70 steps it by a constant |
 | `Obj_0014ED70.flags` | 0x378 | behavioural | mask-test — checked: func_0014F060 tests it against 0x2 |
+| `Obj_00156460.counter` | 0x48 | behavioural | counter — checked: func_00156460 steps it by a constant |
 | `Obj_00157CC0.counter` | 0x64 | behavioural | counter — checked: func_00157D60 steps it by a constant |
 | `Obj_00164100.counter` | 0x54 | behavioural | func_00164100 subtracts 1 on every call and returns 0 once it is no longer positive — checked: func_00164100 steps it by a constant |
 | `Obj_00165090@unit_00165100.counter` | 0x50 | behavioural | func_00165100 subtracts 1 on every call and returns whether it is still positive — checked: func_00165100 steps it by a constant |
@@ -718,9 +722,13 @@ Classes of evidence:
 | `Obj_00169930.counter` | 0x140 | behavioural | counter; mask-test — checked: func_00169930 tests it against 0x3; func_00169930 steps it by a constant |
 | `Obj_00169930.flags` | 0x60 | behavioural | mask-test — checked: func_00169930 tests it against 0x10000 |
 | `Obj_0016A550.counter` | 0x18C | behavioural | func_0016A550 adds 1 on each call that stays in a state, and leaves the state when the count reaches 8 or 16 — checked: func_0016A550 steps it by a constant |
+| `Obj_001753F0.counter_50` | 0x50 | behavioural | counter; mask-test — checked: func_001754F0 tests it against 0x2; func_001754F0 steps it by a constant |
+| `Obj_001753F0.counter_5C` | 0x5C | behavioural | counter — checked: func_001754F0 steps it by a constant |
 | `Obj_001760D0.counter` | 0x54 | behavioural | func_001760D0 adds 1 on every call — checked: func_001760D0 steps it by a constant |
 | `Obj_0017BA40.flags` |  | behavioural | func_0017BA40 tests bit 0 of this word and makes extra calls around its virtual call when the bit is set — checked: func_0017BA40 tests it against 0x1 |
+| `Obj_0017C0A0.flags` | 0x68 | behavioural | mask-test — checked: func_0017C0A0 tests it against 0x2 |
 | `Obj_0017DBF0.counter` | 0x58 | behavioural | counter; mask-test — checked: func_0017DBF0 tests it against 0x1; func_0017DBF0 steps it by a constant |
+| `Obj_006A6730.counter` | 0x2060 | behavioural | counter — checked: func_00125350 steps it by a constant |
 | `Obj_006A6730.cursor` | 0x500 | behavioural | func_001667C0, func_0016E4D0 and func_0017BBA0 step the entry by one block to push and back to pop — checked: func_001667C0 steps it by a constant; func_0016E4D0 steps it by a constant; func_0017BBA0 steps it by a constant |
 | `Obj_006A6730.flags_350` | 0x350 | behavioural | func_001250F0 tests the word's bits with masks — checked: func_001250F0 tests it against 0xf, 0x7f0, 0x800, 0x1000, 0x2300, 0x4000 |
 | `Obj_006A6730.flags_360` | 0x360 | behavioural | func_001250F0 tests the word's bits with masks — checked: func_001250F0 tests it against 0x100, 0x200, 0x400, 0x800 |

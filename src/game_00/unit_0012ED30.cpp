@@ -28,7 +28,7 @@ typedef struct Obj_0012ED30 {
 typedef struct Obj_0012F440 {
     u8 pad_0[8];
     Obj_0012ED30 *unk_8;
-    /* 0x0C */ s32 unk_C;
+    /* 0x0C */ s32 count;
     /* 0x10 */ Elem_0012F440 *unk_10;
 } Obj_0012F440;
 
@@ -211,7 +211,7 @@ void func_0012F190(Obj_0012F440 *a, Vec *b)
     register Vec *q2;
     register Vec *p;
 
-    for (i = 0; i < a->unk_C; i++) {
+    for (i = 0; i < a->count; i++) {
         func_0012CA60(b, &a->unk_8->unk_4[i].unk_10, &a->unk_10[i].unk_10);
         func_0012CA60(b, &a->unk_8->unk_4[i].unk_20, &a->unk_10[i].unk_20);
         func_0012CA60(b, &a->unk_8->unk_4[i].unk_30, &a->unk_10[i].unk_30);

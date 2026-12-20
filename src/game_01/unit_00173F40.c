@@ -12,10 +12,10 @@ typedef struct Obj_001753F0 {
     u8 unk_4[0xC];
     u128 unk_10;
     u8 unk_20[0x30];
-    s32 unk_50;
+    /* 0x50 */ s32 counter_50;
     f32 unk_54;
     f32 unk_58;
-    s32 unk_5C;
+    /* 0x5C */ s32 counter_5C;
     Quad unk_60;
     Quad unk_70;
 } Obj_001753F0;
@@ -231,10 +231,10 @@ Obj_001753F0 *func_001753F0(Obj_001753F0 *arg0, void *arg1, u128 *arg2, Quad *ar
     func_00172DA0(arg0, arg1, 0);
     arg0->unk_0 = &D_0069CF90;
     arg0->unk_10 = *arg2;
-    arg0->unk_50 = 0;
+    arg0->counter_50 = 0;
     arg0->unk_54 = arg5;
     arg0->unk_58 = arg5;
-    arg0->unk_5C = arg6;
+    arg0->counter_5C = arg6;
     arg0->unk_60 = *arg3;
     arg0->unk_70 = *arg4;
     return arg0;
@@ -258,8 +258,8 @@ s32 func_001754F0(Obj_001753F0 *o)
 {
     f32 scaled;
 
-    o->unk_50++;
-    if (o->unk_50 & 2) {
+    o->counter_50++;
+    if (o->counter_50 & 2) {
         scaled = 0.125f * o->unk_54;
         o->unk_58 = scaled - 9.313225746154785e-10f * scaled * func_00141B10(rand()) + 0.5f * o->unk_54;
     } else {
@@ -273,6 +273,6 @@ s32 func_001754F0(Obj_001753F0 *o)
     }
     if (o->unk_60.vec0.w < 0.0f)
         return 0;
-    o->unk_5C--;
-    return o->unk_5C != 0;
+    o->counter_5C--;
+    return o->counter_5C != 0;
 }

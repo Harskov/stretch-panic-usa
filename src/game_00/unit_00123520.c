@@ -324,7 +324,7 @@ void func_001250F0(Obj_006A6730 *arg0, s32 arg1)
 {
     u32 bits;
 
-    arg0->unk_2060 = 0;
+    arg0->counter = 0;
     func_001247B0(arg0);
     func_00124500(arg0);
     if (arg0->flags_350 & 0x1000) {
@@ -362,33 +362,33 @@ void func_00125260(Obj_006A6730 *arg0)
 {
     switch (arg0->unk_35C & 7) {
     case 0:
-        if (arg0->unk_2060 == 0) {
+        if (arg0->counter == 0) {
             return;
         }
         break;
     case 1:
-        arg0->unk_2060 = arg0->unk_2060 & ~1;
+        arg0->counter = arg0->counter & ~1;
     case 2:
-        if (arg0->unk_2060 < 2) {
+        if (arg0->counter < 2) {
             return;
         }
         break;
     case 3:
-        arg0->unk_2060 = arg0->unk_2060 - arg0->unk_2060 % 3;
+        arg0->counter = arg0->counter - arg0->counter % 3;
     case 4:
     case 5:
-        if (arg0->unk_2060 < 3) {
+        if (arg0->counter < 3) {
             return;
         }
         break;
     case 6:
-        arg0->unk_2060 = arg0->unk_2060 & ~1;
-        if (arg0->unk_2060 < 2) {
+        arg0->counter = arg0->counter & ~1;
+        if (arg0->counter < 2) {
             return;
         }
         break;
     }
-    func_00125530(arg0, arg0->unk_2060, arg0->unk_2070);
+    func_00125530(arg0, arg0->counter, arg0->unk_2070);
 }
 
 // Appends one entry of three quads to the 80-entry buffer at 0x2070; when the buffer
@@ -396,46 +396,46 @@ void func_00125260(Obj_006A6730 *arg0)
 // one or two entries over to the head (probably strip and fan continuation).
 void func_00125350(Obj_006A6730 *arg0)
 {
-    arg0->unk_2070[arg0->unk_2060].unk_0 = arg0->unk_16B0;
-    arg0->unk_2070[arg0->unk_2060].unk_10 = arg0->unk_1690;
-    arg0->unk_2070[arg0->unk_2060].unk_20 = arg0->unk_16A0;
-    arg0->unk_2060++;
-    if (arg0->unk_2060 == 80) {
+    arg0->unk_2070[arg0->counter].unk_0 = arg0->unk_16B0;
+    arg0->unk_2070[arg0->counter].unk_10 = arg0->unk_1690;
+    arg0->unk_2070[arg0->counter].unk_20 = arg0->unk_16A0;
+    arg0->counter++;
+    if (arg0->counter == 80) {
         switch (arg0->unk_35C & 7) {
         case 0:
             func_00125530(arg0, 80, arg0->unk_2070);
-            arg0->unk_2060 = 0;
+            arg0->counter = 0;
             break;
         case 1:
             func_00125530(arg0, 80, arg0->unk_2070);
-            arg0->unk_2060 = 0;
+            arg0->counter = 0;
             break;
         case 2:
             func_00125530(arg0, 80, arg0->unk_2070);
             arg0->unk_2070[0] = arg0->unk_2070[79];
-            arg0->unk_2060 = 1;
+            arg0->counter = 1;
             break;
         case 3:
             /* 78: the whole triples of 80 entries */
             func_00125530(arg0, 78, arg0->unk_2070);
             arg0->unk_2070[0] = arg0->unk_2070[78];
             arg0->unk_2070[1] = arg0->unk_2070[79];
-            arg0->unk_2060 = 2;
+            arg0->counter = 2;
             break;
         case 4:
             func_00125530(arg0, 80, arg0->unk_2070);
             arg0->unk_2070[0] = arg0->unk_2070[78];
             arg0->unk_2070[1] = arg0->unk_2070[79];
-            arg0->unk_2060 = 2;
+            arg0->counter = 2;
             break;
         case 5:
             func_00125530(arg0, 80, arg0->unk_2070);
             arg0->unk_2070[1] = arg0->unk_2070[79];
-            arg0->unk_2060 = 2;
+            arg0->counter = 2;
             break;
         case 6:
             func_00125530(arg0, 80, arg0->unk_2070);
-            arg0->unk_2060 = 0;
+            arg0->counter = 0;
             break;
         }
     }

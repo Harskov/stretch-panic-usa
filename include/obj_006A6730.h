@@ -60,7 +60,7 @@ typedef struct Obj_006A6730 {
     /* 0x18A0 */ f32 unk_18A0;
     /* 0x18A4 */ f32 unk_18A4;
     u8 pad_18A8[0x7B8];
-    /* 0x2060 */ u32 unk_2060;
+    /* 0x2060 */ u32 counter;
     u8 pad_2064[0xC];
     /* 0x2070 */ Elem_00125350 unk_2070[80];
 } Obj_006A6730;

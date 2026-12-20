@@ -14,7 +14,7 @@ typedef struct Obj_001217C0 {
     Quad unk_20;
     f32 unk_30;
     /* 0x34 */ f32 unk_34;
-    Vec *unk_38;
+    /* 0x38 */ Vec *cursor;
     Quad *unk_3C;
     s32 unk_40;
     s32 unk_44;
@@ -125,7 +125,7 @@ void func_00121880(Obj_001217C0 *o, Pair_001217C0 *s)
         o->unk_40 = o->unk_44;
     }
     o->unk_30 = 0.0f;
-    o->unk_38 = &o->unk_3C->vec0;
+    o->cursor = &o->unk_3C->vec0;
     o->unk_10.unk_0 = o->unk_3C->unk_0;
     c = &o->unk_20.vec0;
     d = &o->unk_10.vec0;
@@ -142,7 +142,7 @@ void func_00121880(Obj_001217C0 *o, Pair_001217C0 *s)
 void func_00121900(Obj_001217C0 *o)
 {
     o->unk_30 = 0.0f;
-    o->unk_38 = &o->unk_3C->vec0;
+    o->cursor = &o->unk_3C->vec0;
     o->unk_10.unk_0 = o->unk_3C->unk_0;
     o->unk_20 = SPR_QUAD[2];
 }
@@ -151,23 +151,23 @@ void func_00121930(Obj_001217C0 *o, f32 v)
 {
     func_0012E9E0(&o->unk_20.vec0, &o->unk_20.vec0, &o->unk_20.vec0, o->unk_34);
     o->unk_30 += v;
-    while (o->unk_30 < 0.0f || !(o->unk_30 < o->unk_38->w)) {
-        /* the entries unk_38 walks are 0x20 bytes apart, two Vecs each */
+    while (o->unk_30 < 0.0f || !(o->unk_30 < o->cursor->w)) {
+        /* Each entry spans two Vecs (0x20 bytes), so the cursor moves by two. */
         if (o->unk_30 < 0.0f) {
-            if (o->unk_38 != &o->unk_3C->vec0) {
-                o->unk_38 -= 2;
-                o->unk_30 += o->unk_38->w;
+            if (o->cursor != &o->unk_3C->vec0) {
+                o->cursor -= 2;
+                o->unk_30 += o->cursor->w;
             } else {
-                o->unk_38 = (Vec *)o->unk_40;
-                o->unk_30 += o->unk_38->w;
+                o->cursor = (Vec *)o->unk_40;
+                o->unk_30 += o->cursor->w;
             }
         } else {
-            if (o->unk_38 != (Vec *)o->unk_40) {
-                o->unk_30 -= o->unk_38->w;
-                o->unk_38 += 2;
+            if (o->cursor != (Vec *)o->unk_40) {
+                o->unk_30 -= o->cursor->w;
+                o->cursor += 2;
             } else {
-                o->unk_30 -= o->unk_38->w;
-                o->unk_38 = &o->unk_3C->vec0;
+                o->unk_30 -= o->cursor->w;
+                o->cursor = &o->unk_3C->vec0;
             }
         }
     }
@@ -181,7 +181,7 @@ Vec *func_00121A60(Obj_001217C0 *o)
     register Vec *out;
     register Vec *vel;
 
-    src = o->unk_38;
+    src = o->cursor;
     s = o->unk_30;
     pos = &o->unk_10.vec0;
     out = &D_00197250;

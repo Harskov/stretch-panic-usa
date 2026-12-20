@@ -10,7 +10,7 @@ typedef struct Obj {
     Vec unk_30;
     unsigned char unk_40[0x20];
     u32 unk_60;
-    u32 unk_64;
+    /* 0x64 */ u32 flags;
     unsigned char unk_68[0x28];
     s32 unk_90;
     s32 unk_94;
@@ -115,8 +115,8 @@ void func_00168530(Obj *o) {
 
     o->unk_A8 += o->unk_AC;
     if (o->unk_94 > o->unk_9C) {
-        if (o->unk_64 & 4) {
-            o->unk_64 &= ~4;
+        if (o->flags & 4) {
+            o->flags &= ~4;
         }
         b = o->unk_A4;
         a = o->unk_A0;
@@ -128,8 +128,8 @@ void func_00168530(Obj *o) {
     }
     if (o->unk_B0 != 0) {
         o->unk_B0 = 0;
-        if (o->unk_64 & 4) {
-            o->unk_64 &= ~4;
+        if (o->flags & 4) {
+            o->flags &= ~4;
         }
         o->unk_90 = 1;
         func_00168BF0(o);
