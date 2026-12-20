@@ -29,19 +29,19 @@ You need Linux x86-64 (WSL2 on Windows works), Python 3.9 or newer, git, and you
 
 ## Progress
 
-**805 of 1351 game functions are matched** (23,402 of 95,883 instructions, 24.41 %). 2 of the matched and 2 of all game functions carry a name whose evidence a script checked; so do 3 of 439 types, 116 of 1562 members the matched code reaches, 11 of 328 globals the matched code reaches; 1351 functions carry a subsystem label. Every name and its evidence: [docs/NAMES.md](docs/NAMES.md).
+**807 of 1351 game functions are matched** (23,690 of 95,883 instructions, 24.71 %). 2 of the matched and 2 of all game functions carry a name whose evidence a script checked; so do 3 of 440 types, 116 of 1573 members the matched code reaches, 11 of 328 globals the matched code reaches; 1351 functions carry a subsystem label. Every name and its evidence: [docs/NAMES.md](docs/NAMES.md).
 
 | Milestone | Status | Exit judged on |
 |---|---|---|
 | M1 Contributable | done | public-build.json ok=True; matched outside their unit: 0 |
 | M2 Identified | done | name pass closed: True; unlabelled game functions: 0; review pending: 0 |
-| M3 Platform boundary | current | 113/293 platform functions matched; PLATFORM.md present |
+| M3 Platform boundary | current | 115/293 platform functions matched; PLATFORM.md present |
 | M4 Core | later | 32/52 core functions matched; FORMATS.md missing |
 | M5 Gameplay | later | 660/1006 gameplay functions matched |
-| M6 Complete | later | 805/1351 game functions matched; check ok=True |
-| M7 Documented | later | docs.py check on the tree as it stands: 34 gap(s), first: 805 matched function(s) without a purpose line: ['func_0011F5E0', 'func_0011FA00', 'func_0011FA50', 'func_0011FE50', ...; last recorded ok=None (never run) |
+| M6 Complete | later | 807/1351 game functions matched; check ok=True |
+| M7 Documented | later | docs.py check on the tree as it stands: 34 gap(s), first: 807 matched function(s) without a purpose line: ['func_0011F5E0', 'func_0011FA00', 'func_0011FA50', 'func_0011FE50', ...; last recorded ok=None (never run) |
 | M8 Behaviour-verified | not required | last behaviour compare ok=None at never |
-| M9 Reverse-engineered | done | names without checked evidence: 0; matches since the last name pass: 0; named types with two layouts: 0 |
+| M9 Reverse-engineered | later | names without checked evidence: 0; matches since the last name pass: 2; named types with two layouts: 0 |
 | M10 Designed | later | no design document yet |
 
 The milestones and why they come in this order: [ROADMAP.md](ROADMAP.md).
@@ -51,10 +51,10 @@ The same reports are tracked on [ByteMatch](https://bytematch.dev/Harskov/stretc
 ## How the source was made, and the AI disclosure
 
 The source here was written function by function and accepted only when the pinned toolchain rebuilt it to match the
-original under the project's criterion (the compiled code must be byte for byte the original's). Much of it was drafted with AI assistance (Claude, and the
+original under the project's criterion (the compiled code must be byte for byte the original's). Much of it was drafted with AI assistance (Claude, gemini-4-neon-high in antigravity, and the
 batch lane's models); every accepted function was rebuilt and compared by the tooling on the maintainer's machine, and
 the commit that adds a function carries a credit line naming who wrote it (`Co-Authored-By: Claude <noreply@anthropic.com>`
-for the operator's model, `Assisted-by: <model> (batch)` for the batch lane). A name — of a function, a type, a struct member
+for the operator's model, `Assisted-by: <model> (batch)` for the batch lane, `Assisted-by: <model> (<program>)` for the others named here). A name — of a function, a type, a struct member
 or a global — is written only after a script has checked each fact it cites against the code (a string, an SDK prototype, a
 library symbol, a checked caller, what the matched code does with a member) and every word of the name against those facts;
 otherwise the systematic placeholder stays. [docs/NAMES.md](docs/NAMES.md) lists every name with its evidence, so each one can

@@ -93,6 +93,65 @@ typedef struct Obj_0017D5C0 {
 
 f32 func_0012E920(Vec *arg0);
 
+typedef struct Obj_0017CE00 {
+    /* 0x000 */ s32 *unk_0;
+    /* 0x004 */ u8 pad_4[0xC];
+    /* 0x010 */ Quad unk_10;
+    /* 0x020 */ Quad unk_20;
+    /* 0x030 */ u8 pad_30[0x20];
+    /* 0x050 */ Elem_006A6730 unk_50;
+    /* 0x0A0 */ Elem_006A6730 unk_A0;
+    /* 0x0F0 */ Elem_006A6730 unk_F0;
+    /* 0x140 */ Vec unk_140;
+    /* 0x150 */ Vec unk_150;
+    /* 0x160 */ Vec unk_160;
+    /* 0x170 */ Quad unk_170;
+    /* 0x180 */ f32 unk_180;
+} Obj_0017CE00;
+
+void func_00172DA0(void *arg0, s32 arg1, s32 arg2);
+
+Vec *func_0012ED30(f32 arg0);
+
+void func_0012DD20(Elem_006A6730 *arg0, Vec *arg1);
+
+int rand(void);
+
+/* converts n to a float with the FPU's own instruction */
+static inline f32 inline_0017CE00(register s32 n)
+{
+    register f32 bits;
+    register f32 value;
+
+    asm volatile {
+        mtc1    n, bits
+        cvt.s.w value, bits
+    }
+    return value;
+}
+
+/* returns a random number between plus and minus half of range; rand() is below 2^31 */
+static inline f32 inline_0017CE00_2(f32 range)
+{
+    f32 r = inline_0017CE00(rand());
+
+    return range * 0.5f - range / 2147483648.0f * r;
+}
+
+/* scales x, y and z of v in place by scale */
+static inline void inline_0017CE00_3(Vec *v, f32 scale)
+{
+    register Vec *p = v;
+    register f32 s = scale;
+    asm {
+        mfc1      v0, s
+        lqc2      vf1, 0(p)
+        qmtc2.ni  v0, vf2
+        vmulx.xyz vf1, vf1, vf2x
+        sqc2      vf1, 0(p)
+    }
+}
+
 void func_0017C510(Obj2F8 *arg0)
 {
     switch (func_0016FA80(3)) {
@@ -233,7 +292,55 @@ void func_0017CCE0(void *arg0, Vec *arg1, Vec *arg2, Vec *arg3)
                       arg1->z + (-arg2->z - arg3->z));
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017C510", func_0017CE00);
+/* Initializes the object with vtable D_0069D3C0, builds its three matrices from arg1, pi and
+   pi/6, and scales the three vectors at +0x140..+0x160 by a random factor between 2/3 and 4/3. */
+Obj_0017CE00 *func_0017CE00(Obj_0017CE00 *arg0, Quad *arg1, Quad *arg2, Quad *arg3, f32 arg4)
+{
+    // !FAKE: probably a C++ constructor whose this lives in a stack slot and is reloaded before every use; volatile reproduces the reloads
+    Obj_0017CE00 *volatile self = arg0;
+    Obj_0017CE00 *o;
+    Vec *r;
+    f32 scale;
+
+    func_00172DA0(self, 0, 0);
+    self->unk_0 = &D_0069D3C0;
+    self->unk_10 = *arg1;
+    self->unk_20 = *arg2;
+
+    func_0012D430(&self->unk_50);
+    // !FAKE: reads the stack slot once for all four arguments, as a constructor's this reload does
+    o = self;
+    func_0012D450(&o->unk_50, o->unk_10.vec0.x, o->unk_10.vec0.y, o->unk_10.vec0.z);
+
+    func_0012D430(&self->unk_A0);
+    r = func_0012ED30(3.1415927f);
+    func_0012DBA0(&self->unk_A0, r->x, r->y, r->z);
+
+    func_0012D430(&self->unk_F0);
+    func_0012DD20(&self->unk_F0, func_0012ED30(0.52359879f));
+
+    self->unk_140.x = 0.1f;
+    self->unk_140.y = -0.05f;
+    self->unk_140.z = 0.0f;
+    self->unk_140.w = 1.0f;
+    self->unk_150.x = -0.1f;
+    self->unk_150.y = -0.05f;
+    self->unk_150.z = 0.0f;
+    self->unk_150.w = 1.0f;
+    self->unk_160.x = 0.0f;
+    self->unk_160.y = -0.15f;
+    self->unk_160.z = 0.0f;
+    self->unk_160.w = 1.0f;
+
+    scale = 1.0f + inline_0017CE00_2(2.0f / 3.0f);
+    inline_0017CE00_3(&self->unk_140, scale);
+    inline_0017CE00_3(&self->unk_150, scale);
+    inline_0017CE00_3(&self->unk_160, scale);
+
+    self->unk_170 = *arg3;
+    self->unk_180 = arg4;
+    return self;
+}
 
 s32 **func_0017D040(s32 **self, s16 flags) {
     if (self != 0) {
@@ -276,7 +383,90 @@ s32 func_0017D0A0(Obj_0017D0A0 *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017C510", func_0017D190);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017C510", func_0017D320);
+/* Initializes the object with vtable D_0069D3F0, builds its three matrices from arg1, pi and
+   pi/6, and scales the three vectors at +0x140..+0x160 by a random factor between 2/3 and 4/3. */
+Obj_0017CE00 *func_0017D320(Obj_0017CE00 *arg0, Quad *arg1, Quad *arg2, Quad *arg3, f32 arg4)
+{
+    // !FAKE: probably a C++ constructor whose this lives in a stack slot and is reloaded before every use; volatile reproduces the reloads
+    Obj_0017CE00 *volatile self = arg0;
+    Obj_0017CE00 *o;
+    Vec *r;
+    f32 scale;
+    register s32 n;
+    register f32 bits;
+    register f32 rf;
+    register Vec *p;
+    register f32 s;
+
+    func_00172DA0(self, 0, 0);
+    self->unk_0 = &D_0069D3F0;
+    self->unk_10 = *arg1;
+    self->unk_20 = *arg2;
+
+    func_0012D430(&self->unk_50);
+    // !FAKE: reads the stack slot once for all four arguments, as a constructor's this reload does
+    o = self;
+    func_0012D450(&o->unk_50, o->unk_10.vec0.x, o->unk_10.vec0.y, o->unk_10.vec0.z);
+
+    func_0012D430(&self->unk_A0);
+    r = func_0012ED30(3.1415927f);
+    func_0012DBA0(&self->unk_A0, r->x, r->y, r->z);
+
+    func_0012D430(&self->unk_F0);
+    func_0012DD20(&self->unk_F0, func_0012ED30(0.52359879f));
+
+    self->unk_140.x = 0.1f;
+    self->unk_140.y = -0.05f;
+    self->unk_140.z = 0.0f;
+    self->unk_140.w = 1.0f;
+    self->unk_150.x = -0.1f;
+    self->unk_150.y = -0.05f;
+    self->unk_150.z = 0.0f;
+    self->unk_150.w = 1.0f;
+    self->unk_160.x = 0.0f;
+    self->unk_160.y = -0.15f;
+    self->unk_160.z = 0.0f;
+    self->unk_160.w = 1.0f;
+
+    n = rand();
+    asm volatile {
+        mtc1    n, bits
+        cvt.s.w rf, bits
+    }
+    scale = 1.0f + ((2.0f / 3.0f) * 0.5f - (2.0f / 3.0f) / 2147483648.0f * rf);
+
+    p = &self->unk_140;
+    s = scale;
+    asm {
+        mfc1      v0, s
+        lqc2      vf1, 0(p)
+        qmtc2.ni  v0, vf2
+        vmulx.xyz vf1, vf1, vf2x
+        sqc2      vf1, 0(p)
+    }
+    p = &self->unk_150;
+    s = scale;
+    asm {
+        mfc1      v0, s
+        lqc2      vf1, 0(p)
+        qmtc2.ni  v0, vf2
+        vmulx.xyz vf1, vf1, vf2x
+        sqc2      vf1, 0(p)
+    }
+    p = &self->unk_160;
+    s = scale;
+    asm {
+        mfc1      v0, s
+        lqc2      vf1, 0(p)
+        qmtc2.ni  v0, vf2
+        vmulx.xyz vf1, vf1, vf2x
+        sqc2      vf1, 0(p)
+    }
+
+    self->unk_170 = *arg3;
+    self->unk_180 = arg4;
+    return self;
+}
 
 s32 **func_0017D560(s32 **self, s16 flags) {
     if (self != 0) {
