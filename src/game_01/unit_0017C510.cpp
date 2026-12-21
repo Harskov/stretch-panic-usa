@@ -381,7 +381,30 @@ s32 func_0017D0A0(Obj_0017D0A0 *arg0) {
     return r;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017C510", func_0017D190);
+extern "C" {
+void func_00123F50(Vec *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
+void func_0017D190(Obj_0017CE00 *arg0);
+}
+
+/* Pushes the block at +0x50 onto the selected stack of D_006A6730, starts a run with
+   func_001250F0, passes the quad at +0x170 to func_00123F50, sends the three points at
+   +0x140, +0x150 and +0x160, ends the run with func_00125260 and pops the stack. */
+void func_0017D190(Obj_0017CE00 *arg0) {
+    Obj_006A6730 *o;
+
+    inline_0013E530(D_006A6730, &arg0->unk_50);
+    func_001250F0(D_006A6730, 3);
+    func_00123F50(&D_006A6730->unk_1690.vec0, arg0->unk_170.vec0.x, arg0->unk_170.vec0.y,
+                  arg0->unk_170.vec0.z, arg0->unk_170.vec0.w);
+    o = D_006A6730;
+    inline_00156B40_2(o, arg0->unk_140.x, arg0->unk_140.y, arg0->unk_140.z);
+    o = D_006A6730;
+    inline_00156B40_2(o, arg0->unk_150.x, arg0->unk_150.y, arg0->unk_150.z);
+    o = D_006A6730;
+    inline_00156B40_2(o, arg0->unk_160.x, arg0->unk_160.y, arg0->unk_160.z);
+    func_00125260(D_006A6730);
+    inline_0013E530_2(D_006A6730);
+}
 
 /* Initializes the object with vtable D_0069D3F0, builds its three matrices from arg1, pi and
    pi/6, and scales the three vectors at +0x140..+0x160 by a random factor between 2/3 and 4/3. */

@@ -2,16 +2,7 @@
 
 extern void __dl__FPv(void *p);
 
-typedef struct Obj_00127810 {
-    u8 pad_0[0x40];
-    u64 unk_40;
-    u8 pad_48[0x18];
-    u64 unk_60;
-    u8 pad_68[8];
-    u64 unk_70;
-    u8 pad_78[0x18];
-    u8 unk_90;
-} Obj_00127810;
+#include "obj_006A6730.h"
 
 typedef struct Elem_001A0850 {
     /* 0x00 */ u8 unk_0;
@@ -56,7 +47,7 @@ INCLUDE_ASM("asm/nonmatchings/game_00/unit_00127570", func_00127570);
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00127570", func_00127650);
 
-void func_001276F0(Obj_00127810 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
+void func_001276F0(Obj_006A6730 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
 {
     arg0->unk_90 = 1;
     arg0->unk_60 = (u64)(u32)arg1
@@ -67,13 +58,13 @@ void func_001276F0(Obj_00127810 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00127570", func_00127750);
 
-void func_001277C0(Obj_00127810 *arg0, s32 arg1)
+void func_001277C0(Obj_006A6730 *arg0, s32 arg1)
 {
     arg0->unk_90 = 1;
     arg0->unk_40 = (((u64)(u32)arg1 & 1) << 32) | (arg0->unk_40 & ~0x100000000ULL);
 }
 
-void func_00127810(Obj_00127810 *arg0, s32 arg1)
+void func_00127810(Obj_006A6730 *arg0, s32 arg1)
 {
     arg0->unk_90 = 1;
     arg0->unk_70 = (arg1 << 17) | (arg0->unk_70 & ~0x60000);
@@ -83,7 +74,7 @@ INCLUDE_ASM("asm/nonmatchings/game_00/unit_00127570", func_00127840);
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00127570", func_001278A0);
 
-void func_00127900(Obj_00127810 *arg0, s32 arg1)
+void func_00127900(Obj_006A6730 *arg0, s32 arg1)
 {
     arg0->unk_90 = 1;
     arg0->unk_70 = (arg1 << 15) | (arg0->unk_70 & ~0x8000);

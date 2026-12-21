@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game_00/unit_0012DF10.h"
 #include "game_01/obj_006A6988.h"
 #include "game_01/obj1F0.h"
 #include "game_01/actorC4.h"
@@ -52,6 +53,18 @@ s32 func_00159860(Obj1F0 *arg0, ObjC8 *arg1);
 
 void func_00159820(Obj1F0 *arg0, ObjCC *arg1);
 
+typedef struct Obj_00159430 {
+    u8 unk_0[0x30];
+    /* 0x030 */ Vec unk_30;
+    u8 unk_40[0xE0];
+    /* 0x120 */ Vec unk_120;
+    /* 0x130 */ Vec unk_130;
+    u8 unk_140[0x60];
+    /* 0x1A0 */ Vec unk_1A0;
+} Obj_00159430;
+
+void func_0012EA00(Vec *arg0, Vec *arg1, Vec *arg2, f32 arg3);
+
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00158C80", func_00158C80);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00158C80", func_00158FD0);
@@ -98,7 +111,51 @@ void func_00159400(Obj1F0 *arg0, ObjCC *arg1)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00158C80", func_00159430);
+/* crosses the vector at +0x120 with what func_0012EA00 gives and passes the result to
+   func_0012E9A0 with pi/64; then crosses the vector at +0x130 with the difference of
+   func_0012E9E0's result and +0x130, and passes that with pi/512 */
+void func_00159430(Obj_00159430 *o, Vec *arg1)
+{
+    Vec cross;
+    Vec out;
+
+    func_0012EA00(&o->unk_1A0, &o->unk_120, &cross, -1.0f);
+    {
+        register Vec *vec120 = &o->unk_120;
+        register Vec *crossFirst = &cross;
+
+        asm {
+            lqc2 vf1, 0(vec120)
+            lqc2 vf2, 0(crossFirst)
+            vopmula.xyz ACC, vf1, vf2
+            vopmsub.xyz vf3, vf2, vf1
+            sqc2 vf3, 0(crossFirst)
+        }
+        /* 0.049087385f is pi/64 */
+        func_0012E9A0(arg1, crossFirst, arg1, 0.049087385f);
+    }
+    func_0012E9E0(&o->unk_30, &o->unk_1A0, &out, func_0012E950(&o->unk_30, &o->unk_1A0));
+    func_0012E8A0(&out);
+    {
+        register Vec *vec130 = &o->unk_130;
+        register Vec *outVec = &out;
+        register Vec *crossSecond = &cross;
+
+        asm {
+            lqc2 vf1, 0(outVec)
+            lqc2 vf2, 0(vec130)
+            vsub.xyz vf1, vf1, vf2
+            sqc2 vf1, 0(crossSecond)
+            lqc2 vf1, 0(vec130)
+            lqc2 vf2, 0(crossSecond)
+            vopmula.xyz ACC, vf1, vf2
+            vopmsub.xyz vf3, vf2, vf1
+            sqc2 vf3, 0(crossSecond)
+        }
+        /* 0.0061359233f is pi/512 */
+        func_0012E9A0(arg1, crossSecond, arg1, 0.0061359233f);
+    }
+}
 
 /* fills a parameter block from the scratchpad quadword at 0x70000BE0, then refills it from
    the object's quadword at +0x10 and hands it to the 0x60-byte object operator new returns */

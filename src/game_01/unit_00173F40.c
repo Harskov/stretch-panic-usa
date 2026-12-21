@@ -84,6 +84,30 @@ void func_0012EE10();
 
 f32 func_00141B10(s32);
 
+typedef struct Elem_001748D0 {
+    /* 0x00 */ Vec unk_0;
+    /* 0x10 */ Vec unk_10;
+} Elem_001748D0;
+
+typedef struct Obj_001748D0 {
+    u8 pad_0[0x10];
+    /* 0x10 */ Vec unk_10;
+    u8 pad_20[0x4C];
+    /* 0x6C */ f32 unk_6C;
+    /* 0x70 */ s32 unk_70;
+    /* 0x74 */ u8 unk_74;
+    u8 pad_75[3];
+    /* 0x78 */ Elem_001748D0 *unk_78;
+} Obj_001748D0;
+
+void func_00174B30(Obj_001748D0 *arg0, Elem_001748D0 *arg1);
+
+f32 func_0012E920(Vec *arg0);
+
+f32 func_0012E820(Vec *arg0);
+
+void func_0012E9A0(Vec *arg0, Vec *arg1, Vec *arg2, f32 arg3);
+
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00173F40", func_00173F40);
 
 s32 **func_00174150(s32 **self, s16 flags) {
@@ -148,7 +172,45 @@ Obj_00174860 *func_00174860(Obj_00174860 *self, s16 flags) {
     return self;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00173F40", func_001748D0);
+/* Updates each element using the horizontal distance after testing its height.
+   With unk_74 set to 1, the countdown takes 128 calls per unit. */
+s32 func_001748D0(Obj_001748D0 *arg0)
+{
+    Vec diff;
+    Elem_001748D0 *e;
+    s32 i;
+
+    e = arg0->unk_78;
+    for (i = 0; i != arg0->unk_70; i++) {
+        {
+            register Vec *to = &diff;
+            register Vec *lhs = &arg0->unk_10;
+            register Vec *rhs = &e->unk_0;
+            asm {
+                lqc2      vf1, 0(lhs)
+                lqc2      vf2, 0(rhs)
+                vsub.xyz  vf1, vf1, vf2
+                sqc2      vf1, 0(to)
+            }
+        }
+        if (diff.y < -15.0f) {
+            func_00174B30(arg0, e);
+        }
+        diff.y = 0.0f;
+        func_0012E9A0(&e->unk_10, &diff, &e->unk_10, 0.015f * func_0012E920(&diff));
+        e->unk_10.y += 0.005f / (0.0025f + func_0012E820(&diff));
+        inline_0015A4A0(&e->unk_0, &e->unk_10);
+        inline_00156B40_4(&e->unk_10, &e->unk_10, 0.985f);
+        e++;
+    }
+    if (arg0->unk_74 == 1) {
+        arg0->unk_6C -= 0.0078125f;
+        if (arg0->unk_6C <= 0.0f) {
+            return 0;
+        }
+    }
+    return 1;
+}
 
 /* Scales the two global vectors by 0.15 and calls func_00174DD0 with them for each of the
    unk_70 elements at unk_78. */

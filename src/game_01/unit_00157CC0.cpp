@@ -14,7 +14,7 @@ typedef struct Obj {
     int count;
 } Obj;
 
-extern void func_00158130(Obj270 *p, s32 i);
+void func_00158130(Obj270 *p, s32 i);
 
 extern s32 D_0069C9A0;
 

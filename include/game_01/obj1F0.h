@@ -1,6 +1,7 @@
 #ifndef GAME_01_OBJ1F0_H
 #define GAME_01_OBJ1F0_H
 #include "common.h"
+#include "obj_006A6730.h"
 /* The object whose two quadwords at +0x10 and +0x30 are saved to and restored from
    the backup pair at +0x1F0/+0x200, agreed by func_00159E20, func_0015B500 and
    func_0015BA00. func_0015B500 writes the backup pair from +0x10/+0x30, func_0015BA00
@@ -17,9 +18,13 @@ typedef struct Sub54 {
 
 typedef struct ObjCC {
     /* 0x00 */ Vec unk_00;
-    unsigned char unk_10[0x70];
+    Vec unk_10;
+    f32 unk_20;
+    u8 pad_24[0x5C];
     f32 unk_80;
-    unsigned char unk_84[0x3C];
+    u8 pad_84[0x2C];
+    f32 unk_B0;
+    u8 pad_B4[0xC];
     s32 unk_C0;
     unsigned char unk_C4[4];
     Sub54 *unk_C8;
@@ -27,21 +32,26 @@ typedef struct ObjCC {
 
 typedef struct Obj1F0 {
     unsigned char unk_00[0x10];
-    u128 unk_10;
+    Quad unk_10;
     unsigned char unk_20[0x10];
     u128 unk_30;
     unsigned char unk_40[0x20];
     u32 unk_60;
-    unsigned char unk_64[0x16C];
+    u8 pad_64[0x2C];
+    void *unk_90;
+    u8 pad_94[0x1C];
+    Elem_006A6730 unk_B0;
+    u8 pad_100[0xD0];
     u8 unk_1D0;
     unsigned char unk_1D1[7];
     /* 0x1D8 */ s32 flags;
     unsigned char unk_1DC[4];
-    u128 unk_1E0;
-    u128 unk_1F0;
+    struct Sub_0015B800 *unk_1E0;
+    u8 pad_1E4[0xC];
+    Quad unk_1F0;
     u128 unk_200;
     unsigned char unk_210[0x20];
-    u128 unk_230;
+    Quad unk_230;
     u128 unk_240;
     /* 0x250 */ Vec unk_250;
     unsigned char unk_260[0x30];

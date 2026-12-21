@@ -112,6 +112,62 @@ void func_001502A0(Obj_0014ED70 *arg0, s32 arg1);
 
 void func_00152160();
 
+typedef struct Obj_0014F3D0 {
+    u8 pad_0[0x10];
+    /* 0x10 */ Quad unk_10;
+    u8 pad_20[0x10];
+    /* 0x30 */ Quad unk_30;
+    u8 pad_40[0x20];
+    /* 0x60 */ s32 unk_60;
+    u8 pad_64[0x14C];
+    /* 0x1B0 */ Quad unk_1B0;
+    /* 0x1C0 */ Quad unk_1C0;
+    /* 0x1D0 */ Quad unk_1D0;
+    u8 pad_1E0[0x184];
+    /* 0x364 */ s32 unk_364;
+    u8 pad_368[0x10];
+    /* 0x378 */ s32 unk_378;
+    u8 pad_37C[0x134];
+    /* 0x4B0 */ Quad unk_4B0;
+    /* 0x4C0 */ Quad unk_4C0;
+    /* 0x4D0 */ f32 unk_4D0;
+    u8 pad_4D4[0x68];
+    /* 0x53C */ f32 unk_53C;
+    u8 pad_540[4];
+    /* 0x544 */ s32 unk_544;
+    u8 pad_548[8];
+    /* 0x550 */ s32 unk_550;
+    /* 0x554 */ s32 unk_554;
+} Obj_0014F3D0;
+
+/* The block func_0014F3D0 passes to func_0015D650. */
+typedef struct Sub_0014F3D0 {
+    /* 0x00 */ Quad unk_0;
+    /* 0x10 */ Quad unk_10;
+    /* 0x20 */ Quad unk_20;
+    /* 0x30 */ Quad unk_30;
+    /* 0x40 */ Quad unk_40;
+    /* 0x50 */ s32 unk_50;
+} Sub_0014F3D0;
+
+/* The block func_0015D650 fills for func_0014F3D0. */
+typedef struct Sub_0014F3D0_2 {
+    /* 0x00 */ Quad unk_0;
+    /* 0x10 */ Quad unk_10;
+    /* 0x20 */ s32 unk_20;
+    /* 0x24 */ f32 unk_24;
+    u8 pad_28[8];
+    /* 0x30 */ Quad unk_30;
+    /* 0x40 */ Quad unk_40;
+    /* 0x50 */ Vec unk_50;
+} Sub_0014F3D0_2;
+
+void func_0015D650(s32 arg0, Sub_0014F3D0 *arg1, s32 arg2, Sub_0014F3D0_2 *arg3);
+
+void func_00152400(s32 arg0, s32 arg1);
+
+void func_0015ECA0(s32 arg0, s32 arg1);
+
 void func_0014EB90(void *arg0, Vec *in, register Vec *out)
 {
     Vec dir;
@@ -283,7 +339,50 @@ INCLUDE_ASM("asm/nonmatchings/game_01/unit_0014EB90", func_0014F280);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0014EB90", func_0014F320);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0014EB90", func_0014F3D0);
+/* Copies five quads of the object into a block for func_0015D650, copies two result
+   quads back, and sets bits of the word at +0x60 for each bit the call returns. */
+s32 func_0014F3D0(Obj_0014F3D0 *o, s32 arg1)
+{
+    Sub_0014F3D0 in;
+    Sub_0014F3D0_2 out;
+
+    in.unk_0 = o->unk_10;
+    in.unk_10 = o->unk_30;
+    in.unk_20 = o->unk_1B0;
+    in.unk_30 = o->unk_1C0;
+    in.unk_40 = o->unk_1D0;
+    in.unk_50 = 0;
+    if (o->unk_364 == 3 || o->unk_364 == 4) {
+        in.unk_50 |= 1;
+    }
+    if (o->unk_364 == 0x15) {
+        in.unk_50 |= 2;
+    }
+    func_0015D650(o->unk_554, &in, arg1, &out);
+    o->unk_10 = out.unk_0;
+    o->unk_30 = out.unk_10;
+    if (out.unk_20 & 1) {
+        o->unk_60 |= 0x2000000;
+    }
+    if (out.unk_20 & 4) {
+        o->unk_60 |= 2;
+        o->unk_53C = func_0012E950(&o->unk_1C0.vec0, &out.unk_50);
+    }
+    if (out.unk_20 & 0x10) {
+        o->unk_60 |= 4;
+        o->unk_4B0 = out.unk_30;
+        o->unk_4C0 = out.unk_40;
+        o->unk_4D0 = out.unk_24;
+    }
+    if (out.unk_20 & 0x20) {
+        o->unk_60 |= 0x10;
+    }
+    if (o->unk_378 & 8) {
+        func_00152400(o->unk_544, arg1);
+    }
+    func_0015ECA0(o->unk_550, arg1);
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0014EB90", func_0014F590);
 

@@ -44,6 +44,7 @@ extern "C" {
 #endif
 
 void func_00132690(Obj_00132690 *o, Obj_006A6730 *arg1, s32 arg2, void *arg3, s32 arg4);
+void func_00132700(Obj_00132690 *o, Obj_006A6730 *arg1, s32 arg2, void *arg3, void *arg4, s32 arg5);
 void func_00132780(Obj_00132690 *o, Elem_006A6730 *arg1, void *arg2, void *arg3);
 void func_00132970(Obj_00132690 *o, s32 arg1, Elem_006A6730 *arg2, void *arg3, s32 arg4, void *arg5, Vec *arg6);
 

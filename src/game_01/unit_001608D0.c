@@ -1,6 +1,7 @@
 #include "common.h"
 #include "obj_006A6730.h"
 #include "game_00/unit_0012C810.h"
+#include "game_00/unit_00132690.h"
 #include "game_01/obj80.h"
 #include "game_00/unit_0013B1F0.h"
 
@@ -60,6 +61,26 @@ extern s32 D_006AF4D0;
 
 extern s32 D_006AF4D4;
 
+typedef struct Obj_001615D0 {
+    u8 pad_0[0x10];
+    /* 0x010 */ f32 unk_10;
+    /* 0x014 */ f32 unk_14;
+    /* 0x018 */ f32 unk_18;
+    u8 pad_1C[0xE0];
+    /* 0x0FC */ s32 unk_FC;
+    u8 pad_100[0x30];
+    /* 0x130 */ Obj_00132690 *unk_130;
+    /* 0x134 */ void *unk_134;
+    u8 pad_138[0x8];
+    /* 0x140 */ Elem_006A6730 unk_140;
+    /* 0x190 */ Elem_006A6730 unk_190;
+    /* 0x1E0 */ u128 unk_1E0;
+    /* 0x1F0 */ u128 unk_1F0;
+    /* 0x200 */ u128 unk_200;
+} Obj_001615D0;
+
+void func_00163150(Obj_001615D0 *arg0, s32 arg1);
+
 Obj_001608D0 *func_001608D0(Obj_001608D0 *self)
 {
     func_00135570(&self->unk_0, &D_006A6D00->unk_100, &D_006A6D00->unk_104[5]);
@@ -94,7 +115,28 @@ INCLUDE_ASM("asm/nonmatchings/game_01/unit_001608D0", func_00161160);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_001608D0", func_00161250);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_001608D0", func_001615D0);
+/* Saves the transformed stack entry and its first three rows before restoring the stack. */
+void func_001615D0(Obj_001615D0 *a)
+{
+    Elem_006A6730 *top;
+
+    Obj_006A6730 *o = D_006A6730;
+
+    o->cursor[o->unk_378][1] = *o->cursor[o->unk_378];
+    o->cursor[o->unk_378]++;
+    inline_0015C300(D_006A6730, a->unk_10, a->unk_14, a->unk_18);
+    o = D_006A6730;
+    func_0012C8F0(o->cursor[o->unk_378], &a->unk_140);
+    o->flags_350 |= 0x100 << o->unk_378;
+    a->unk_190 = *D_006A6730->cursor[D_006A6730->unk_378];
+    top = D_006A6730->cursor[D_006A6730->unk_378];
+    a->unk_1E0 = top->unk_0.q0[0];
+    a->unk_1F0 = top->unk_0.q0[1];
+    a->unk_200 = top->unk_0.q0[2];
+    func_00132700(a->unk_130, D_006A6730, (s32)&a->unk_FC, a->unk_134, a, 0);
+    inline_0013E530_2(D_006A6730);
+    func_00163150(a, 0x100);
+}
 
 void func_001617A0(Src *a0, Dst *a1)
 {

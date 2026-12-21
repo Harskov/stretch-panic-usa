@@ -125,7 +125,79 @@ typedef struct Obj_001760D0 {
 
 extern "C" s32 func_001760D0(Obj_001760D0 *arg0);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00175650", func_00175650);
+typedef struct Obj_00175650 {
+    /* 0x00 */ u8 pad_0[0x10];
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ u8 pad_1C[0x3C];
+    /* 0x58 */ f32 unk_58;
+    /* 0x5C */ u8 pad_5C[0x4];
+    /* 0x60 */ f32 unk_60;
+    /* 0x64 */ f32 unk_64;
+    /* 0x68 */ f32 unk_68;
+    /* 0x6C */ f32 unk_6C;
+} Obj_00175650;
+
+extern "C" void func_00123F50(Vec *v, f32 x, f32 y, f32 z, f32 w);
+
+extern "C" void func_00175650(Obj_00175650 *o);
+
+class Sub_001763A0 {
+public:
+    virtual void m0();
+    virtual void m1();
+    virtual void m2();
+    virtual void m3(Elem_006A6730 *);
+};
+
+typedef struct Obj_001763A0 {
+    /* 0x00 */ u8 pad_0[0x10];
+    /* 0x10 */ Vec unk_10;
+    /* 0x20 */ Vec unk_20;
+    /* 0x30 */ u8 pad_30[0x20];
+    /* 0x50 */ Sub_001763A0 *unk_50;
+} Obj_001763A0;
+
+class Sub_001763A0_2 {
+public:
+    virtual void m0();
+    virtual void m1();
+    virtual void m2();
+    virtual void m3();
+    virtual void m4();
+    virtual void m5();
+    virtual void m6();
+    virtual s32 m7(Sub_001763A0 *, Vec *, Vec *);
+};
+
+extern "C" void func_001763A0(Obj_001763A0 *o, Sub_001763A0_2 **arg1);
+
+/* scales the vectors D_006B3890 and D_006B38A0 by the float at +0x58, then sends two
+   vertices: the point at +0x10 plus the sum of the scaled vectors, and the point minus it */
+void func_00175650(Obj_00175650 *o)
+{
+    Vec a;
+    Vec b;
+    f32 w;
+    f32 z;
+    f32 y;
+    f32 x;
+
+    inline_00156B40_4(&a, &D_006B3890, o->unk_58);
+    inline_00156B40_4(&b, &D_006B38A0, o->unk_58);
+    func_001250F0(D_006A6730, 6);
+    w = o->unk_6C;
+    z = o->unk_68;
+    y = o->unk_64;
+    x = o->unk_60;
+    func_00123F50(&D_006A6730->unk_1690.vec0, x, y, z, w);
+    inline_00156B40(D_006A6730, 0.0f, 1.0f);
+    inline_00156B40_2(D_006A6730, o->unk_10 + (a.x + b.x), o->unk_14 + (a.y + b.y), o->unk_18 + (a.z + b.z));
+    inline_00156B40(D_006A6730, 1.0f, 0.0f);
+    inline_00156B40_2(D_006A6730, o->unk_10 + (-a.x - b.x), o->unk_14 + (-a.y - b.y), o->unk_18 + (-a.z - b.z));
+    func_00125260(D_006A6730);
+}
 
 s32 **func_001757E0(s32 **volatile arg0, s32 arg1, s32 arg2, f32 arg3)
 {
@@ -274,7 +346,28 @@ void func_00176200(Obj_00176200 *arg0)
     func_00125260(D_006A6730);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00175650", func_001763A0);
+/* Sends a translation to the point at +0x10 to the object at +0x50. While the object arg1 holds
+   returns nonzero from its slot at +0x24 (at most four times), moves +0x10 and +0x20 along the
+   vector that slot fills and sends the translation again; probably a push out of a collision. */
+void func_001763A0(Obj_001763A0 *o, Sub_001763A0_2 **arg1)
+{
+    Elem_006A6730 m;
+    Vec v;
+    s32 i;
+
+    func_0012D430(&m);
+    func_0012D450(&m, o->unk_10.x, o->unk_10.y, o->unk_10.z);
+    o->unk_50->m3(&m);
+
+    for (i = 0; i < 4 && (*arg1)->m7(o->unk_50, &o->unk_20, &v); i++) {
+        func_0012E9A0(&o->unk_10, &v, &o->unk_10, 0.25f - func_0012E970(&o->unk_10, &v));
+        func_0012E9A0(&o->unk_20, &v, &o->unk_20, -func_0012E950(&o->unk_20, &v));
+
+        func_0012D430(&m);
+        func_0012D450(&m, o->unk_10.x, o->unk_10.y, o->unk_10.z);
+        o->unk_50->m3(&m);
+    }
+}
 
 s32 **func_001764C0(s32 **arg0, s32 arg1, f32 arg2) {
     // !FAKE: the original is probably a C++ constructor whose `this` lives in a stack slot and is returned; volatile forces that spill in C

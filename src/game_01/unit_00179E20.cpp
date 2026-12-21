@@ -67,6 +67,20 @@ typedef struct Obj_0017C0A0 {
 
 void func_0016BED0(s32, u32, Holder *, s32, f32);
 
+void func_00179F90(Obj2F8 *arg0);
+
+void func_0017A270(Obj2F8 *arg0);
+
+void func_0017A400(Obj2F8 *arg0);
+
+void func_0017A670(Obj2F8 *arg0);
+
+void func_0017AC80(Obj2F8 *arg0);
+
+void func_0017B050(Obj2F8 *arg0);
+
+void func_0017BD40(Obj2F8 *arg0);
+
 void func_00179E20(Obj2F8 *o)
 {
     f32 zero;
@@ -399,7 +413,43 @@ void func_0017BC80(Obj2F8 *arg0)
     arg0->unk_560.w = 1.0f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00179E20", func_0017BD40);
+/* Calls the function for the state number at +0x2B0 (0 to 9) with the object;
+   any other state calls nothing. */
+void func_0017BD40(Obj2F8 *arg0)
+{
+    switch (arg0->unk_2B0) {
+    case 0:
+        func_00179E20(arg0);
+        break;
+    case 1:
+        func_00179EC0(arg0);
+        break;
+    case 2:
+        func_00179F90(arg0);
+        break;
+    case 3:
+        func_0017A270(arg0);
+        break;
+    case 4:
+        func_0017A400(arg0);
+        break;
+    case 5:
+        func_0017A5E0(arg0);
+        break;
+    case 6:
+        func_0017A670(arg0);
+        break;
+    case 7:
+        func_0017A980(arg0);
+        break;
+    case 8:
+        func_0017AC80(arg0);
+        break;
+    case 9:
+        func_0017B050(arg0);
+        break;
+    }
+}
 
 /* Subtracts the vector pairs +0x570/+0x590 and +0x560/+0x580 into one stack vector (the
    second difference overwrites the first before any use), passes it with 1/16 to

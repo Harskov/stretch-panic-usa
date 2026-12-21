@@ -11,6 +11,7 @@
 #include "vec.h"
 #include "game_00/unit_0012DF10.h"
 #include "game_01/obj_006A6B80.h"
+#include "game_00/unit_0012C810.h"
 
 extern "C" {
 
@@ -95,6 +96,21 @@ s32 func_0015B8E0(Obj1F0 *arg0, ObjCC *arg1);
 s32 func_0015B540(Obj *arg0, ObjC8 *arg1);
 
 void func_0015B500(Obj1F0 *arg0, ObjCC *arg1);
+
+struct Sub_0015B800 {
+    virtual void m0();
+    virtual void m1();
+    virtual void m2();
+    virtual void m3(Elem_006A6730 *);
+    virtual void m4();
+    virtual s32 m5(ObjCC *);
+};
+
+typedef struct Sub_0015B800_2 {
+    Vec unk_0;
+    Vec unk_10;
+    u8 pad_20[0x10];
+} Sub_0015B800_2;
 
 void *func_00159F10(Obj1F0 *o) {
     return &o->unk_10;
@@ -283,7 +299,31 @@ s32 func_0015B540(Obj *arg0, ObjC8 *arg1)
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00159F10", func_0015B620);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00159F10", func_0015B800);
+extern "C" {
+u8 func_00134520(void *, Sub_0015B800_2 *, void *);
+s32 func_0015B800(Obj1F0 *arg0, ObjCC *arg1);
+}
+
+/* Transforms the two vectors for func_00134520 only when the virtual test succeeds. */
+s32 func_0015B800(Obj1F0 *arg0, ObjCC *arg1)
+{
+    Sub_0015B800_2 pair;
+    Elem_006A6730 mat;
+    Elem_006A6730 mat2;
+
+    func_0012D430(&mat);
+    func_0012D450(&mat, arg0->unk_10.vec0.x, arg0->unk_10.vec0.y, arg0->unk_10.vec0.z);
+    func_0012C8F0(&mat, &arg0->unk_B0);
+    arg0->unk_1E0->m3(&mat);
+    if (arg0->unk_1E0->m5(arg1) != 0) {
+        arg1->unk_B0 = arg1->unk_20;
+        func_0012CA90(&mat, &mat2);
+        func_0012CA60(mat2.unk_0.v0, &arg1->unk_00, &pair.unk_0);
+        func_0012C9C0(mat.unk_0.v0, &arg1->unk_10, &pair.unk_10);
+        return func_00134520(arg0->unk_90, &pair, &arg1->unk_80);
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00159F10", func_0015B8E0);
 

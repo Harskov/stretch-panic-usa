@@ -77,6 +77,16 @@ extern char D_0069BDE0[];
 
 extern s32 D_006AF080;
 
+extern s32 D_006AF088;
+
+s32 func_00147C90(char *, s32);
+
+s32 func_00147D50(void);
+
+s32 func_00147D60(s32, void *, s32);
+
+s32 func_00147D90(s32);
+
 void func_00145A90(s32 arg0)
 {
     D_006AEE70 = arg0;
@@ -297,7 +307,71 @@ s32 func_00146060(const char *arg0, const void *arg1, s32 arg2)
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_memcard/unit_00145A90", func_00146230);
+// Runs one stage of a four-stage operation per call; D_006AEFD0 holds the stage.
+// Returns -1 while the operation is still running. Otherwise it returns the outcome
+// and sets the stage back to 0.
+s32 func_00146230(s32 arg0, s32 arg1, s32 arg2)
+{
+    s32 result;
+    s32 r;
+
+    result = -1;
+    switch (D_006AEFD0) {
+    case 0:
+        D_006AEF00 = 1;
+        r = func_00147C90((char *)arg0, arg2);
+        switch (r) {
+        case 0:
+            D_006AEFD0 = 1;
+            break;
+        case -1:
+            break;
+        default:
+            result = r;
+            break;
+        }
+        break;
+    case 1:
+        r = func_00147D50();
+        D_006AF088 = r;
+        switch (r) {
+        case 0:
+            D_006AEFD0 = 2;
+            break;
+        case -3:
+            result = 3;
+            break;
+        }
+        break;
+    case 2:
+        r = func_00147D60(D_006AF088, (void *)arg1, arg2);
+        switch (r) {
+        case 0:
+            D_006AEFD0 = 3;
+            break;
+        case -3:
+            result = 4;
+            break;
+        }
+        break;
+    case 3:
+        r = func_00147D90(D_006AF088);
+        switch (r) {
+        case 0:
+            result = 0;
+            break;
+        case -3:
+            result = 6;
+            break;
+        }
+        break;
+    }
+    if (result != -1) {
+        D_006AEFD0 = 0;
+        D_006AEF00 = 0;
+    }
+    return result;
+}
 
 s32 func_001463A0(void)
 {

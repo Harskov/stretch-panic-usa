@@ -981,13 +981,23 @@ def checked_type_names(repo):
 
 
 def attempt_homes(repo, rels):
-    """{rel: unit stem} for the files among `rels` that are a function's attempts (`wip/<fn>/…`), from the ledger's records."""
+    """{rel: unit stem} for the files among `rels` that are a function's attempts (`wip/<fn>/…`): the unit `ledger/units.json`
+    lists the function in, else the record's. An open record may carry no unit (persona-4: none does), and its attempts were
+    read with no home, so a member checked for the unit's own type was called invented (persona-4 run 2026-12-19-012 F-1)."""
     want = {}
     for rel in rels:
         parts = rel.split("/")
         if len(parts) >= 3 and parts[0] == "wip":
             want.setdefault(parts[1], []).append(rel)
     out = {}
+    try:
+        units = json.loads((Path(repo) / "ledger" / "units.json").read_text(encoding="utf-8")).get("units") or [] if want else []
+    except (OSError, ValueError, AttributeError):
+        units = []
+    for u in units:
+        for fn in (u.get("functions") or []) if isinstance(u, dict) and u.get("id") else []:
+            for rel in want.get(fn, []):
+                out.setdefault(rel, u["id"])
     p = Path(repo) / "ledger" / "functions.jsonl"
     for line in p.read_text(encoding="utf-8").splitlines() if want and p.is_file() else []:
         try:
@@ -995,7 +1005,8 @@ def attempt_homes(repo, rels):
         except ValueError:
             continue
         if r.get("name") in want and r.get("unit"):
-            out.update({rel: r["unit"] for rel in want[r["name"]]})
+            for rel in want[r["name"]]:
+                out.setdefault(rel, r["unit"])
     return out
 
 

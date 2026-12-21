@@ -39,6 +39,14 @@ extern void func_0016D9F0(Obj2F4 *o, Vec *arg1);
 
 s32 func_00172A80(s32 arg0);
 
+void func_0016BED0(s32 arg0, f32 arg1, u32 arg2, s32 arg3, s32 arg4);
+
+void func_0016D6B0(Obj168 *arg0);
+
+u8 func_00172890(s32 arg0, Vec *arg1, Vec *arg2, s32 arg3, f32 arg4, s32 *arg5, s32 *arg6, s32 arg7);
+
+void func_0016DC30(Obj168 *arg0);
+
 void func_0016D830(Obj2F4 *o, Vec *arg1)
 {
     func_0016D9F0(o, arg1);
@@ -68,7 +76,29 @@ int func_0016D900(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016D830", func_0016D910);
+/* Returns 2 when the vector test succeeds, 1 for a miss and 0 if no test ran. */
+s32 func_0016D910(Obj168 *o)
+{
+    s32 result;
+
+    result = 0;
+    if (o->unk_134 != 0) {
+        if (o->unk_164 < o->unk_134) {
+            result = 1;
+            func_0016DC30(o);
+            if (func_0012E850(&o->unk_140.vec0) == 0.0f) {
+                o->unk_140 = o->unk_10;
+            }
+            if (func_00172890(o->unk_110, &o->unk_140.vec0, &o->unk_150.vec0, o->unk_134, o->unk_138,
+                              &o->unk_16C, &o->unk_170, o->unk_13C) == 1) {
+                result = 2;
+            }
+            func_0016BED0(o->unk_134, o->unk_138, o->unk_60, o->unk_10C, 2);
+        }
+        func_0016D6B0(o);
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016D830", func_0016D9F0);
 

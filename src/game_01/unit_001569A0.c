@@ -27,7 +27,7 @@ typedef struct Slot_00157650 {
     unsigned char unk_00[0x40];
 } Slot_00157650;
 
-extern void func_00157920(Obj270 *p, s32 i);
+void func_00157920(Obj270 *p, s32 i);
 
 extern s32 D_0069C910;
 

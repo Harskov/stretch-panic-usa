@@ -7,6 +7,8 @@ void func_00172E80();
 
 void __dl__FPv(void *);
 
+extern s32 D_0020F8F0;
+
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00141210", func_00141210);
 
 f32 func_00141B10(s32 arg0)
@@ -52,7 +54,17 @@ s32 **func_00142FA0(s32 **self, s16 flags) {
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00141210", func_00143000);
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_00141210", func_00143050);
+/* Replaces the low fourteen flag bits with 0x1E00 before selecting the data block. */
+void func_00143050(void) {
+    func_00127930(D_006A6730, 0);
+    func_00127930(D_006A6730, 8);
+    func_00127930(D_006A6730, 5);
+    inline_00178990(D_006A6730, D_006A6730->flags_360 & ~0x3FFF);
+    inline_00178990(D_006A6730, D_006A6730->flags_360 | 0x1E00);
+    func_001277C0(D_006A6730, 1);
+    func_00127840(D_006A6730, 0, 2, 0, 1, 0.0f);
+    func_00125D20(D_006A6730, 0, &D_0020F8F0);
+}
 
 void func_001431E0(void) {
     func_00127BA0(D_006A6730);
