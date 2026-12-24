@@ -1051,12 +1051,19 @@ def float_bits_findings(stripped, path=""):
     return out
 
 
-def moved_record(repo, name, member=None):
+def moved_record(repo, name, member=None, alive=(), texts=None):
     """The command that checks a name again after its type moved, from the record of a namesake (`Obj_00210CB0@unit_0015B6A0.callback`
     for `Obj_00210CB0.callback`, or the reverse), or "". A record's key carries the unit while two units declare the type, so it
-    no longer fits once the type has moved to a header or its namesake has gone (fate run 2026-12-19-073 F-3). The facts are
+    no longer fits once the type has moved to a header or its namesake has gone (fate run 2026-12-19-073 F-3). A member whose type was
+    merged into one of another name has its record under a type that is gone: that record counts when a function it cites stands in
+    a file that names the kept type (`alive`: the type names declared now, `texts`: the files; fate run 2026-12-19-076 F-1). The facts are
     checked again on the tree as it is: a namesake's record alone clears nothing."""
-    want, best = name.split("@")[0] + (f".{member}" if member else ""), None
+    want, best, merged = name.split("@")[0] + (f".{member}" if member else ""), None, None
+    kept = re.compile(rf"\b{re.escape(name.split('@')[0])}\b")
+
+    def uses_kept(row):
+        fns = [c["function"] for c in row["cites"] if isinstance(c, dict) and c.get("function")]
+        return any(re.search(rf"\b{re.escape(fn)}\s*\(", text) for text in (texts or {}).values() if kept.search(text) for fn in fns)
     p = Path(repo) / "ledger" / "renames.jsonl"
     for line in p.read_text(encoding="utf-8").splitlines() if p.is_file() else []:
         try:
@@ -1064,9 +1071,15 @@ def moved_record(repo, name, member=None):
         except ValueError:
             continue
         new = str(r.get("new") or "")
-        if r.get("kind") == ("field" if member else "type") and r.get("op") in ("rename", "cite") and (r.get("check") or {}).get("ok") \
-                and r.get("cites") and re.sub(r"@\w+", "", new) == want:
+        if r.get("kind") != ("field" if member else "type") or r.get("op") not in ("rename", "cite") or not (r.get("check") or {}).get("ok") \
+                or not r.get("cites"):
+            continue
+        bare = re.sub(r"@\w+", "", new)
+        if bare == want:
             best = r
+        elif member and alive and bare.endswith(f".{member}") and bare.split(".")[0] not in alive and uses_kept(r):
+            merged = r
+    best = best or merged
     if best is None:
         return ""
     cites = " ".join("--cite '" + json.dumps(c, sort_keys=True) + "'" for c in best["cites"])
@@ -1210,7 +1223,7 @@ def invented_name_findings(repo, paths):
             out.append({"path": rel, "line": mem.get("line") or a.get("line") or 1, "rule": "invented-name", "severity": "error",
                         "source": f"{name}.{nm}: a member's name comes from the name pass; until then unk_<offset> "
                                   "(pad_<offset> for bytes no code reaches, a type letter before the offset for a union's views)"
-                                  + (moved_record(repo, tid or name, nm) if rel not in homes else "")})
+                                  + (moved_record(repo, tid or name, nm, set(bearers), items) if rel not in homes else "")})
     out.extend(inline_helper_findings(repo, {rel: items[rel] for rel in rels}))
     return out
 
