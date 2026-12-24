@@ -18,7 +18,7 @@ typedef struct Obj2F4 {
     Quad unk_230;
     Quad unk_240;
     Quad unk_250;
-    u8 unk_260[0x10];
+    Vec unk_260[1];
     Quad unk_270;
     Quad unk_280;
     u8 unk_290[0x64];
@@ -46,6 +46,8 @@ void func_0016D6B0(Obj168 *arg0);
 u8 func_00172890(s32 arg0, Vec *arg1, Vec *arg2, s32 arg3, f32 arg4, s32 *arg5, s32 *arg6, s32 arg7);
 
 void func_0016DC30(Obj168 *arg0);
+
+extern Vec *D_006AF090;
 
 void func_0016D830(Obj2F4 *o, Vec *arg1)
 {
@@ -100,9 +102,43 @@ s32 func_0016D910(Obj168 *o)
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016D830", func_0016D9F0);
+/* Subtracts arg1 from the second vector D_006AF090 points to, stores the xyz difference
+   at +0x260 and sets the fourth lane there to 1.0. */
+void func_0016D9F0(Obj2F4 *o, Vec *arg1)
+{
+    register Vec *p;
+    register Vec *a;
+    register Vec *b;
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016D830", func_0016DA20);
+    p = o->unk_260;
+    a = D_006AF090;
+    a++;
+    b = arg1;
+    asm {
+        lqc2 vf1, 0(a)
+        lqc2 vf2, 0(b)
+        vsub.xyz vf1, vf1, vf2
+        sqc2 vf1, 0(p)
+    }
+    o->unk_260[0].w = 1.0f;
+}
+
+/* Clamps the float func_0012E950 returns for +0x230 and +0x260 to [-arg1, arg1] and adds it
+   to +0x284, then updates +0x270 from +0x250 by arg2. */
+void func_0016DA20(Obj2F4 *o, register f32 arg1, f32 arg2) {
+    register f32 v;
+    register f32 lo;
+
+    v = func_0012E950(&o->unk_230.vec0, o->unk_260);
+    lo = -arg1;
+    asm {
+        min.s v, arg1, v
+        nop
+        max.s v, lo, v
+    }
+    o->unk_280.vec0.y += v;
+    func_0012E9A0(&o->unk_270.vec0, &o->unk_250.vec0, &o->unk_270.vec0, arg2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016D830", func_0016DAA0);
 

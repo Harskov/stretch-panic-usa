@@ -79,6 +79,10 @@ s32 func_001463A0(void);
 
 s32 func_001463B0(void);
 
+s32 sceMcSync(s32 mode, volatile s32 *cmd, volatile s32 *result);
+
+void func_00147BE0(void);
+
 /* The memory-card format step (it prints "[FORMAT]" when it issues sceMcFormat
    and "[FORMAT END]" once both state words read 0x10); the negative returns are
    status codes whose meaning is not yet known. */
@@ -297,7 +301,36 @@ s32 func_00146B90(const char *arg0)
 
 INCLUDE_ASM("asm/nonmatchings/game_memcard/unit_001463F0", func_00146C60);
 
-INCLUDE_ASM("asm/nonmatchings/game_memcard/unit_001463F0", func_00146D00);
+/* Checks the memory card library without waiting; when an operation has finished,
+   sets the state word to 3, keeps the command and result, and calls func_00147BE0. */
+void func_00146D00(void)
+{
+    // !FAKE: plain s32 locals and s32 * parameters are expected; volatile makes both be read before 3 is stored and keeps them out of the branch delay slot
+    volatile s32 cmd;
+    volatile s32 result;
+    s32 sync;
+
+    sync = sceMcSync(1, &cmd, &result);
+    D_006AEF18 = sync;
+    switch (sync) {
+    case 1: {
+        s32 doneResult;
+        s32 doneCmd;
+
+        doneCmd = cmd;
+        doneResult = result;
+        D_006AEEF8 = 3;
+        D_006AEF20 = doneCmd;
+        D_006AEF28 = doneResult;
+        func_00147BE0();
+        break;
+    }
+    case -1:
+        break;
+    case 0:
+        break;
+    }
+}
 
 /* Probably a state step: state 1 latches three words and derives two flags from them
    before calling on; state -1 records the value 3. */

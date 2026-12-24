@@ -108,6 +108,25 @@ extern Handler_00130520 D_001A0AF0[];
 
 extern "C" void func_00130520(Obj_0012FF90 *arg0, Obj_00130520 *arg1);
 
+typedef struct Elem_001302D0 {
+    /* 0x00 */ Quad unk_0;
+    /* 0x10 */ Vec unk_10;
+    /* 0x20 */ Vec unk_20;
+    /* 0x30 */ Vec unk_30;
+} Elem_001302D0;
+
+typedef struct Sub_001302D0 {
+    /* 0x00 */ s32 unk_0;
+    /* 0x04 */ Elem_001302D0 *unk_4;
+} Sub_001302D0;
+
+typedef struct Obj_001302D0 {
+    u8 pad_0[8];
+    /* 0x08 */ Sub_001302D0 *unk_8;
+} Obj_001302D0;
+
+extern "C" s32 func_001302D0(Obj_001302D0 *arg0, Vec *arg1, Vec *arg2, Quad *arg3);
+
 void func_00130150(Obj_0012FF90 *arg0, Obj_00130150 *arg1)
 {
     s32 kind;
@@ -139,7 +158,120 @@ s32 func_00130230(Obj_00130230 *arg0, Vec *arg1)
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_00130150", func_001302D0);
+/* Looks for the first triangle that the segment from arg1 along arg2 crosses from the front,
+   copies its plane to arg3 and returns 1; returns 0 when there is none. The segment and plane
+   reading is probable: it rests on the divide and on the three edge tests below. */
+s32 func_001302D0(Obj_001302D0 *arg0, Vec *arg1, Vec *arg2, Quad *arg3)
+{
+    Vec dir;
+    Vec edge;
+    Vec side;
+    Vec hit;
+    Sub_001302D0 *list;
+    Elem_001302D0 *elem;
+    Elem_001302D0 *end;
+    f32 limit;
+    f32 slope;
+    f32 dist;
+    register Vec *pEdge;
+    register Vec *pFrom;
+    register Vec *pTo;
+    register Vec *pSide;
+    register Vec *pHit;
+
+    limit = func_0012E8E0(arg2, &dir);
+    list = arg0->unk_8;
+    elem = list->unk_4;
+    end = elem + list->unk_0;
+    for (; elem != end; elem++) {
+        slope = func_0012E950(&dir, &elem->unk_0.vec0);
+        if (slope < 0.0f) {
+            dist = -func_0012E970(arg1, &elem->unk_0.vec0) / slope;
+            if (!(dist < 0.0f) && dist <= limit) {
+                func_0012E9A0(arg1, &dir, &hit, dist);
+
+                /* side = (corner 2 - corner 1) x (hit - corner 1) */
+                pTo = &elem->unk_20;
+                pFrom = &elem->unk_10;
+                pEdge = &edge;
+                asm {
+                    lqc2 vf1, 0(pTo)
+                    lqc2 vf2, 0(pFrom)
+                    vsub.xyz vf1, vf1, vf2
+                    sqc2 vf1, 0(pEdge)
+                }
+                pHit = &hit;
+                pSide = &side;
+                asm {
+                    lqc2 vf1, 0(pHit)
+                    lqc2 vf2, 0(pFrom)
+                    vsub.xyz vf1, vf1, vf2
+                    sqc2 vf1, 0(pSide)
+                    lqc2 vf1, 0(pEdge)
+                    lqc2 vf2, 0(pSide)
+                    vopmula.xyz ACC, vf1, vf2
+                    vopmsub.xyz vf3, vf2, vf1
+                    sqc2 vf3, 0(pSide)
+                }
+                if (!(func_0012E950(pSide, &elem->unk_0.vec0) < 0.0f)) {
+                    /* side = (corner 3 - corner 2) x (hit - corner 2) */
+                    pTo = &elem->unk_30;
+                    pFrom = &elem->unk_20;
+                    pEdge = &edge;
+                    asm {
+                        lqc2 vf1, 0(pTo)
+                        lqc2 vf2, 0(pFrom)
+                        vsub.xyz vf1, vf1, vf2
+                        sqc2 vf1, 0(pEdge)
+                    }
+                    pHit = &hit;
+                    pSide = &side;
+                    asm {
+                        lqc2 vf1, 0(pHit)
+                        lqc2 vf2, 0(pFrom)
+                        vsub.xyz vf1, vf1, vf2
+                        sqc2 vf1, 0(pSide)
+                        lqc2 vf1, 0(pEdge)
+                        lqc2 vf2, 0(pSide)
+                        vopmula.xyz ACC, vf1, vf2
+                        vopmsub.xyz vf3, vf2, vf1
+                        sqc2 vf3, 0(pSide)
+                    }
+                    if (!(func_0012E950(pSide, &elem->unk_0.vec0) < 0.0f)) {
+                        /* side = (corner 1 - corner 3) x (hit - corner 3) */
+                        pTo = &elem->unk_10;
+                        pFrom = &elem->unk_30;
+                        pEdge = &edge;
+                        asm {
+                            lqc2 vf1, 0(pTo)
+                            lqc2 vf2, 0(pFrom)
+                            vsub.xyz vf1, vf1, vf2
+                            sqc2 vf1, 0(pEdge)
+                        }
+                        pHit = &hit;
+                        pSide = &side;
+                        asm {
+                            lqc2 vf1, 0(pHit)
+                            lqc2 vf2, 0(pFrom)
+                            vsub.xyz vf1, vf1, vf2
+                            sqc2 vf1, 0(pSide)
+                            lqc2 vf1, 0(pEdge)
+                            lqc2 vf2, 0(pSide)
+                            vopmula.xyz ACC, vf1, vf2
+                            vopmsub.xyz vf3, vf2, vf1
+                            sqc2 vf3, 0(pSide)
+                        }
+                        if (!(func_0012E950(pSide, &elem->unk_0.vec0) < 0.0f)) {
+                            arg3->unk_0 = elem->unk_0.unk_0;
+                            return 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
 
 void func_00130520(Obj_0012FF90 *arg0, Obj_00130520 *arg1)
 {

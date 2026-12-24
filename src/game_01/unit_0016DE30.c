@@ -14,6 +14,8 @@ void func_0012EA20(Vec *, f32, f32);
 
 f32 func_0012E920(Vec *a);
 
+void func_0012DD20(Elem_006A6730 *arg0, Vec *arg1);
+
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016DE30", func_0016DE30);
 
 /* scales +0x2D0 by minus the float func_0012E920 returns for it, takes the outer
@@ -139,7 +141,38 @@ void func_0016E270(Obj2F8 *arg0, f32 scale, f32 arg2)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016DE30", func_0016E2D0);
+// Scales the vector at +0x280 by scale, updates the vector at +0x40 with it and then with the block
+// at +0x1E0, and adds the vector at +0x40 to the one at +0x20.
+void func_0016E2D0(Obj2F8 *arg0, f32 scale, f32 arg2)
+{
+    {
+        register Vec *a = &arg0->unk_280;
+        register f32 s = scale;
+
+        asm {
+            mfc1 v0, s
+            lqc2 vf1, 0(a)
+            qmtc2.ni v0, vf2
+            vmulx.xyz vf1, vf1, vf2x
+            sqc2 vf1, 0(a)
+        }
+    }
+    func_0012E9A0(&arg0->unk_280, &arg0->unk_40, &arg0->unk_40, arg2);
+    func_0012DD20(&arg0->unk_1E0, &arg0->unk_40);
+    {
+        register Vec *e;
+        register Vec *d;
+
+        d = &arg0->unk_20;
+        e = &arg0->unk_40;
+        asm {
+            lqc2 vf1, 0(d)
+            lqc2 vf2, 0(e)
+            vadd.xyz vf1, vf1, vf2
+            sqc2 vf1, 0(d)
+        }
+    }
+}
 
 void func_0016E340(Obj2F8 *arg0)
 {

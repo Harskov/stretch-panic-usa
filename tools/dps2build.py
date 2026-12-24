@@ -28,6 +28,11 @@ What it knows, each learned the hard way (the maintainer's K1/K2):
     function and transplants the assembled function back (github.com/mkst/mwccgap)
   * the check compares the LOADED IMAGE (every PT_LOAD segment's file bytes at its
     address), not the ELF container, whose section headers and .comment differ
+  * a game built with ee-gcc (GCC 2.9x for the Emotion Engine; the compiler id starts with
+    `ee-gcc`) has the same graph with another compile line: ee_gcc_prefix(), and for a C
+    file carrying INCLUDE_ASM the file `eeunit` writes, where each such line is a file-scope
+    asm statement that ee-gcc's own assembler reads. mwccgap patches CodeWarrior objects and
+    takes no part in it
 """
 
 import hashlib
@@ -298,6 +303,467 @@ def mwccgap_command(*, python, mwccgap, wibo, mwcc, as_path, as_flags, cflags):
             f"--macro-inc-path=include/macro.inc $in $out {cflags} -nostdinc -stderr -i include < /dev/null")
 
 
+# ----------------------------------------------------------------------------- ee-gcc
+
+EE_GCC_ENV = "env -i PATH=/usr/bin:/bin"
+
+
+def is_ee_gcc(compiler_id):
+    """Whether a compiler id names a build of ee-gcc (the other family is Metrowerks')."""
+    return str(compiler_id or "").startswith("ee-gcc")
+
+
+def ee_gcc_cpp_flags(flags):
+    """What a C++ source adds to ee-gcc's flags: the language, since the driver knows no `.cp`, and no exception regions,
+    unless the pinned flags ask for them. g++ 2.9x writes a .gcc_except_table entry for every function that has a local with a
+    destructor; a game whose table covers the library's functions alone was built without them."""
+    return ["-x", "c++"] + ([] if "-fexceptions" in shlex.split(flags or "") else ["-fno-exceptions"])
+
+
+def ee_gcc_prefix(exe, flags, wibo=None):
+    """The compile command up to the source. A Windows build (`.exe`) runs under wibo, a Linux build as it is; the environment
+    is empty but for PATH, so that no GCC_EXEC_PREFIX or language setting of the caller reaches the compiler."""
+    run = f"{shlex.quote(str(wibo))} " if str(exe).lower().endswith(".exe") else ""
+    return f"{EE_GCC_ENV} {run}{shlex.quote(str(exe))} -c {flags} -nostdinc -I include"
+
+
+def elf_sections(path):
+    """{section name: (address, size)} of an executable's section headers, and its $gp from .reginfo (None without one)."""
+    b = Path(path).read_bytes()
+    shoff, = struct.unpack_from("<I", b, 32)
+    shentsize, shnum, shstr = struct.unpack_from("<HHH", b, 46)
+    out, gp = {}, None
+    secs = [struct.unpack_from("<10I", b, shoff + i * shentsize) for i in range(shnum)] if shoff else []
+    for s in secs:
+        at = secs[shstr][4] + s[0]
+        name = b[at:b.index(b"\0", at)].decode("ascii", "replace")
+        if name and name not in out:
+            out[name] = (s[3], s[5])
+        if name == ".reginfo" and s[5] >= 24:
+            gp, = struct.unpack_from("<I", b, s[4] + 20)
+    return out, gp
+
+
+class Original:
+    """The original executable as the ee-gcc build reads it: words of the image, $gp, and the .lit4 pool."""
+
+    def __init__(self, path):
+        self.segs = load_segments(path)
+        self.sections, self.gp = elf_sections(path)
+        lo, size = self.sections.get(".lit4", (0, 0))
+        self.lit4 = (lo, lo + size)
+        self.names = {}             # address -> name, of the symbols the target names itself (pooled_literals)
+
+    def read(self, addr, n):
+        for v, d, _m in self.segs:
+            if v <= addr and addr + n <= v + len(d):
+                return d[addr - v:addr - v + n]
+        return None
+
+    def literal(self, word):
+        """The .lit4 address an instruction word loads through $gp (`lwc1 $f, off($gp)`), or None."""
+        if self.gp is None or word >> 26 != 0x31 or (word >> 21) & 31 != 28:
+            return None
+        a = self.gp + ((word & 0xFFFF) ^ 0x8000) - 0x8000
+        return a if self.lit4[0] <= a < self.lit4[1] else None
+
+    def literal_span(self, start, end):
+        """(first, end) of the .lit4 entries the code in [start, end) loads, or None. ee-gcc's assembler gives every `li.s`
+        an entry of its own, in instruction order, and merges none, so the entries of consecutive functions are consecutive
+        (Snowboard Heaven: 1,031 loads, 1,031 entries, in one order). BuildError when they are not."""
+        code = self.read(start, end - start) or b""
+        got = [a for (w,) in struct.iter_unpack("<I", code[:len(code) // 4 * 4]) for a in [self.literal(w)] if a is not None]
+        if not got:
+            return None
+        if any(b != a + 4 for a, b in zip(got, got[1:])):
+            raise BuildError(f"the .lit4 entries of 0x{start:08X}-0x{end:08X} are not one run in instruction order: "
+                             f"{', '.join(f'0x{a:08X}' for a in got[:6])}")
+        return got[0], got[-1] + 4
+
+
+EE_ASM_LINE = re.compile(r"^\s*/\* [0-9A-Fa-f]+ ([0-9A-Fa-f]{8}) ([0-9A-Fa-f]{8}) \*/\s+(\S+)[ \t]*(.*?)\s*$")
+EE_OPERAND = re.compile(r"%(hi|lo|gp_rel)\(([^()]+)\)")
+EE_SKIP = re.compile(r"^\s*(?:$|/\*.*\*/\s*$|#|\.set\b|\.section\b|\.include\b|\.type\b|\.size\b|\.align\b|nonmatching\b|endlabel\b|jlabel\b|glabel\b|\.L\w+:\s*$)")
+EE_LABEL = re.compile(r"^\s*(?:alabel|ehlabel)\s+\"?([^\s\",]+)")
+
+
+def ee_asm_statement(name, text, original):
+    """splat's assembly of one function as a file-scope asm statement for ee-gcc's own assembler (GNU as 2.9), on one line.
+
+    That assembler knows neither the register names nor `%gp_rel` of splat's listing, and some of the R5900's instructions by
+    other names. So an instruction that carries no symbol goes in as its word, and one that does is written out with numbered
+    registers: `%hi`/`%lo` as they are, a call by its name, a $gp-relative operand as the bare symbol declared small
+    (`.extern sym, 4`), which the assembler itself turns into R_MIPS_GPREL16. A load from .lit4 is written `li.s $f, value`,
+    the form the compiler gave the assembler: it puts the value in the unit's own .lit4, in instruction order, so the pool of a
+    unit is whole whichever of its functions are still assembly. Branches stay inside the function and are words."""
+    out, first, externs = [], None, []
+    for ln in text.splitlines():
+        m = EE_ASM_LINE.match(ln)
+        if not m:
+            lab = EE_LABEL.match(ln)
+            if ln.split()[:2] == ["endlabel", name]:
+                out.append(f".end {name}")     # here, so that the symbol's size leaves out the padding the split lists after it
+            elif lab:
+                out += [f".globl {lab.group(1)}", f"{lab.group(1)}:"]
+            elif not EE_SKIP.match(ln):
+                raise BuildError(f"{name}: a line ee-gcc's assembler is not given: {ln.strip()[:80]}")
+            continue
+        addr, word, op, rest = int(m.group(1), 16), int.from_bytes(bytes.fromhex(m.group(2)), "little"), m.group(3), m.group(4)
+        first = addr if first is None else first
+        rs, rt = (word >> 21) & 31, (word >> 16) & 31
+        rel = EE_OPERAND.search(rest)
+        lit = original.literal(word)
+        if lit is not None:
+            value, = struct.unpack("<f", original.read(lit, 4))
+            out.append(f"li.s $f{rt},{value:.17g}")
+        elif rel:
+            kind, sym = rel.group(1), rel.group(2).replace(" ", "")
+            reg = {"lwc1": "$f", "swc1": "$f", "lqc2": "$vf", "sqc2": "$vf"}.get(op, "$") + str(rt)
+            if kind == "hi":
+                out.append(f"lui {reg},%hi({sym})")
+            elif kind == "lo":
+                out.append(f"{op} {reg},%lo({sym})(${rs})" if "(" in rest[rel.end():] else f"{op} {reg},${rs},%lo({sym})")
+            else:
+                base = re.split(r"[+-]", sym, maxsplit=1)[0]
+                if base not in externs:
+                    externs.append(base)
+                out.append(f"{'la' if op == 'addiu' else op} {reg},{sym}")
+        elif op in ("jal", "j") and not rest.startswith((".L", "0x")):
+            out.append(f"{op} {rest}")
+        elif op == ".word" and re.match(r"[A-Za-z_]", rest):
+            out.append(f".word {rest}")
+        else:
+            out.append(f".word 0x{word:08X}")
+    if first is None:
+        raise BuildError(f"{name}: no instruction in its assembly")
+    lines = [".section .text", f".align {3 if first % 8 == 0 else 2}", f".globl {name}", f".ent {name}", f"{name}:", ".set noreorder", ".set noat",
+             *out, *([] if f".end {name}" in out else [f".end {name}"]), ".set at", ".set reorder", *(f".extern {s}, 4" for s in externs), ".previous"]
+    return '__asm__("' + "\\n".join(x.replace("\\", "\\\\").replace('"', '\\"') for x in lines) + '");'
+
+
+def ee_unit_source(root, text, original):
+    """A C or C++ unit with every INCLUDE_ASM line replaced by its function's asm statement (ee_asm_statement); the line numbers stay."""
+    root = Path(root)
+
+    def one(m):
+        p = root / m.group(1) / f"{m.group(2)}.s"
+        if not p.is_file():
+            raise BuildError(f"{p.relative_to(root)} is not on disk: split the executable first")
+        return ee_asm_statement(m.group(2), p.read_text(encoding="utf-8", errors="replace"), original)
+    if re.search(r"^\s*INCLUDE_RODATA\s*\(", text, re.M):
+        raise BuildError("INCLUDE_RODATA is not built for ee-gcc: a function's constants stay in the data assembly")
+    return re.sub(r'^[ \t]*INCLUDE_ASM\s*\(\s*"([^"]+)"\s*,\s*([A-Za-z_]\w*)\s*\)\s*;?[ \t]*$', one, text, flags=re.M)
+
+
+class Obj:
+    """A relocatable ELF32 little-endian object, read for its functions, their relocations and its data."""
+
+    def __init__(self, data):
+        self.b = bytes(data)
+        b = self.b
+        self.shoff, = struct.unpack_from("<I", b, 32)
+        shentsize, shnum, shstr = struct.unpack_from("<HHH", b, 46)
+        self.secs = [list(struct.unpack_from("<10I", b, self.shoff + i * shentsize)) for i in range(shnum)]
+        self.names = [self._str(self.secs[shstr][4] + s[0]) for s in self.secs]
+        self.gp0, self.syms, self.symtab = 0, [], None
+        for i, s in enumerate(self.secs):
+            if self.names[i] == ".reginfo" and s[5] >= 24:
+                self.gp0, = struct.unpack_from("<i", b, s[4] + 20)
+            if s[1] == 2:
+                self.symtab = i
+                stro = self.secs[s[6]][4]
+                for off in range(s[4], s[4] + s[5], 16):
+                    st_name, value, size, info, other, shndx = struct.unpack_from("<IIIBBH", b, off)
+                    self.syms.append({"name": self._str(stro + st_name), "value": value, "size": size, "type": info & 15,
+                                      "bind": info >> 4, "sec": shndx if 0 < shndx < shnum else None})
+
+    def _str(self, at):
+        return self.b[at:self.b.index(b"\0", at)].decode("utf-8", "replace")
+
+    def function(self, name):
+        return next((s for s in self.syms if s["name"] == name and s["type"] == 2 and s["sec"] is not None), None)
+
+    def relocs(self, sec):
+        """[(file offset of the entry, offset in the section, type, symbol index)] of a section, in entry order."""
+        out = []
+        for s in self.secs:
+            if s[1] == 9 and s[7] == sec:
+                for at in range(s[4], s[4] + s[5], 8):
+                    off, info = struct.unpack_from("<II", self.b, at)
+                    out.append((at, off, info & 255, info >> 8))
+        return out
+
+    def word(self, sec, off):
+        return struct.unpack_from("<I", self.b, self.secs[sec][4] + off)[0]
+
+    def targets(self, sec):
+        """[(entry offset, offset, type, symbol index, addend)]: an entry's symbol and the addend its instruction (or word) holds,
+        the two halves of an address joined. A $gp-relative field counts from the object's own $gp value when the symbol is local."""
+        rows, hi = self.relocs(sec), {}
+        for k, (_at, off, typ, sym) in enumerate(rows):
+            if typ == 6:
+                hi.setdefault(sym, []).append(k)
+        out = [None] * len(rows)
+        for k, (at, off, typ, sym) in enumerate(rows):
+            w = self.word(sec, off)
+            lo = ((w & 0xFFFF) ^ 0x8000) - 0x8000
+            add = 0
+            if typ == 5:
+                nxt = next((r for r in rows[k + 1:] if r[2] == 6 and r[3] == sym), None)
+                low = self.word(sec, nxt[1]) & 0xFFFF if nxt else 0
+                add = ((w & 0xFFFF) << 16) + ((low ^ 0x8000) - 0x8000)
+            elif typ == 6:
+                prev = next((r for r in reversed(rows[:k]) if r[2] == 5 and r[3] == sym), None)
+                add = (((self.word(sec, prev[1]) & 0xFFFF) << 16) if prev else 0) + lo
+            elif typ in (7, 8):
+                add = lo + (self.gp0 if self.syms[sym]["bind"] == 0 else 0)
+            elif typ == 4:
+                add = (w & 0x3FFFFFF) << 2
+            elif typ == 2:
+                add = w
+            out[k] = (at, off, typ, sym, add & 0xFFFFFFFF if typ in (2, 5, 6) else add)
+        return out
+
+
+def settle_symbols(data):
+    """An object of ee-gcc's assembler with its symbol table in the order the ELF format asks for: that assembler counts its section
+    symbols alone in sh_info and puts further local ones (`gcc2_compiled.`) behind them, and today's ld refuses the object
+    ("local symbol at index 6 (>= sh_info of 6)"). The local symbols go first, sh_info counts them, the relocations follow.
+    A load from .lit4 is written as the $gp-relative load it is (R_MIPS_LITERAL as R_MIPS_GPREL16): that ld reads the first kind's
+    offset from the object's $gp, -0x4000, as 0xC000 and calls it out of range."""
+    o = Obj(data)
+    b = bytearray(o.b)
+    at, size = o.secs[o.symtab][4], o.secs[o.symtab][5]
+    order = sorted(range(len(o.syms)), key=lambda i: o.syms[i]["bind"] != 0)
+    b[at:at + size] = b"".join(o.b[at + 16 * i:at + 16 * i + 16] for i in order)
+    struct.pack_into("<I", b, o.shoff + 40 * o.symtab + 28, sum(1 for s in o.syms if s["bind"] == 0))
+    new = {old: i for i, old in enumerate(order)}
+    for sec in range(len(o.secs)):
+        for entry, _off, typ, sym in o.relocs(sec):
+            struct.pack_into("<I", b, entry + 4, new[sym] << 8 | (7 if typ == 8 else typ))
+    return bytes(b)
+
+
+ADDRESS_NAME = re.compile(r"^(?:D|func|jtbl|ehtbl|\.L|L)_?([0-9A-Fa-f]{8})$")
+
+
+def name_local_data(obj, target, name, read, addr_of=None):
+    """(the compiled object's bytes with function `name`'s references to its own literals, strings and tables written as the
+    target writes them, {placed: {section: address}, spans: {section: (address, end)}, unresolved: [text]}).
+
+    ee-gcc refers to what a function brings along (a float in .lit4, a string or a jump table in .rodata) by section and offset;
+    the split names the same bytes by address. The two are one reference only when the bytes are the same: each such relocation
+    is compared with the original image at the address the target's relocation at that place names, over the length of the item,
+    and takes the target's symbol, type and field when they are equal. One that is not equal, or has no counterpart, stays as it
+    is and is listed: the function is then not a match, whatever its instructions say. `read(addr, n)` gives the image's bytes,
+    `addr_of(symbol)` an address for a symbol whose name does not carry one. `placed` is where a section of the object lies as a
+    whole, absent when its items lie at several distances (a string an earlier function of the original's file already held);
+    `spans` is the range its items take in the image."""
+    o, t = Obj(obj), Obj(target)
+    fo, ft = o.function(name), t.function(name)
+    facts = {"placed": {}, "spans": {}, "unresolved": []}
+    if fo is None or ft is None:
+        return o.b, facts
+
+    def address(sym):
+        m = ADDRESS_NAME.match(sym)
+        return (addr_of(sym) if addr_of else None) or (int(m.group(1), 16) if m else None)
+
+    refs = {}                                   # section -> the offsets anything in the object refers to: where its items begin
+    for i, s in enumerate(o.secs):
+        for _at, _off, _typ, sym, add in (o.targets(i) if s[1] == 1 else []):
+            y = o.syms[sym]
+            if y["sec"] is not None:
+                refs.setdefault(y["sec"], set()).add(y["value"] + add if y["type"] == 3 or y["bind"] == 0 else y["value"])
+    in_fn = lambda f, off: f["value"] <= off < f["value"] + f["size"]           # noqa: E731
+    theirs = {}                                 # offset -> (type, symbol, addend, whether the target object holds the data itself)
+    for _at, off, typ, sym, add in t.targets(ft["sec"]):
+        if in_fn(ft, off):
+            y, held = t.syms[sym], t.syms[sym]["sec"] is not None and t.syms[sym]["sec"] != ft["sec"]
+            if held and y["type"] == 3:         # a table cut into the target's own .rodata is referred to by section there too
+                y = next((s for s in t.syms if s["sec"] == y["sec"] and s["type"] != 3 and s["value"] == add), y)
+                add -= y["value"]
+            theirs[off - ft["value"]] = (typ, y["name"], add, held)
+    b, added, places = bytearray(o.b), {}, {}
+
+    def same(sec, off, addr):
+        """The length of the item at `off` of a section when it holds what the image holds at addr, else None; a word that points
+        into the object's code (a jump table's) is compared as the address it will have."""
+        nm = o.names[sec]
+        size = o.secs[sec][5]
+        end = off + 4 if nm == ".lit4" else min([r for r in refs.get(sec, ()) if r > off] + [size])
+        if o.secs[sec][1] == 8:
+            return end - off                     # .sbss, .bss: nothing to compare but the place
+        mine = bytearray(o.b[o.secs[sec][4] + off:o.secs[sec][4] + end])
+        for _at, roff, typ, sym, add in o.targets(sec):
+            if off <= roff < end and typ == 2:
+                y = o.syms[sym]
+                base = address(y["name"]) if y["type"] != 3 else None
+                if y["sec"] is not None and o.names[y["sec"]] == ".text":
+                    f = next((f for f in o.syms if f["type"] == 2 and f["sec"] == y["sec"] and in_fn(f, y["value"] + add)), None)
+                    fa = address(f["name"]) if f else None
+                    base = None if fa is None else fa + y["value"] - f["value"]
+                if base is None:
+                    return None
+                struct.pack_into("<I", mine, roff - off, (base + add) & 0xFFFFFFFF)
+        img = read(addr, len(mine))
+        if img is None:
+            return None
+        n = len(bytes(mine).rstrip(b"\0"))        # the padding behind the item is the next item's alignment, not its bytes
+        return len(mine) if bytes(mine) == img else max(n, 1) if len(mine) - n < 8 and mine[:n] == img[:n] and (
+            n == len(mine) or img[n] == 0) else None
+
+    for at, off, typ, sym, add in o.targets(fo["sec"]):
+        y = o.syms[sym]
+        if not in_fn(fo, off) or y["sec"] is None or (y["bind"] != 0 and y["type"] != 3):
+            continue
+        k = off - fo["value"]
+        where = y["value"] + add
+        if y["sec"] == fo["sec"]:
+            f = next((f for f in o.syms if f["type"] == 2 and f["sec"] == y["sec"] and f["value"] == where), None)
+            if f is None:
+                facts["unresolved"].append(f"+0x{k:X}: a code address inside the object")
+                continue
+            new, field = (f["name"], None), 0
+        else:
+            hit = theirs.get(k)
+            addr = address(hit[1]) if hit else None
+            size = same(y["sec"], where, addr + hit[2]) if addr is not None and (hit[0] == typ or {hit[0], typ} <= {7, 8}) else None
+            if size is None:
+                facts["unresolved"].append(f"+0x{k:X}: {o.names[y['sec']]}+0x{where:X} is not what the target reads"
+                                           + (f" at {hit[1]}" if hit else " there"))
+                continue
+            sec, a = o.names[y["sec"]], addr + hit[2]
+            places.setdefault(sec, set()).add(a - where)
+            lo, hi = facts["spans"].get(sec, (a, a + size))
+            facts["spans"][sec] = (min(lo, a), max(hi, a + size))
+            # data the target object holds stays data of this object, under the target's name for it
+            new = (hit[1], (y["sec"], where - hit[2]) if hit[3] else None)
+            field = struct.unpack_from("<I", t.b, t.secs[ft["sec"]][4] + ft["value"] + k)[0] & 0xFFFF
+        idx = added.setdefault(new, len(o.syms) + len(added))
+        struct.pack_into("<I", b, at + 4, idx << 8 | (7 if typ == 8 else typ))
+        pos = o.secs[fo["sec"]][4] + off
+        w, = struct.unpack_from("<I", b, pos)
+        struct.pack_into("<I", b, pos, (w & 0xFC000000) if typ == 4 else (w & 0xFFFF0000) | field)
+    facts["placed"] = {sec: next(iter(v)) for sec, v in places.items() if len(v) == 1}
+    if added:
+        # the symbols go behind the table's last (they are global), the grown table and its strings to the end of the file
+        sy = o.secs[o.symtab]
+        st = o.secs[sy[6]]
+        strs, syms = bytearray(o.b[st[4]:st[4] + st[5]]), bytearray(o.b[sy[4]:sy[4] + sy[5]])
+        for nm, at in added:
+            syms += struct.pack("<IIIBBH", len(strs), at[1] if at else 0, 0, 1 << 4 | (1 if at else 0), 0, at[0] if at else 0)
+            strs += nm.encode() + b"\0"
+        for i, blob in ((o.symtab, syms), (sy[6], strs)):
+            b += b"\0" * (-len(b) % 4)
+            struct.pack_into("<II", b, o.shoff + 40 * i + 16, len(b), len(blob))
+            b += blob
+    return bytes(b), facts
+
+
+POOLS = (".lit4", ".lit8", ".sdata")        # where CodeWarrior's builds put a constant that they load through $gp
+
+
+def pooled_literals(data, original, addr_of=None):
+    """(a CodeWarrior object whose literals are the original image's, [text of each one that is not]).
+
+    CodeWarrior writes a constant it loads through $gp (`lwc1 $f, %gp_rel(@12)($gp)`) into the object's own .lit4, .lit8 or .sdata,
+    and its linker kept one copy of each value for the whole program: the copy lies in the original's small data, which the split
+    holds under a name by address. So the load of a function `name` is read in the original too: when it is the same instruction, and the image
+    holds the literal's bytes where it points, the load takes a weak absolute symbol of that address, under the split's name.
+    An object whose every use of such a section is such a load brings none of its own to the link; any other object is left as it is.
+    `addr_of(symbol)` gives the address of a symbol whose name does not carry one, or carries another release's."""
+    o = Obj(data)
+    small = {i for i, n in enumerate(o.names) if n in POOLS and o.secs[i][5]}
+    if not small or original.gp is None:
+        return o.b, []
+
+    def address(name):
+        m = ADDRESS_NAME.match(name)
+        return (addr_of(name) if addr_of else None) or (int(m.group(1), 16) if m else None)
+
+    # a named object there (a small variable the file defines) is not a literal: such a file is not touched
+    if any(y["sec"] in small and y["type"] != 3 and not re.fullmatch(r"@\d+", y["name"]) for y in o.syms):
+        return o.b, []
+    moves, wrong = [], []
+    for i, s in enumerate(o.secs):
+        for at, off, typ, sym, add in (o.targets(i) if s[1] == 1 else []):
+            y = o.syms[sym]
+            if y["sec"] not in small:
+                continue
+            f = next((f for f in o.syms if f["type"] == 2 and f["sec"] == i and f["value"] <= off < f["value"] + f["size"]), None)
+            start = address(f["name"]) if f else None
+            where, size = y["value"] + add, y["size"] if y["type"] != 3 and not add else 4
+            mine = o.b[o.secs[y["sec"]][4] + where:o.secs[y["sec"]][4] + where + size]
+            here = original.read(start + off - f["value"], 4) if start else None
+            word, theirs = o.word(i, off), struct.unpack("<I", here)[0] if here else None
+            to = original.gp + ((theirs & 0xFFFF) ^ 0x8000) - 0x8000 if theirs is not None else None
+            if typ not in (7, 8) or theirs is None or (word ^ theirs) >> 16 or original.read(to, len(mine)) != mine:
+                wrong.append(f"{f['name'] if f else o.names[i]}+0x{off - (f['value'] if f else 0):X}: the literal {mine.hex()} is not what the "
+                             "original loads there")
+                continue
+            moves.append((at, i, off, to))
+    if wrong or not moves:
+        return o.b, wrong
+    b = bytearray(o.b)
+    named = {}
+    for name in [y["name"] for y in o.syms if y["bind"] != 0 and y["sec"] is None and y["name"]]:
+        named.setdefault(address(name), name)                  # a name the object itself uses for the address
+    tab, strs = o.secs[o.symtab], o.secs[o.secs[o.symtab][6]]
+    syms, names, new = bytearray(o.b[tab[4]:tab[4] + tab[5]]), bytearray(o.b[strs[4]:strs[4] + strs[5]]), {}
+    for at, sec, off, to in moves:
+        if to not in new:
+            label = (original.names.get(to) if original.names else None) or named.get(to) or f"D_{to:08X}"
+            new[to] = len(syms) // 16
+            syms += struct.pack("<IIIBBH", len(names), to, 0, 2 << 4, 0, 0xFFF1)
+            names += label.encode() + b"\0"
+        struct.pack_into("<I", b, at + 4, new[to] << 8 | 7)
+        struct.pack_into("<H", b, o.secs[sec][4] + off, 0)
+    for i, y in enumerate(o.syms):
+        if y["sec"] in small:
+            struct.pack_into("<II", syms, 16 * i + 4, 0, 0)     # the emptied section's own symbols
+    for idx, body in ((o.symtab, syms), (tab[6], names)):
+        b += b"\0" * (-len(b) % 16)
+        struct.pack_into("<I", b, o.shoff + 40 * idx + 16, len(b))
+        struct.pack_into("<I", b, o.shoff + 40 * idx + 20, len(body))
+        b += body
+    for i in small:
+        struct.pack_into("<I", b, o.shoff + 40 * i + 20, 0)
+    return bytes(b), []
+
+
+def symbol_addresses(text):
+    """{name: address} of a splat symbol_addrs.txt."""
+    return {m.group(1): int(m.group(2), 16) for m in re.finditer(r"^\s*([\w.$]+)\s*=\s*(0x[0-9A-Fa-f]+)\s*;", text, re.M)}
+
+
+def name_literals(path, original, symbols=None):
+    """An object file of CodeWarrior with its pooled constants named (pooled_literals), rewritten only when it has some; `original`
+    is an Original or a path, `symbols` {name: address} or a symbol_addrs.txt. [text of each constant that is not the original's]."""
+    data = Path(path).read_bytes()
+    if not any(p.encode() + b"\0" in data for p in POOLS):
+        return []
+    if not isinstance(original, Original):
+        original = Original(original)
+    if symbols is not None and not isinstance(symbols, dict):
+        symbols = symbol_addresses(Path(symbols).read_text(encoding="utf-8")) if Path(symbols).is_file() else {}
+    original.names = {a: n for n, a in (symbols or {}).items()}
+    new, wrong = pooled_literals(data, original, (symbols or {}).get)
+    if new != data:
+        Path(path).write_bytes(new)
+    return wrong
+
+
+def report_object(built, expected, original, symbols=None):
+    """A built unit as the report compares it: every function's references to its own data named as the split names them
+    (name_local_data)."""
+    data, exp = Path(built).read_bytes(), Path(expected).read_bytes()
+    addrs = symbol_addresses(Path(symbols).read_text(encoding="utf-8")) if symbols and Path(symbols).is_file() else {}
+    for f in [s["name"] for s in Obj(exp).syms if s["type"] == 2 and s["sec"] is not None]:
+        data, _facts = name_local_data(data, exp, f, original.read, addrs.get)
+    return data
+
+
 VERSION_IF = re.compile(r"^\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b(.*)$")
 VERSION_COND = re.compile(r"^(?:defined\s*\(?\s*VERSION_([A-Z0-9_]+)\s*\)?|VERSION_([A-Z0-9_]+))$")
 
@@ -385,7 +851,8 @@ def version_source(text, vid, asm_root="asm"):
 
 def ninja_text(root, basename, objs, *, as_path, as_flags, ld_path, cc_prefix, env_prefix="", ld_scripts=(),
                header="", mwccgap=None, check=None, expected=None, build_root="build", version=None, vsrc_cmd=None, rules=True,
-               asm_root=None, primary_version=None):
+               asm_root=None, primary_version=None, cpp_flags=None, unit_cmd=None, report_cmd=None, elf=None, obj_cmd=None, lit_cmd=None,
+               symbols=None):
     """build.ninja for one executable (`primary_version`: the primary's release id, for its own VERSION_ conditionals).
 
     as_path/ld_path    the MIPS assembler and linker; env_prefix goes before both
@@ -405,8 +872,19 @@ def ninja_text(root, basename, objs, *, as_path, as_flags, ld_path, cc_prefix, e
     asm_root           the sibling's asm folder (asm/<id>)
     rules              False when another version's text already defined the rules (one
                        build.ninja holding several versions)
+    cpp_flags          what a C++ source adds before its name (CPP_FLAGS, CodeWarrior's, by default)
+    unit_cmd           ee-gcc only, in mwccgap's place: the command (with $in and $out) that writes a
+                       C file carrying INCLUDE_ASM with its assembly inside (`eeunit`)
+    obj_cmd            ee-gcc only: the command (its input and output follow) that writes a compiled object
+                       as today's ld reads it (`eeobj`); ee-gcc writes one .text, so nothing is merged
+    lit_cmd            CodeWarrior only: the command (its object follows; with $original and $symbols) that names a compiled
+                       object's pooled constants as the split names them (`mwlit`), in place
+    elf                this version's original executable, which `eeunit`, `eereport` and `mwlit` read
+    symbols            this version's symbol_addrs.txt, which `mwlit` reads
+    report_cmd         ee-gcc only: the command (with $in and $out) that writes a built unit as the
+                       report compares it (`eereport`), one edge per `expected` object
 
-    Every compiled object is merged with `ld -r` before the link: mwccps2 emits one .text
+    Every object of CodeWarrior is merged with `ld -r` before the link: mwccps2 emits one .text
     section per function, each with sh_addralign 16, and the linker script's SUBALIGN(4)
     (patch_subalign) would pack a multi-function object's sections 4-aligned. `ld -r`
     honours each section's alignment and fills with zeros, so a translation unit enters the
@@ -416,13 +894,16 @@ def ninja_text(root, basename, objs, *, as_path, as_flags, ld_path, cc_prefix, e
     """
     root = Path(root)
     no_cc = "echo 'no compiler pinned (run calibrate)'; false"
-    merge = f" && {env_prefix}{shlex.quote(str(ld_path))} -EL -r -o $out $out.sections.o"
+    merge = f" && {obj_cmd} $out.sections.o $out" if obj_cmd else f" && {env_prefix}{shlex.quote(str(ld_path))} -EL -r -o $out $out.sections.o"
+    if lit_cmd and not obj_cmd:
+        merge = f" && {lit_cmd} $out.sections.o" + merge
     ldtag = f"ld_{version}" if version else "ld"
+    cpp = CPP_FLAGS if cpp_flags is None else cpp_flags
     lines = [header or f"# build.ninja for {basename}; do not edit, re-run configure.py"] if rules else [f"# {basename} ({version or 'primary'})"]
     if not rules:
-        lines += _version_edges(root, basename, objs, build_root=build_root, version=version, vsrc_cmd=vsrc_cmd, mwccgap=mwccgap,
+        lines += _version_edges(root, basename, objs, build_root=build_root, version=version, vsrc_cmd=vsrc_cmd, mwccgap=mwccgap or unit_cmd,
                                 ld_scripts=ld_scripts, check=check, expected=expected, env_prefix=env_prefix, ld_path=ld_path, ldtag=ldtag,
-                                asm_root=asm_root, primary_version=primary_version)
+                                asm_root=asm_root, primary_version=primary_version, elf=elf, report_cmd=report_cmd, symbols=symbols)
         return "\n".join(lines) + "\n"
     lines += [f"asflags = {as_flags}",
              "rule as",
@@ -435,8 +916,13 @@ def ninja_text(root, basename, objs, *, as_path, as_flags, ld_path, cc_prefix, e
              # removes the .exceptix section the original image has no room for and leaves .text
              # byte-identical (K1 §12)
              "rule ccp",
-             f"  command = {cc_prefix} " + " ".join(CPP_FLAGS) + f" $in -o $out.sections.o{merge}" if cc_prefix else f"  command = {no_cc}",
+             f"  command = {cc_prefix} " + " ".join(cpp) + f" $in -o $out.sections.o{merge}" if cc_prefix else f"  command = {no_cc}",
              "  description = c++ $in"]
+    if unit_cmd:
+        for rule, extra, ext, what in (("ccgap", "", ".c", "cc"), ("ccgapp", " " + " ".join(cpp), ".cp", "c++")):
+            unit = f"$out.unit{ext}"
+            lines += [f"rule {rule}", f"  command = {unit_cmd.replace('$out', unit)} && {cc_prefix}{extra} {unit} -o $out.sections.o{merge}",
+                      f"  description = {what} (INCLUDE_ASM) $in"]
     if mwccgap:
         # the template carries $in and $out where mwccgap wants them: its own options,
         # then the source and the object, then the flags it passes to the compiler
@@ -453,15 +939,17 @@ def ninja_text(root, basename, objs, *, as_path, as_flags, ld_path, cc_prefix, e
               "rule check", "  command = $checkcmd", "  description = check $in"]
     if vsrc_cmd:
         lines += ["rule vsrc", f"  command = {vsrc_cmd}", "  description = vsrc $in"]
+    if report_cmd:
+        lines += ["rule eereport", f"  command = {report_cmd}", "  description = report object $out"]
     lines.append("")
-    lines += _version_edges(root, basename, objs, build_root=build_root, version=version, vsrc_cmd=vsrc_cmd, mwccgap=mwccgap,
+    lines += _version_edges(root, basename, objs, build_root=build_root, version=version, vsrc_cmd=vsrc_cmd, mwccgap=mwccgap or unit_cmd,
                             ld_scripts=ld_scripts, check=check, expected=expected, env_prefix=env_prefix, ld_path=ld_path, ldtag=ldtag,
-                            asm_root=asm_root, primary_version=primary_version)
+                            asm_root=asm_root, primary_version=primary_version, elf=elf, report_cmd=report_cmd, symbols=symbols)
     return "\n".join(lines) + "\n"
 
 
 def _version_edges(root, basename, objs, *, build_root, version, vsrc_cmd, mwccgap, ld_scripts, check, expected, env_prefix,
-                   ld_path, ldtag, asm_root=None, primary_version=None):
+                   ld_path, ldtag, asm_root=None, primary_version=None, elf=None, report_cmd=None, symbols=None):
     """The build edges of one version: every object, the link, the check, the default target."""
     lines, gap_missing = [], []
     for o in objs:
@@ -487,6 +975,8 @@ def _version_edges(root, basename, objs, *, build_root, version, vsrc_cmd, mwccg
         if gap:
             if mwccgap:
                 lines.append(f"build {o}: {'ccgapp' if is_cpp else 'ccgap'} {src}{imp}")
+                if elf and not symbols:
+                    lines.append(f"  original = {elf}")
             else:
                 gap_missing.append(src)
                 lines.append(f"build {o}: {'ccp' if is_cpp else 'cc'} {src}{imp}")
@@ -494,16 +984,24 @@ def _version_edges(root, basename, objs, *, build_root, version, vsrc_cmd, mwccg
             lines.append(f"build {o}: ccp {src}{imp}")
         else:
             lines.append(f"build {o}: cc {src}{imp}")
+        if symbols:
+            lines += [f"  original = {elf}", f"  symbols = {symbols}"]
     if gap_missing:
         raise BuildError(f"{len(gap_missing)} C file(s) carry INCLUDE_ASM but no mwccgap is configured: {', '.join(gap_missing[:4])}")
     ld_extra = list(ld_scripts)
-    elf = f"{build_root}/{basename}.elf"
+    original, elf = elf, f"{build_root}/{basename}.elf"
     lines.append(f"build {elf}: ld {' '.join(objs)} | {build_root}/{basename}.ld {' '.join(ld_extra)}")
     lines.append(f"  ldscript = {build_root}/{basename}.ld")
     lines.append(f"  ldmap = {build_root}/{basename}.map")
     lines.append("  ldscripts = " + " ".join(f"-T {p}" for p in ld_extra))
     for obj, src in expected or ():
         lines.append(f"build {obj}: as {src}")
+    if report_cmd:
+        for obj, src in expected or ():
+            unit = obj.replace("/expected/", "/src/", 1)[:-2]
+            built = next((o for o in objs if o.startswith(unit + ".")), None)
+            if built:
+                lines += [f"build {obj.replace('/expected/', '/report/', 1)}: eereport {built} {obj}", f"  original = {original}"]
     if expected:
         lines.append(f"build expected{('_' + version) if version else ''}: phony " + " ".join(o for o, _s in expected))
     if check:
@@ -580,7 +1078,8 @@ def image_sha1(path):
 
 
 def main(argv=None):
-    """`python3 tools/dps2build.py vsrc --version ID [--asm-root asm/ID] IN OUT`: IN as version ID sees it (ninja runs it)."""
+    """What ninja runs: `vsrc --version ID [--asm-root asm/ID] IN OUT`, IN as version ID sees it; for ee-gcc `eeunit --original ELF
+    IN OUT` (ee_unit_source), `eeobj BUILT OUT` (settle_symbols), `mwlit --original ELF [--symbols FILE] BUILT` (name_literals) and `eereport --original ELF [--symbols FILE] BUILT EXPECTED OUT` (report_object)."""
     import argparse
     ap = argparse.ArgumentParser(description="the build graph's command-line helpers")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -589,8 +1088,44 @@ def main(argv=None):
     p.add_argument("--asm-root")
     p.add_argument("src")
     p.add_argument("out")
+    p = sub.add_parser("eeunit", help="write a C file carrying INCLUDE_ASM with its assembly inside, for ee-gcc")
+    p.add_argument("--original", required=True)
+    p.add_argument("src")
+    p.add_argument("out")
+    p = sub.add_parser("eeobj", help="write an object of ee-gcc's assembler as today's ld reads it")
+    p.add_argument("built")
+    p.add_argument("out")
+    p = sub.add_parser("mwlit", help="name the pooled constants of a CodeWarrior object as the split names them, in place")
+    p.add_argument("--original", required=True)
+    p.add_argument("--symbols")
+    p.add_argument("built")
+    p = sub.add_parser("eereport", help="write a built ee-gcc unit as the report compares it with splat's")
+    p.add_argument("--original", required=True)
+    p.add_argument("--symbols")
+    p.add_argument("built")
+    p.add_argument("expected")
+    p.add_argument("out")
     a = ap.parse_args(argv)
+    if a.cmd == "eereport":
+        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.out).write_bytes(report_object(a.built, a.expected, Original(a.original), a.symbols))
+        return 0
+    if a.cmd == "mwlit":
+        for w in name_literals(a.built, a.original, a.symbols):
+            print(f"{a.built}: {w}")
+        return 0
+    if a.cmd == "eeobj":
+        Path(a.out).write_bytes(settle_symbols(Path(a.built).read_bytes()))
+        return 0
     text = Path(a.src).read_text(encoding="utf-8")
+    if a.cmd == "eeunit":
+        try:
+            new = ee_unit_source(Path.cwd(), text, Original(a.original))
+        except BuildError as e:
+            raise SystemExit(f"{a.src}: {e}")
+        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.out).write_text(new, encoding="utf-8")
+        return 0
     try:
         new = version_source(text, a.version, a.asm_root or f"asm/{a.version}")
     except BuildError as e:

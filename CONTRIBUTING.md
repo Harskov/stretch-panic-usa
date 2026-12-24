@@ -14,7 +14,7 @@ copied here: the work is clean-room from the original file.
 
 ### PlayStation 2 specifics
 
-- Pinned compiler: `mwcps2-2.3.3-000906` with `-O3,p -sdatathreshold 0`. Every function is compiled with exactly these; they change only when the
+- Pinned compiler: `mwcps2-2.3.3-000906` with `-O4,p -sdatathreshold 0`. Every function is compiled with exactly these; they change only when the
   calibration is redone, and this line changes with them.
 - A matched function's object has `.text` byte-identical to the original function (objdiff score 100). A 99 % is work in
   progress: open an issue or a draft pull request with the score and a decomp.me link instead.

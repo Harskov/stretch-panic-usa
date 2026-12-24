@@ -10,8 +10,10 @@ game's executable. The README's version table lists every release this source bu
 yours at orig/<SERIAL>/<SERIAL> (config/<SERIAL>/checksum.sha1 names it). configure.py
 configures every supported release it finds there (or the ones --version names), downloads
 the pinned tools into tools/ the first time (config/<SERIAL>/build.json lists each URL and
-its sha256): wibo, the pinned Metrowerks compiler, the MIPS binutils, and mwccgap when a
-source file includes assembly. It then runs splat to split each executable (asm/ for the
+its sha256): the pinned compiler (a Metrowerks CodeWarrior build, or a build of Sony's
+ee-gcc), wibo when that compiler is a Windows program, the MIPS binutils, and mwccgap when a
+source file of a CodeWarrior game includes assembly. A Linux build of ee-gcc is a 32-bit
+program: a 64-bit Ubuntu or Debian runs it with the package libc6-i386. It then runs splat to split each executable (asm/ for the
 main release, asm/<id>/ for another; gitignored: nothing from the game is in this
 repository), writes build.ninja, and writes objdiff.json so the objdiff GUI can diff every
 matched file against the original code.
@@ -107,12 +109,17 @@ def main():
     tools = ROOT / "tools"
     t = download_tool.ensure_all(tools, b0["tools"], b0["compiler"], b0.get("mwccgap"), offline=a.no_download)
     env = f"LD_LIBRARY_PATH={shlex.quote(str(t['binutils_lib']))} " if t.get("binutils_lib") else ""
-    cc = (f"{shlex.quote(str(t['wibo']))} {shlex.quote(str(t['mwcc']))} -c {b0['compiler']['flags']} -nostdinc -stderr -i include")
+    gcc = dps2build.is_ee_gcc(b0["compiler"]["id"])
+    here = f"{shlex.quote(sys.executable)} tools/dps2build.py"
+    if gcc:
+        cc = dps2build.ee_gcc_prefix(t["cc"], b0["compiler"]["flags"], wibo=t.get("wibo"))
+    else:
+        cc = (f"{shlex.quote(str(t['wibo']))} {shlex.quote(str(t['mwcc']))} -c {b0['compiler']['flags']} -nostdinc -stderr -i include")
     gap = None
     if t.get("mwccgap"):
         gap = dps2build.mwccgap_command(python=sys.executable, mwccgap=t["mwccgap"], wibo=t["wibo"], mwcc=t["mwcc"],
                                         as_path=t["as"], as_flags=b0["assembler"]["as_flags"], cflags=b0["compiler"]["flags"])
-    vsrc = f"{shlex.quote(sys.executable)} tools/dps2build.py vsrc --version $version --asm-root $asmroot $in $out"
+    vsrc = f"{here} vsrc --version $version --asm-root $asmroot $in $out"
     text, units, expected_all = "", [], []
     for i, (cfg_dir, b, orig) in enumerate(chosen):
         serial, basename = b["serial"], b.get("basename", b["serial"])
@@ -153,7 +160,8 @@ def main():
                 if full.is_file():
                     exp = f"{broot}/expected/{name}.o"
                     expected.append((exp, str(full.relative_to(ROOT))))
-                    units.append({"name": name, "target_path": exp, "base_path": o, "metadata": {"source_path": src}})
+                    base = f"{broot}/report/{name}.o" if gcc else o     # ee-gcc: the object with its own data named as splat names it
+                    units.append({"name": name, "target_path": exp, "base_path": base, "metadata": {"source_path": src}})
             expected_all = expected
         check = {"cmd": f"{shlex.quote(sys.executable)} tools/check.py --elf $in --orig {shlex.quote(str(orig.relative_to(ROOT)))} "
                         f"--checksum {shlex.quote(str((cfg_dir / 'checksum.sha1').relative_to(ROOT)))} --image {broot}/{basename}.image --ok $out",
@@ -163,6 +171,13 @@ def main():
                                         cc_prefix=cc, env_prefix=env, ld_scripts=ld_scripts, mwccgap=gap, check=check, expected=expected,
                                         build_root=broot, version=None if b["primary"] else b["version"],
                                         vsrc_cmd=vsrc, rules=(i == 0), asm_root=aroot, primary_version=b["version"] if b["primary"] else None,
+                                        elf=str(orig.relative_to(ROOT)),
+                                        **(dict(cpp_flags=dps2build.ee_gcc_cpp_flags(b0["compiler"]["flags"]), obj_cmd=f"{here} eeobj",
+                                                unit_cmd=f"{here} eeunit --original $original $in $out",
+                                                report_cmd=f"{here} eereport --original $original --symbols "
+                                                           f"{shlex.quote(str((chosen[0][0] / 'symbol_addrs.txt').relative_to(ROOT)))} $in $out") if gcc else
+                                           dict(lit_cmd=f"{here} mwlit --original $original --symbols $symbols",
+                                                symbols=str((cfg_dir / "symbol_addrs.txt").relative_to(ROOT)))),
                                         header=f"# build.ninja for {', '.join(x[1]['serial'] for x in chosen)}; written by configure.py, do not edit")
         except dps2build.BuildError as e:
             fail(str(e))

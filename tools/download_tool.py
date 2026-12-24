@@ -6,12 +6,13 @@ used. Standard library only: a Debian .deb is an `ar` archive holding data.tar.*
 without dpkg.
 
     wibo       https://github.com/decompals/wibo (runs the Windows compiler on Linux)
-    compiler   the pinned Metrowerks CodeWarrior for PS2 build (decompme/compilers releases)
+    compiler   the pinned build of the game's compiler, Metrowerks CodeWarrior for PS2 or Sony's
+               ee-gcc (decompme/compilers releases)
     binutils   the MIPS assembler and linker the project settled on (Debian's
                binutils-mipsel-linux-gnu; its as and ld need their own libbfd, found through
                LD_LIBRARY_PATH)
-    mwccgap    https://github.com/mkst/mwccgap at a pinned commit, when a C file includes
-               assembly (INCLUDE_ASM)
+    mwccgap    https://github.com/mkst/mwccgap at a pinned commit, when a C file of a CodeWarrior
+               game includes assembly (INCLUDE_ASM); ee-gcc takes the assembly in the source
     objdiff    objdiff-cli (https://github.com/encounter/objdiff), for `ninja report`: the
                progress report of every C file against splat's disassembly of its range
 """
@@ -77,11 +78,36 @@ def make_exec(p):
     p.chmod(p.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
 
 
+def compiler_program(cdir, cid):
+    """The compiler's program under its folder, or None: ee-gcc's driver (a Linux build, or a Windows one), else mwccps2.exe."""
+    if not cdir.is_dir():
+        return None
+    if cid.startswith("ee-gcc"):
+        return next((p for p in (cdir / "bin" / "ee-gcc", cdir / "bin" / "ee-gcc.exe") if p.is_file()), None)
+    return next(iter(sorted(cdir.rglob("mwccps2.exe"))), None)
+
+
 def ensure_all(tools, specs, compiler, mwccgap=None, offline=False):
-    """{wibo, mwcc, as, ld, binutils_lib, mwccgap}: absolute paths, downloading what is missing."""
+    """{wibo, mwcc or cc, as, ld, binutils_lib, mwccgap}: absolute paths, downloading what is missing."""
     tools.mkdir(parents=True, exist_ok=True)
     out = {}
-    # wibo
+    # the compiler
+    gcc = compiler["id"].startswith("ee-gcc")
+    cdir = tools / "compilers" / compiler["id"]
+    exe = compiler_program(cdir, compiler["id"])
+    if exe is None:
+        if offline:
+            raise SystemExit(f"tools/compilers/{compiler['id']} missing (run without --no-download)")
+        print(f"download: compiler {compiler['id']}")
+        cdir.mkdir(parents=True, exist_ok=True)
+        extract_tar(fetch(compiler["url"], compiler.get("sha256")), cdir, compiler["url"])
+        exe = compiler_program(cdir, compiler["id"])
+        if exe is None:
+            raise SystemExit(f"no {'bin/ee-gcc' if gcc else 'mwccps2.exe'} in {compiler['url']}")
+    out["cc" if gcc else "mwcc"] = exe
+    # wibo, which runs a Windows compiler
+    if exe.suffix != ".exe":
+        return dict(out, **ensure_binutils(tools, specs, offline))
     w = tools / "wibo"
     if not w.is_file():
         if offline:
@@ -90,20 +116,29 @@ def ensure_all(tools, specs, compiler, mwccgap=None, offline=False):
         w.write_bytes(fetch(specs["wibo"]["url"], specs["wibo"].get("sha256")))
         make_exec(w)
     out["wibo"] = w
-    # the compiler
-    cdir = tools / "compilers" / compiler["id"]
-    exe = next(iter(sorted(cdir.rglob("mwccps2.exe"))), None) if cdir.is_dir() else None
-    if exe is None:
-        if offline:
-            raise SystemExit(f"tools/compilers/{compiler['id']} missing (run without --no-download)")
-        print(f"download: compiler {compiler['id']}")
-        cdir.mkdir(parents=True, exist_ok=True)
-        extract_tar(fetch(compiler["url"], compiler.get("sha256")), cdir, compiler["url"])
-        exe = next(iter(sorted(cdir.rglob("mwccps2.exe"))), None)
-        if exe is None:
-            raise SystemExit(f"no mwccps2.exe in {compiler['url']}")
-    out["mwcc"] = exe
-    # binutils (.deb)
+    out.update(ensure_binutils(tools, specs, offline))
+    # mwccgap, only when the sources need it
+    if mwccgap and not gcc and uses_include_asm(tools.parent / "src"):
+        gdir = tools / "mwccgap"
+        if not (gdir / "mwccgap.py").is_file():
+            if offline:
+                raise SystemExit("tools/mwccgap missing (run without --no-download)")
+            print(f"download: mwccgap {mwccgap['commit'][:10]}")
+            subprocess.run(["git", "clone", "-q", mwccgap["url"], str(gdir)], check=True)
+            subprocess.run(["git", "-C", str(gdir), "checkout", "-q", mwccgap["commit"]], check=True)
+        # the two fixes the build applies to mwccgap (dps2build.patch_mwccgap: v2 jump-table labels, v3 the temporary file)
+        import dps2build
+        try:
+            dps2build.patch_mwccgap(gdir)
+        except dps2build.BuildError as e:
+            raise SystemExit(str(e))
+        out["mwccgap"] = gdir / "mwccgap.py"
+    return out
+
+
+def ensure_binutils(tools, specs, offline=False):
+    """{as, ld, binutils_lib, objdiff}: the assembler and linker of the pinned Debian package, and objdiff-cli when it is pinned."""
+    out = {}
     bspec = specs["binutils"]
     bdir = tools / "binutils"
     prefix = bspec.get("bin_prefix", "usr/bin/mipsel-linux-gnu-")
@@ -134,22 +169,6 @@ def ensure_all(tools, specs, compiler, mwccgap=None, offline=False):
             o.write_bytes(fetch(ospec["url"], ospec.get("sha256")))
             make_exec(o)
         out["objdiff"] = o
-    # mwccgap, only when the sources need it
-    if mwccgap and uses_include_asm(tools.parent / "src"):
-        gdir = tools / "mwccgap"
-        if not (gdir / "mwccgap.py").is_file():
-            if offline:
-                raise SystemExit("tools/mwccgap missing (run without --no-download)")
-            print(f"download: mwccgap {mwccgap['commit'][:10]}")
-            subprocess.run(["git", "clone", "-q", mwccgap["url"], str(gdir)], check=True)
-            subprocess.run(["git", "-C", str(gdir), "checkout", "-q", mwccgap["commit"]], check=True)
-        # the two fixes the build applies to mwccgap (dps2build.patch_mwccgap: v2 jump-table labels, v3 the temporary file)
-        import dps2build
-        try:
-            dps2build.patch_mwccgap(gdir)
-        except dps2build.BuildError as e:
-            raise SystemExit(str(e))
-        out["mwccgap"] = gdir / "mwccgap.py"
     return out
 
 

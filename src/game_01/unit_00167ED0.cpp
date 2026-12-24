@@ -150,14 +150,9 @@ void func_00168530(Obj *o) {
 }
 
 void func_00168630(Obj *o) {
-    float a;
-    float b;
-
     o->unk_A8 += o->unk_AC;
-    b = o->unk_A4;
-    a = o->unk_A0;
-    o->unk_A0 = a - b;
-    if (a - b <= 0.0f) {
+    o->unk_A0 -= o->unk_A4;
+    if (o->unk_A0 <= 0.0f) {
         o->unk_60 |= 0x10000;
     }
 }

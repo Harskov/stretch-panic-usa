@@ -38,6 +38,35 @@ s32 func_001215E0(s32, s32);
 
 void func_001208A0(s32, s32, s32);
 
+class Elem_00129240 {
+public:
+    virtual void unk_8();
+    virtual void unk_C();
+    virtual void unk_10();
+    virtual void unk_14();
+
+    /* 0x04 */ u8 pad_4[0x7C];
+    /* 0x80 */ void *unk_80;
+    /* 0x84 */ Elem_00129240 *unk_84;
+};
+
+class Obj_00129240 {
+public:
+    virtual void unk_8();
+    virtual void unk_C();
+    virtual void unk_10();
+    virtual void unk_14();
+    virtual void unk_18();
+    virtual void unk_1C();
+    virtual void unk_20(void *arg0);
+
+    /* 0x04 */ Obj_0012A8C0 unk_4;
+};
+
+extern "C" void func_0012A910(Obj_0012A8C0 *o);
+
+extern "C" void func_00129240(Obj_00129240 *arg0, Elem_00129240 *arg1);
+
 // loads overlay D_006A6990 (an index into the table at D_001A0970) only when it is not the one D_006A6998
 // records as loaded; a failed load is repeated until it succeeds
 void func_00128C40(void)
@@ -111,7 +140,22 @@ s32 **func_00129140(s32 **arg0, s16 arg1)
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00128C40", func_00129190);
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_00128C40", func_00129240);
+// calls each list element's slot at +0x14 and hands its non-null +0x80 pointer to arg0's slot at +0x20,
+// then calls func_0012A910 on arg0's member at +0x4
+void func_00129240(Obj_00129240 *arg0, Elem_00129240 *arg1)
+{
+    Elem_00129240 *next;
+
+    while (arg1 != 0) {
+        next = arg1->unk_84;
+        arg1->unk_14();
+        if (arg1->unk_80 != 0) {
+            arg0->unk_20(arg1->unk_80);
+        }
+        arg1 = next;
+    }
+    func_0012A910(&arg0->unk_4);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00128C40", func_001292C0);
 

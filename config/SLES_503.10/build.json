@@ -9,7 +9,7 @@
   "build_root": "build/eu",
   "compiler": {
     "id": "mwcps2-2.3.3-000906",
-    "flags": "-O3,p -sdatathreshold 0",
+    "flags": "-O4,p -sdatathreshold 0",
     "url": "https://github.com/decompme/compilers/releases/download/compilers/mwcps2-2.3.3-000906.tar.gz",
     "sha256": "c2a4e463f8f7b324350d6bfb26d6daed83f4d5cb46df8b20dcfec8617b22ad5d"
   },

@@ -71,6 +71,34 @@ struct Obj_0017E640 {
     Sub_0017E640 *unk_50;
 };
 
+typedef struct Obj_00121C10 {
+    /* 0x00 */ s32 unk_0;
+    /* 0x04 */ s32 unk_4;
+    /* 0x08 */ f32 unk_8;
+} Obj_00121C10;
+
+typedef struct Obj_0017E270 {
+    u8 pad_0[0x50];
+    /* 0x050 */ s32 unk_50;
+    /* 0x054 */ s32 unk_54;
+    u8 pad_58[0x4];
+    /* 0x05C */ f32 unk_5C;
+    u8 pad_60[0x20];
+    /* 0x080 */ Elem_006A6730 unk_80;
+    u8 pad_D0[0x60];
+    /* 0x130 */ s32 unk_130;
+} Obj_0017E270;
+
+extern s32 D_006A6D18;
+
+extern "C" Obj_00121C10 *func_00121C10(s32 arg0);
+
+extern "C" void func_0013BD20(s32 *arg0, Elem_006A6730 *arg1);
+
+extern "C" void func_0013BFB0(s32 arg0, s32 *arg1);
+
+extern "C" void func_0017E270(Obj_0017E270 *arg0);
+
 /* Subtracts 4.0 from each of the 0x400 entries (from unk_4 or unk_14, by bit 0x1 of counter),
    then counts counter down; once it runs out, unk_807C falls by 1/128 a call and at zero func_0013E050 is
    called and 0 returned. Probably a per-frame update; 1 means keep going. */
@@ -164,7 +192,21 @@ s32 func_0017E200(Obj_0017E200 *arg0)
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0017DBF0", func_0017E270);
+// pushes the block at +0x80 onto the selected stack, calls func_00127040 with the three
+// values func_00121C10 returns for +0x54, then pops the stack
+void func_0017E270(Obj_0017E270 *arg0)
+{
+    f32 value = arg0->unk_5C;
+    Obj_00121C10 *result;
+
+    func_00127840(D_006A6730, 0, 1, 2, 1, value);
+    func_0013BD20(&arg0->unk_130, &arg0->unk_80);
+    func_0013BFB0(D_006A6D18, &arg0->unk_130);
+    inline_0013E530(D_006A6730, &arg0->unk_80);
+    result = func_00121C10(arg0->unk_54);
+    func_00127040(D_006A6730, arg0->unk_50, result->unk_0, result->unk_4, 0, result->unk_8);
+    inline_0013E530_2(D_006A6730);
+}
 
 // probably a mode switch on the global object: two calls with 0 and 5, bit 0x400 set,
 // then bits 0x900 cleared, then the closing call
