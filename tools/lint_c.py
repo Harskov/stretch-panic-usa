@@ -19,7 +19,8 @@ through a pointer cast; inline asm). Default scope: every C and C++ source under
 end; a C++ translation unit is `unit_<ADDR>.cpp`, remediation 30) and include/**/*.h;
 FILE arguments narrow it (a wip attempt before `mark`, say).
 
-Rules (error): overlay-cast, byte-offset, reinterpret-lvalue, inline-asm, do-while-zero,
+Rules (error): overlay-cast, byte-offset, reinterpret-lvalue, inline-asm, do-while-zero, fixed-address (an address of the
+program written as a number and cast to a pointer, where a global belongs),
 typedef-redeclare, process-comment, fake-body-unexplained, member-offset, invented-name (a type or member
 declared outside the placeholder forms with no checked record, where a ledger is; remediation 2026-10-20-remediation-38;
 and an `inline` helper a file defines under another name than inline_<ADDR>, which no record can back; remediation-147),
@@ -40,7 +41,10 @@ kernel-asm, register-local, assign-in-condition, self-extern, register-pin, fake
 assigned a float's bits as a hex integer, 0x3F800000 for 1.0f; remediation 2026-10-20-remediation-38),
 extern-redeclare (one data object declared twice in a file, spelled differently; remediation 2026-10-15-remediation-19),
 comment-named-field (a comment above a struct says what an offset holds while its member keeps the placeholder;
-remediation 2026-10-15-remediation-20). byte-offset's third spelling, the escape: a byte pointer plus or minus a
+remediation 2026-10-15-remediation-20), pooled-float (an `extern f32` whose word in the original's small data is a constant nothing
+writes: the author's float literal; pooled_c.py, in the workbench alone; remediation 2026-12-24-remediation-217),
+dropped-argument (a definition that takes fewer parameters than its callers in assembly hand over; signature_c.py, in the workbench
+alone; remediation 2026-12-24-remediation-220). byte-offset's third spelling, the escape: a byte pointer plus or minus a
 constant returned, assigned or passed on (`return p + 0x10;`), unless the function subscripts it or steps it.
 (the full list with severities is RULES below and lint_text(); remediation 33, audit K33-8).
 
@@ -152,6 +156,9 @@ RULES = [
     # *(int *)&x  — an lvalue read through another type
     ("reinterpret-lvalue", "error", re.compile(r"\*\s*" + CAST_TYPE + r"\s*&\s*[A-Za-z_]")),
     ("inline-asm", "error", re.compile(r"(?<![\w.])(?:__asm__|__asm|asm)\s*(?:(?:__volatile__|__volatile|volatile)\s*)?\(")),
+    # *(s32 *)0x460004, ((s32 *)0x460004)[i]  — an address of the program (0x100000 to 0x1FFFFFF) as a number, where a global
+    # belongs. A hardware register (0x1000xxxx, 0x1200xxxx) and the scratchpad (0x7000xxxx) lie outside that range
+    ("fixed-address", "error", re.compile(r"\*\s*\)\s*\(?[^();,]*?\b0[xX]0*(?:1[0-9A-Fa-f]{6}|[1-9A-Fa-f][0-9A-Fa-f]{5})[uUlL]*\b")),
     ("volatile", "advisory", re.compile(r"\bvolatile\b")),
     ("goto", "advisory", re.compile(r"\bgoto\b")),
     # community-alignment rules (remediation 20): the shapes the decomp community names as
@@ -545,6 +552,48 @@ SCALAR_LAYOUT = {
 }
 # ee-gcc's: a `long` is 8 bytes under every build from 2.9-ee-990721 to 3.2, and the other types are CodeWarrior's
 GCC_SCALAR_LAYOUT = dict(SCALAR_LAYOUT, **{"long": 8, "unsigned long": 8})
+
+
+# --- what a declaration says beside its type and its name ---------------------------
+# `extern s32 D_x SDATA;` places D_x in the small-data section through a macro of include/common.h. The word is no part of the type
+# and it is not the name, wherever it stands: before the type, before the name or after it.
+ATTRIBUTE = r"(?:__attribute__|__attribute)\s*\(\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)\)|__declspec\s*\([^()]*\)"
+STRING_OR_CHAR = r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\''
+OBJECT_MACRO = re.compile(r"^[ \t]*#[ \t]*define[ \t]+([A-Za-z_]\w*)(?:[ \t]+([^\n]*?))?[ \t]*$", re.M)
+DECLARATION_WORDS = {"extern", "static", "const", "volatile", "register", "inline", "__inline"}
+
+
+def decorations(texts):
+    """The macros of `texts` that stand for an attribute and nothing else in every definition that is not empty."""
+    bodies = {}
+    for t in texts:
+        for name, body in OBJECT_MACRO.findall(strip_comments(t)):
+            bodies.setdefault(name, set()).add(body)
+    return {n for n, bs in bodies.items() if any(bs) and all(re.fullmatch(rf"(?:\s*(?:{ATTRIBUTE}))*\s*", b) for b in bs)}
+
+
+def undecorated(text, names=()):
+    """`text` with its attributes, and the macros `names` that stand for one, blanked: every other character keeps its place."""
+    words = "".join(rf"|\b{re.escape(n)}\b" for n in sorted(names))
+    return re.sub(rf"({STRING_OR_CHAR})|\b(?:{ATTRIBUTE}){words}",
+                  lambda m: m.group(0) if m.group(1) else re.sub(r"[^\n]", " ", m.group(0)), text)
+
+
+def data_name(decl):
+    """The object a declaration without parentheses declares (`extern s32 D_x[4];`), or None. A reader that has no header at hand
+    knows a decoration by its place: with a type and a name accounted for, a further word in capitals is one."""
+    head = re.sub(r"\b(?:struct|union|enum|class)\s+[A-Za-z_]\w*", " int ", undecorated(decl).split("=", 1)[0].rsplit("}", 1)[-1].split(";", 1)[0])
+    words = [w for w in re.findall(r"[A-Za-z_]\w*", re.sub(r"\[[^\]]*\]", " ", head)) if w not in DECLARATION_WORDS]
+    basic = [i for i, w in enumerate(words) if w in SCALAR_LAYOUT or w == "void"]
+    words = words[basic[-1] + 1:] if basic else words
+    while len(words) > (1 if basic else 2):
+        caps = [i for i, w in enumerate(words) if re.fullmatch(r"[A-Z][A-Z0-9_]*", w)]
+        if not caps:
+            break
+        del words[0 if caps[0] == 0 and not basic else caps[-1]]
+    return words[-1] if words else None
+
+
 OFFSET_NAME = re.compile(r"^_?unk_?(?:0x)?([0-9A-Fa-f]+)$")
 AGGREGATE = re.compile(r"\b(typedef\s+)?(struct|union)\s*(\w+)?\s*\{")
 
@@ -843,12 +892,13 @@ def lint_text(text, path="", draft=None, gcc=False):
     # one data object declared twice, spelled differently (`extern int D_x[];` beside `extern s32 D_x[];`): one declaration
     # per object (remediation 2026-10-15-remediation-19, fate run 031 F-5 and NEW-8)
     first = {}
-    for m in EXTERN_DATA.finditer(stripped):
-        decl, ln = " ".join(m.group(0).split()), stripped.count("\n", 0, m.start()) + 1
-        if m.group(2) in first and first[m.group(2)][1] != decl:
+    for m in EXTERN_DATA.finditer(undecorated(stripped)):
+        decl, ln = " ".join(stripped[m.start():m.end()].split()), stripped.count("\n", 0, m.start()) + 1
+        name = data_name(m.group(0))
+        if name in first and first[name][1] != decl:
             findings.append({"path": path, "line": ln, "rule": "extern-redeclare", "severity": "advisory",
-                             "source": f"{decl}  [line {first[m.group(2)][0]} declares it as {first[m.group(2)][1]}]"})
-        first.setdefault(m.group(2), (ln, decl))
+                             "source": f"{decl}  [line {first[name][0]} declares it as {first[name][1]}]"})
+        first.setdefault(name, (ln, decl))
     for m in COMMENT.finditer(text):
         pm = PROCESS_COMMENT.search(m.group(0))
         if pm:
@@ -1339,6 +1389,14 @@ def call_shape_wrong(call, d):
 
 
 ASM_ROW = re.compile(r"^\s*/\*[^*]*\*/\s+([a-z][\w.]*)\s*(.*?)\s*$")
+ASM_WORD = re.compile(r"^(\s*/\*[^*]*\*/\s+)\.word\s+0x[0-9A-Fa-f]+\s*#\s*([a-z][\w.]*\s[^#\n]*?)\s*(?:#.*)?$")      # an instruction the split spells as its word
+
+
+def asm_row(line):
+    """(mnemonic, operands) of a line of the split's assembly, or None. An instruction the assembler would encode another way stands
+    there as `.word 0x46000024  # cvt.w.s $f0, $f0`, and reads and writes the registers its comment names."""
+    m = ASM_ROW.match(ASM_WORD.sub(r"\1\2", line))
+    return m.groups() if m else None
 ASM_ARGS = {"$a0": 1, "$a1": 2, "$a2": 3, "$a3": 4, "$t0": 5, "$t1": 6, "$t2": 7, "$t3": 8}      # the EE passes eight integer arguments
 ASM_FLOATS = {f"$f{n}": n - 11 for n in range(12, 20)}      # and eight float ones, counted apart ($f12 is the first)
 ASM_STORES = {"sb", "sh", "sw", "sd", "sq", "swl", "swr", "sdl", "sdr", "swc1", "sdc1", "sqc2"}
@@ -1351,12 +1409,12 @@ def asm_arguments(body, table=ASM_ARGS):
     0 when it shows none, and for a variadic function, which stores its argument registers to the stack in a row."""
     written, need, homed, last = set(), 0, 0, False
     for ln in body.split("\n"):
-        m = ASM_ROW.match(ln)
-        if not m:
+        row = asm_row(ln)
+        if not row:
             if re.match(r"^\s*(?:jlabel\s|\.?L\w+:)", ln):
                 break
             continue
-        mn, ops = m.group(1), m.group(2)
+        mn, ops = row
         args = [x.strip() for x in ops.split(",")] if ops else []
         into = mn in ("mtc1", "dmtc1")                          # its second operand is the one written
         both = mn in ASM_STORES or mn in ASM_NO_WRITE or mn.startswith(("b", "mtc", "ctc", "qmtc", "c.")) \
@@ -1454,9 +1512,9 @@ def asm_result_rows(repo, linted, defs):
                 continue
             rows = []
             for ln in text[m.end():m.end() + 4000].split("\n")[1:]:
-                r = ASM_ROW.match(ln)
+                r = asm_row(ln)
                 if r:
-                    rows.append(r.groups())
+                    rows.append(r)
                 elif re.match(r"^\s*(?:[jag]label\s|endlabel\s|\.?L\w+:)", ln):
                     rows.append((None, ""))
                     break
@@ -1558,6 +1616,14 @@ def main():
         import tree_lint
         findings = [f for f in findings if not tree_lint.symbol_label(f)]
     findings.extend(invented_name_findings(repo, paths))
+    if (Path(__file__).resolve().parent / "pooled_c.py").is_file():       # they read the split's data and code; the public tree has neither
+        import pooled_c
+        import signature_c
+        texts = {str(p.relative_to(repo)) if p.is_relative_to(repo) else str(p): p.read_text(encoding="utf-8", errors="replace") for p in paths[:own]}
+        findings.extend({"path": path, "line": line, "rule": "pooled-float", "severity": "advisory", "source": text}
+                        for path, line, text in pooled_c.rows(repo, texts))
+        findings.extend({"path": path, "line": line, "rule": "dropped-argument", "severity": "advisory", "source": text}
+                        for path, line, text in signature_c.rows(repo, texts, sys.modules[__name__]))
     # an attempt answers for the errors of a header it includes, never for its advisories, which the header's own notes carry
     theirs = {str(p.relative_to(repo)) for p in paths[own:]}
     findings = [f for f in findings if f["path"] not in theirs or f["severity"] == "error"]
