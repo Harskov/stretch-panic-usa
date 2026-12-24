@@ -124,6 +124,7 @@ the match record (`match.lint`) with a note, so S8 consolidate finds them;
 """
 
 import argparse
+import bisect
 import json
 import re
 import struct
@@ -1392,10 +1393,36 @@ ASM_ROW = re.compile(r"^\s*/\*[^*]*\*/\s+([a-z][\w.]*)\s*(.*?)\s*$")
 ASM_WORD = re.compile(r"^(\s*/\*[^*]*\*/\s+)\.word\s+0x[0-9A-Fa-f]+\s*#\s*([a-z][\w.]*\s[^#\n]*?)\s*(?:#.*)?$")      # an instruction the split spells as its word
 
 
+_ASM = {}          # {an assembly file: (its time and size, its text, its glabel lines)}: three checks read the split, tens of megabytes
+GLABEL = re.compile(r"\nglabel (\w+)")               # a literal first, which the search skips to
+JAL = re.compile(r"jal\s+(\w+)\s*$", re.M)
+
+
+def asm_files(root):
+    """The split assembly the lint reads: the segment files and the functions cut out of them, in path order."""
+    return sorted([*root.glob("*.s"), *root.glob("nonmatchings/**/*.s")])
+
+
+def asm_text(p):
+    """An assembly file's text and its glabel lines [(position, name)], read once while the file stands."""
+    st = p.stat()
+    if _ASM.get(p, (None,))[0] != (st.st_mtime_ns, st.st_size):
+        text = p.read_text(encoding="utf-8", errors="replace")
+        first = re.match(r"glabel (\w+)", text)
+        _ASM[p] = ((st.st_mtime_ns, st.st_size), text,
+                   ([(0, first.group(1))] if first else []) + [(m.start() + 1, m.group(1)) for m in GLABEL.finditer(text)])
+    return _ASM[p][1:]
+
+
+def asm_calls(text):
+    """[(position, callee)] of every `jal` that ends its line."""
+    return [(m.start(), m.group(1)) for m in JAL.finditer(text) if not m.start() or not (text[m.start() - 1].isalnum() or text[m.start() - 1] == "_")]
+
+
 def asm_row(line):
     """(mnemonic, operands) of a line of the split's assembly, or None. An instruction the assembler would encode another way stands
     there as `.word 0x46000024  # cvt.w.s $f0, $f0`, and reads and writes the registers its comment names."""
-    m = ASM_ROW.match(ASM_WORD.sub(r"\1\2", line))
+    m = ASM_ROW.match(ASM_WORD.sub(r"\1\2", line) if ".word" in line else line)
     return m.groups() if m else None
 ASM_ARGS = {"$a0": 1, "$a1": 2, "$a2": 3, "$a3": 4, "$t0": 5, "$t1": 6, "$t2": 7, "$t3": 8}      # the EE passes eight integer arguments
 ASM_FLOATS = {f"$f{n}": n - 11 for n in range(12, 20)}      # and eight float ones, counted apart ($f12 is the first)
@@ -1443,13 +1470,15 @@ def asm_bodies(repo, names):
         return out
     for p in root.glob("nonmatchings/**/*.s"):
         if p.stem in names:
-            out[p.stem] = p.read_text(encoding="utf-8", errors="replace")
+            out[p.stem] = asm_text(p)[0]
     left = set(names) - set(out)
+    body = re.compile(r"^glabel (\w+)\n(.*?)(?=^endlabel \1$|^glabel |\Z)", re.S | re.M)
     for p in sorted(root.glob("*.s")) if left else []:
-        text = p.read_text(encoding="utf-8", errors="replace")
-        for m in re.finditer(r"^glabel (\w+)\n(.*?)(?=^endlabel \1$|^glabel |\Z)", text, re.S | re.M):
-            if m.group(1) in left:
-                out[m.group(1)] = m.group(2)
+        text, heads = asm_text(p)
+        for at, name in heads:
+            m = body.match(text, at) if name in left else None
+            if m:
+                out[name] = m.group(2)
     return out
 
 
@@ -1499,16 +1528,16 @@ def asm_result_rows(repo, linted, defs):
     root, out, seen = Path(repo) / "asm", [], set()
     if not void or not root.is_dir():
         return out
-    call = re.compile(r"\bjal\s+(" + "|".join(map(re.escape, sorted(void))) + r")\s*$", re.M)
     ours = {n for rows in defs.values() for n in (d["name"] for d in rows)}
-    for p in sorted([*root.glob("*.s"), *root.glob("nonmatchings/**/*.s")]):
-        text = p.read_text(encoding="utf-8", errors="replace")
-        for m in call.finditer(text):
+    for p in asm_files(root):
+        text, heads = asm_text(p)
+        for m in JAL.finditer(text):
             name = m.group(1)
-            if name in seen:
+            if name not in void or name in seen or m.start() and (text[m.start() - 1].isalnum() or text[m.start() - 1] == "_"):
                 continue
-            caller = re.findall(r"^glabel (\w+)", text[:m.start()], re.M)
-            if not caller or caller[-1] in ours:        # a caller src/ defines is compared as C; its assembly may be an older split's
+            i = bisect.bisect_left(heads, (m.start(),)) - 1
+            caller = heads[i][1] if i >= 0 else None
+            if caller is None or caller in ours:        # a caller src/ defines is compared as C; its assembly may be an older split's
                 continue
             rows = []
             for ln in text[m.end():m.end() + 4000].split("\n")[1:]:
@@ -1523,7 +1552,7 @@ def asm_result_rows(repo, linted, defs):
             if reg:
                 seen.add(name)
                 rel, line = void[name]
-                out.append((rel, line, "void-result", f"{name}: defined void, and {caller[-1]}'s assembly reads {reg} after the call: it returns "
+                out.append((rel, line, "void-result", f"{name}: defined void, and {caller}'s assembly reads {reg} after the call: it returns "
                             + ("a float" if reg == "$f0" else "a value")))
     return out
 

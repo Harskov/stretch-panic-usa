@@ -16,7 +16,9 @@ source file of a CodeWarrior game includes assembly. A Linux build of ee-gcc is 
 program: a 64-bit Ubuntu or Debian runs it with the package libc6-i386. It then runs splat to split each executable (asm/ for the
 main release, asm/<id>/ for another; gitignored: nothing from the game is in this
 repository), writes build.ninja, and writes objdiff.json so the objdiff GUI can diff every
-matched file against the original code.
+matched file against the original code. The next run keeps the split while splat would write the
+same files again: after a change of a function's body, a type or a comment, and after a function
+moved from assembly to C.
 
 `ninja` compiles every matched C file with the pinned compiler and flags, assembles the
 rest, links, and checks the result: the rebuilt executable's loaded image must equal the
@@ -26,6 +28,7 @@ pipeline builds with, so the two cannot disagree.
 
     python3 configure.py --version ID    configure that release only (repeatable)
     python3 configure.py --no-download   use tools already in tools/
+    python3 configure.py --split         split again whatever is there
     python3 configure.py --no-split      keep asm/ from the last split (build.ninja only)
     ninja report                         objdiff-cli's progress report, build/report.json
 """
@@ -100,8 +103,20 @@ def splits_at_once(n):
     return max(1, min(n, os.cpu_count() or 1, free // SPLIT_KB))
 
 
-def split(chosen, jobs):
-    """splat over every chosen release, `jobs` at a time: each release writes its own asm folder and linker script."""
+def split_stamp(b):
+    return ROOT / b["build_root"] / "split.json"
+
+
+def split_state(cfg_dir, b, siblings):
+    """What the finished split of a release left on disk (dps2build.split_state)."""
+    return dps2build.split_state(ROOT, b["asm_root"], siblings, [
+        ROOT / b["build_root"] / f"{b.get('basename', b['serial'])}.ld", cfg_dir / "undefined_funcs_auto.txt", cfg_dir / "undefined_syms_auto.txt",
+        *sorted((ROOT / "include").glob("*.inc")), ROOT / "include" / "include_asm.h"])
+
+
+def split(chosen, jobs, siblings=(), again=False):
+    """splat over every chosen release, `jobs` at a time: each release writes its own asm folder and linker script. Returns
+    {serial: what the split read} of the releases that were split; the others keep the split that is there."""
     try:
         import splat  # noqa: F401
     except ImportError:
@@ -109,22 +124,31 @@ def split(chosen, jobs):
 
     def one(item):
         cfg_dir, b, _orig = item
+        reads = dps2build.ask_split_reads(sys.executable, ROOT, cfg_dir / "splat.yaml")
+        if not again and dps2build.split_stands(split_stamp(b), reads, lambda: split_state(cfg_dir, b, siblings)):
+            return b["serial"], None, reads
         print(f"splat: splitting {b['serial']} into {b['asm_root']}/ ...", flush=True)
-        return b["serial"], subprocess.run([sys.executable, "-m", "splat", "split", str(cfg_dir / "splat.yaml")], cwd=ROOT,
-                                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    failed = []
+        return b["serial"], subprocess.run(dps2build.splat_command(sys.executable, cfg_dir / "splat.yaml"), cwd=ROOT,
+                                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True), reads
+    failed, made = [], {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
-        for serial, cp in pool.map(one, chosen):
+        for serial, cp, reads in pool.map(one, chosen):
+            if cp is None:
+                print(f"splat: {serial} keeps its last split, which splat would write again", flush=True)
+                continue
+            made[serial] = reads
             print(f"{cp.stdout.rstrip()}\nsplat: {serial} {'done' if cp.returncode == 0 else 'FAILED'}", flush=True)
             failed += [serial] * (cp.returncode != 0)
     if failed:
         fail(f"splat failed on {', '.join(failed)}")
+    return made
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0], formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
     ap.add_argument("--version", action="append", help="a release id or serial (repeatable); default every one present in orig/")
     ap.add_argument("--no-download", action="store_true")
+    ap.add_argument("--split", action="store_true")
     ap.add_argument("--no-split", action="store_true")
     a = ap.parse_args()
     allc = configs()
@@ -156,8 +180,8 @@ def main():
         gap = dps2build.mwccgap_command(python=sys.executable, mwccgap=t["mwccgap"], wibo=t["wibo"], mwcc=t["mwcc"],
                                         as_path=t["as"], as_flags=b0["assembler"]["as_flags"], cflags=b0["compiler"]["flags"])
     vsrc = f"{here} vsrc --version $version --asm-root $asmroot $in $out"
-    if not a.no_split:
-        split(chosen, 1 if gcc else splits_at_once(len(chosen)))
+    siblings = {Path(b["asm_root"]).name for _d, b in allc if b["asm_root"] != "asm"}
+    made = {} if a.no_split else split(chosen, 1 if gcc else splits_at_once(len(chosen)), siblings, a.split)
     text, units, expected_all = "", [], []
     for i, (cfg_dir, b, orig) in enumerate(chosen):
         serial, basename = b["serial"], b.get("basename", b["serial"])
@@ -165,15 +189,18 @@ def main():
         ld = ROOT / broot / f"{basename}.ld"
         if not ld.is_file():
             fail(f"{ld.relative_to(ROOT)} missing: run without --no-split")
-        dps2build.patch_subalign(ld)
-        dps2build.fix_nonmatchings(ROOT, aroot)
-        dps2build.fix_jtbl_zero_words(ROOT, aroot)
+        if a.no_split or serial in made:                 # a split that was kept was finished when it was made
+            dps2build.patch_subalign(ld)
+            dps2build.fix_nonmatchings(ROOT, aroot)
+            dps2build.fix_jtbl_zero_words(ROOT, aroot, siblings)
+            try:
+                for stub in dps2build.missing_bss_stubs(ROOT, (cfg_dir / "splat.yaml").read_text(encoding="utf-8"), ld.read_text(encoding="utf-8"), broot):
+                    print(f"bss: {stub} written")
+            except dps2build.BuildError as e:
+                fail(str(e))
+            if made.get(serial):
+                split_stamp(b).write_text(json.dumps({**made[serial], "state": split_state(cfg_dir, b, siblings)}), encoding="utf-8")
         ld_text = ld.read_text(encoding="utf-8")
-        try:
-            for stub in dps2build.missing_bss_stubs(ROOT, (cfg_dir / "splat.yaml").read_text(encoding="utf-8"), ld_text, broot):
-                print(f"bss: {stub} written")
-        except dps2build.BuildError as e:
-            fail(str(e))
         objs = dps2build.objects_from_ld(ld_text)
         ld_scripts = [str(p.relative_to(ROOT)) for p in (cfg_dir / "undefined_syms.txt", cfg_dir / "undefined_funcs_auto.txt",
                                                          cfg_dir / "undefined_syms_auto.txt") if p.is_file()]

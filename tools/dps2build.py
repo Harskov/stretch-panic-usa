@@ -36,9 +36,14 @@ What it knows, each learned the hard way (the maintainer's K1/K2):
 """
 
 import hashlib
+import json
+import os
 import re
 import shlex
 import struct
+import subprocess
+import sys
+from importlib.util import find_spec
 from pathlib import Path
 
 CPP_SUFFIXES = (".cp", ".cpp", ".cc")
@@ -108,8 +113,8 @@ def uses_include_asm(path):
         return False
 
 
-# mwccgap (github.com/mkst/mwccgap, MIT) at the pinned commit 147598b, and the two fixes this
-# project applies to it after checkout (v2 jump-table labels, v3 the temporary file) (round 23, WP2, 08-wp2-migrate-fate-unlimited-codes-jp.txt):
+# mwccgap (github.com/mkst/mwccgap, MIT) at the pinned commit 147598b, and the three fixes this
+# project applies to it after checkout (v2 jump-table labels, v3 the temporary file, v4 the placeholders) (round 23, WP2, 08-wp2-migrate-fate-unlimited-codes-jp.txt):
 # when it copies an included function's .text relocations into the unit's object it keeps each
 # relocation symbol's section index from the assembled object, and only .rodata relocations are
 # repointed. A global label inside the function -- a `jlabel` that a jump table in another object
@@ -144,6 +149,15 @@ _GAP_FIX_V3 = [
     ('    with tempfile.NamedTemporaryFile(suffix=".c", dir=c_file.parent) as temp_c_file:\n        temp_c_file.write(',
      '    with tempfile.NamedTemporaryFile(suffix=".c") as temp_c_file:  # dps2 fix v3: not beside the unit (the mount refuses the delete)\n        temp_c_file.write('),
 ]
+
+
+# Fix v4: for an INCLUDE_ASM function mwccgap compiles `asm void f() { nop ... }`, one nop per instruction, and then writes the
+# assembled function over the nops, so only the length of that code is used. At -O4 the compiler's time over it grows with
+# the cube of the length: 4,000 nops took 23 s, and one unit of Fate/Unlimited Codes 50 s. At level 0 the same object comes
+# out in 0.01 s; `push` and `pop` leave the unit's own functions at the pinned flags.
+MWCCGAP_PREPROCESSOR_SHA256 = "2f57f88c512f43938bf5bc8ba50daa4f4e4d3706ff1a599939272d99056f418d"  # mwccgap/preprocessor.py at that commit
+_GAP_FIX_V4 = ('            c_lines.extend([f"asm void {function_name}() {{", *nops, "}"])\n',
+               '            c_lines.extend(["#pragma push", "#pragma optimization_level 0", f"asm void {function_name}() {{", *nops, "}", "#pragma pop"])  # dps2 fix v4\n')
 
 
 INCLUDE_FILE_RE = re.compile(r'^\s*INCLUDE_(?:ASM|RODATA)\s*\(\s*"([^"]+)"\s*,\s*([A-Za-z_]\w*)\s*\)', re.M)
@@ -204,8 +218,32 @@ def asm_stamp(root, src, stamp, asm_root="asm"):
 
 def patch_mwccgap(root):
     """Apply the fixes above to a checkout of mwccgap at MWCCGAP_COMMIT: 'patched', or 'already'
-    when they are in place. A checkout carrying only fix v2 gets fix v3 on top. BuildError when
-    the file is not the pinned one (nothing is written)."""
+    when they are in place. A checkout that carries the earlier fixes gets the later ones on top.
+    BuildError when a file is not the pinned one (it is not written)."""
+    done = [_patch_gap_placeholders(root), _patch_gap_relocations(root)]
+    return "patched" if "patched" in done else "already"
+
+
+def _patch_gap_placeholders(root):
+    p = Path(root) / "mwccgap" / "preprocessor.py"
+    t = p.read_text(encoding="utf-8")
+    if "dps2 fix v4" in t:
+        return "already"
+    old, new = _GAP_FIX_V4
+    if hashlib.sha256(t.encode("utf-8")).hexdigest() != MWCCGAP_PREPROCESSOR_SHA256 or t.count(old) != 1:
+        raise BuildError(f"{p} is not mwccgap {MWCCGAP_COMMIT[:7]}'s; the placeholder fix does not apply")
+    _write_whole(p, t.replace(old, new, 1))
+    return "patched"
+
+
+def _write_whole(p, text):
+    """The file written beside its place and renamed into it: another build may be reading it."""
+    tmp = p.with_name(f".{p.name}.{os.getpid()}.tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, p)
+
+
+def _patch_gap_relocations(root):
     p = Path(root) / "mwccgap" / "mwccgap.py"
     t = p.read_text(encoding="utf-8")
     if "dps2 fix v3" in t:
@@ -219,8 +257,15 @@ def patch_mwccgap(root):
         raise BuildError(f"{p} is not mwccgap {MWCCGAP_COMMIT[:7]}'s; the temp-file fix does not apply")
     for old, new in _GAP_FIX_V3:
         t = t.replace(old, new, 1)
-    p.write_text(t, encoding="utf-8")
+    _write_whole(p, t)
     return "patched"
+
+
+def splat_command(python, yaml_path):
+    """The split's command. splat builds one large object graph and keeps it to the end, and Python's cycle collector scans it
+    again and again without finding anything to free: without it a split takes 6 % less time at the same peak memory."""
+    return [str(python), "-c", "import gc, runpy, sys; gc.disable(); sys.argv = ['splat', 'split', sys.argv[1]]; runpy.run_module('splat', run_name='__main__')",
+            str(yaml_path)]
 
 
 ACC_OPERAND_RE = re.compile(r"(?<![$\w])ACC(?=\s*(?:,|$))")
@@ -228,6 +273,105 @@ ACC_OPERAND_RE = re.compile(r"(?<![$\w])ACC(?=\s*(?:,|$))")
 # `vaddq.x $vf1, $vf0, Q`), which GNU as rejects as well; rewritten on VU0 instructions only.
 VU_SPECIAL_OPERAND_RE = re.compile(r"(?<![$\w])([QIR])(?=\s*(?:,|$))")
 VU_INSN_RE = re.compile(r"\*/\s+v\w")
+
+
+# ---- a split that can stay: splat takes 30 to 80 s on a large game, and most builds follow a change it does not read
+
+def split_reads(yaml_path):
+    """{"key", "sources"}: what a split under this YAML reads, asked of splat itself; in a process of its own (`split-reads`), since
+    splat keeps its state. The key covers the YAML without its comments, the original, the symbol and relocation files it names, the
+    files of splat, spimdisasm and rabbitizer, and this module. `sources` has, for each source file of a C or C++ piece, the three
+    lists splat takes from it (CommonSegC.scan and split read nothing else): the names it defines (only those splat can hold a symbol
+    for: one of the symbol files, or one that ends in an address), the functions its INCLUDE_ASM lines name and the symbols its
+    INCLUDE_RODATA lines name; null for a file that is not there, true for a hand-written file that is."""
+    from splat.scripts import split
+    from splat.segtypes.common.c import CommonSegC
+    from splat.util import conf, options
+
+    def installed(package):
+        root = Path(find_spec(package).origin).parent
+        files = [p for p in root.parent.glob(package + "*") if p.is_file()]                  # a compiled module beside the folder
+        for folder, dirs, names in os.walk(root):
+            dirs[:] = [d for d in dirs if d != "__pycache__"]
+            files += [Path(folder) / n for n in names]
+        return sorted(f"{p.relative_to(root.parent)}|{p.stat().st_size}|{p.stat().st_mtime_ns}" for p in files)
+
+    def pieces(segments):
+        for s in segments:
+            yield s
+            yield from pieces(getattr(s, "subsegments", None) or [])
+    config = conf.load([Path(yaml_path)])
+    o = options.opts
+    given = {m.group(1) for p in o.symbol_addrs_paths if p.is_file() for m in re.finditer(r"^\s*([^\s=/]+)\s*=", p.read_text(encoding="utf-8"), re.M)}
+    sources = {}
+    for s in pieces(split.initialize_segments(config["segments"])):
+        p = s.out_path() if isinstance(s, CommonSegC) or s.type == "hasm" else None         # a hand-written file is written once and then left alone
+        if p is not None:
+            sources[str(p)] = (p.is_file() or None) if s.type == "hasm" else [
+                sorted(n for n in CommonSegC.get_funcs_defined_in_c(p) if n in given or re.fullmatch(r"\w*_[0-9A-Fa-f]{6,}\w*", n)),
+                sorted(CommonSegC.get_global_asm_funcs(p)), sorted(CommonSegC.get_global_asm_rodata_syms(p))] if p.is_file() else None
+    files = [o.target_path, *o.symbol_addrs_paths, *o.reloc_addrs_paths]
+    doc = {"python": sys.version, "tools": [installed(n) for n in ("splat", "spimdisasm", "rabbitizer")], "code": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+           "yaml": [ln for ln in Path(yaml_path).read_text(encoding="utf-8").splitlines() if not ln.startswith("#")],
+           "files": [[str(p), hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None] for p in files]}
+    return {"key": hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest(), "sources": sources}
+
+
+def ask_split_reads(python, root, yaml_path):
+    """split_reads() from the Python that has splat; {} when it cannot tell, and the split then runs."""
+    try:
+        cp = subprocess.run([str(python), str(Path(__file__).resolve()), "split-reads", str(yaml_path)], cwd=root, timeout=120, stdin=subprocess.DEVNULL,
+                            capture_output=True, text=True)
+        return json.loads(cp.stdout.splitlines()[-1]) if cp.returncode == 0 else {}
+    except (OSError, ValueError, IndexError, subprocess.TimeoutExpired):
+        return {}
+
+
+def split_covers(last, now):
+    """Did the split that read the sources `last` leave every file that a split reading `now` would write? splat writes one file for
+    each function an INCLUDE_ASM line names, whatever else the source holds, so a function that has been written in C since only
+    leaves its file unused. Its own definition may differ too (it is a function of the text either way); any other
+    name that a source gained or lost could mark another symbol as defined, and the split runs."""
+    if last is None or last.keys() != now.keys():
+        return False
+    for path, new in now.items():
+        old = last[path]
+        if not (isinstance(new, list) and isinstance(old, list)):
+            if new != old:
+                return False
+            continue
+        was = set(old[1])
+        if not set(new[1]) <= was or new[2] != old[2] or set(new[0]) - was != set(old[0]) - was:
+            return False
+    return True
+
+
+def split_state(root, asm_root, siblings, files):
+    """A hash of what a finished split left: every file under its assembly folder by name, size and time (`siblings`: the folders of
+    the other versions inside it), and `files` (the linker script, the lists of undefined names, the macros) by content."""
+    root, top, out = Path(root), Path(root) / asm_root, []
+    for folder, dirs, names in os.walk(top):
+        if Path(folder) == top:
+            dirs[:] = [d for d in dirs if d not in siblings]
+        for n in names:
+            p = os.path.join(folder, n)
+            try:
+                st = os.stat(p)
+            except OSError:
+                continue
+            out.append(f"{os.path.relpath(p, root)}|{st.st_size}|{st.st_mtime_ns}")
+    for p in map(Path, files):
+        out.append(f"{os.path.relpath(p, root)}|{hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else '-'}")
+    return hashlib.sha256("\n".join(sorted(out)).encode("utf-8", "surrogateescape")).hexdigest()
+
+
+def split_stands(stamp, reads, state):
+    """Are the last split's files (`stamp`, the split.json written when it was finished) there still, and those that splat would write again?"""
+    try:
+        last = json.loads(Path(stamp).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return bool(reads) and last.get("key") == reads["key"] and split_covers(last.get("sources"), reads["sources"]) and last.get("state") == state()
 
 
 def _fix_vu_operands(ln):
@@ -259,15 +403,18 @@ def fix_nonmatchings(root, asm_root="asm"):
 JTBL_ZERO_WORD_RE = re.compile(r"^(\s*/\* [0-9A-Fa-f]+ [0-9A-Fa-f]{8} 00000000 \*/\s+)\.word \.L0$")
 
 
-def fix_jtbl_zero_words(root, asm_root="asm"):
+def fix_jtbl_zero_words(root, asm_root="asm", siblings=()):
     """CodeWarrior pads a switch's jump table to 16 bytes with zero words, and spimdisasm 1.42.4 renders a zero entry of a
     jump table as the label of address 0, `.word .L0`, which no file defines (ld: undefined reference to `.L0'). The word
     is 0x00000000 in the image, so it is written as that word; the label was never a target (persona-4 run 2026-10-30-005
-    F-3/F-5: 509 such words in the primary's data, 271 and 395 in two further releases). Every .s under the asm root, after
+    F-3/F-5: 509 such words in the primary's data, 271 and 395 in two further releases). Every .s under the asm root but those in
+    the folders of `siblings` (the other versions inside asm/, which may be splitting still and get a pass of their own), after
     every split; idempotent. Returns the number of lines changed."""
     n = 0
     d = Path(root) / asm_root
     for p in sorted(d.rglob("*.s")) if d.is_dir() else []:
+        if p.relative_to(d).parts[0] in siblings:
+            continue
         t = p.read_text(encoding="utf-8")
         if ".word .L0" not in t:
             continue
@@ -278,7 +425,8 @@ def fix_jtbl_zero_words(root, asm_root="asm"):
                 ln = m.group(1) + ".word 0x00000000"
                 n += 1
             out.append(ln)
-        p.write_text("\n".join(out), encoding="utf-8")
+        if "\n".join(out) != t:                 # a file left as it was keeps its time, by which a split that stands is known
+            p.write_text("\n".join(out), encoding="utf-8")
     return n
 
 
@@ -1079,7 +1227,7 @@ def image_sha1(path):
 
 def main(argv=None):
     """What ninja runs: `vsrc --version ID [--asm-root asm/ID] IN OUT`, IN as version ID sees it; for ee-gcc `eeunit --original ELF
-    IN OUT` (ee_unit_source), `eeobj BUILT OUT` (settle_symbols), `mwlit --original ELF [--symbols FILE] BUILT` (name_literals) and `eereport --original ELF [--symbols FILE] BUILT EXPECTED OUT` (report_object)."""
+    IN OUT` (ee_unit_source), `eeobj BUILT OUT` (settle_symbols), `mwlit --original ELF [--symbols FILE] BUILT` (name_literals) and `eereport --original ELF [--symbols FILE] BUILT EXPECTED OUT` (report_object). What configure runs: `split-reads YAML`."""
     import argparse
     ap = argparse.ArgumentParser(description="the build graph's command-line helpers")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1105,7 +1253,12 @@ def main(argv=None):
     p.add_argument("built")
     p.add_argument("expected")
     p.add_argument("out")
+    p = sub.add_parser("split-reads", help="what a split under YAML reads, as JSON")
+    p.add_argument("yaml")
     a = ap.parse_args(argv)
+    if a.cmd == "split-reads":
+        print(json.dumps(split_reads(a.yaml)))
+        return 0
     if a.cmd == "eereport":
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
         Path(a.out).write_bytes(report_object(a.built, a.expected, Original(a.original), a.symbols))
@@ -1137,5 +1290,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    import sys
     sys.exit(main())
