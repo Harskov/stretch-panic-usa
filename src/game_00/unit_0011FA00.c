@@ -144,8 +144,8 @@ void func_00120230(Obj_00120160 *p);
 
 typedef struct Obj_00120830 {
     /* 0x00 */ u8 unk_0[8];
-    /* 0x08 */ struct Obj_00120830 *link_8;
-    /* 0x0C */ struct Obj_00120830 *link_C;
+    /* 0x08 */ struct Obj_00120830 *prev;
+    /* 0x0C */ struct Obj_00120830 *next;
     /* 0x10 */ s32 flags;
 } Obj_00120830;
 
@@ -400,18 +400,18 @@ void func_00120830(Obj_00120830 *o)
     Obj_00120830 *next;
 
     if (o->flags & 1) {
-        prev = o->link_8;
+        prev = o->prev;
         if (prev != 0) {
-            prev->link_C = o->link_C;
+            prev->next = o->next;
         } else {
-            D_006A66F8->unk_18 = (s32)o->link_C;
+            D_006A66F8->unk_18 = (s32)o->next;
         }
-        next = o->link_C;
+        next = o->next;
         if (next != 0) {
-            next->link_8 = o->link_8;
+            next->prev = o->prev;
         }
-        o->link_C = 0;
-        o->link_8 = 0;
+        o->next = 0;
+        o->prev = 0;
         o->flags = o->flags & ~1;
     }
 }

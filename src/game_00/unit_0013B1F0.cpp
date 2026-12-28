@@ -193,14 +193,17 @@ Obj_0013BC80 *func_0013BC80(Obj_0013BC80 *o, s16 arg1)
     if (o != 0) {
         o->unk_0 = &D_0069C718;
         __dla__FPv(o->unk_60);
-        if (o->link_6C != 0)
-            o->link_6C->link_68 = o->link_68;
-        if (o->link_68 != 0)
-            o->link_68->link_6C = o->link_6C;
-        else
-            D_006A6D08 = o->link_6C;
-        if (arg1 > 0)
+        if (o->next != 0) {
+            o->next->prev = o->prev;
+        }
+        if (o->prev != 0) {
+            o->prev->next = o->next;
+        } else {
+            D_006A6D08 = o->next;
+        }
+        if (arg1 > 0) {
             __dl__FPv(o);
+        }
     }
     return o;
 }

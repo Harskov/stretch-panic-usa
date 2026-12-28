@@ -26,9 +26,9 @@ typedef struct Obj_0013BC80 {
     /* 0x00 */ s32 *unk_0;
     u8 pad_4[0x5C];
     /* 0x60 */ Elem_0013C1C0 *unk_60;
-    /* 0x64 */ s32 unk_64;
-    /* 0x68 */ struct Obj_0013BC80 *link_68;
-    /* 0x6C */ struct Obj_0013BC80 *link_6C;
+    /* 0x64 */ s32 count;
+    /* 0x68 */ struct Obj_0013BC80 *prev;
+    /* 0x6C */ struct Obj_0013BC80 *next;
 } Obj_0013BC80;
 
 #ifdef __cplusplus

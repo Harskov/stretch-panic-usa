@@ -51,8 +51,8 @@ typedef struct Obj_00122FE0 {
     /* 0x0C */ u32 unk_C;
     /* 0x10 */ Elem_00122FE0 *unk_10;
     /* 0x14 */ Elem_00123150 *unk_14;
-    /* 0x18 */ struct Obj_00122FE0 *link_18;
-    /* 0x1C */ struct Obj_00122FE0 *link_1C;
+    /* 0x18 */ struct Obj_00122FE0 *prev;
+    /* 0x1C */ struct Obj_00122FE0 *next;
 } Obj_00122FE0;
 
 void func_00122FE0(Obj_00122FE0 *o, u32 i);
@@ -120,13 +120,13 @@ Obj_00122FE0 *func_00122C30(Obj_00122FE0 *o, s16 arg1)
         func_00122FE0(o, 0);
         __dla__FPv(o->unk_14);
         __dla__FPv(o->unk_10);
-        if (o->link_1C != 0) {
-            o->link_1C->link_18 = o->link_18;
+        if (o->next != 0) {
+            o->next->prev = o->prev;
         }
-        if (o->link_18 != 0) {
-            o->link_18->link_1C = o->link_1C;
+        if (o->prev != 0) {
+            o->prev->next = o->next;
         } else {
-            (&D_001972C0 + o->unk_0 * 2)[o->unk_8] = (s32)o->link_1C;
+            (&D_001972C0 + o->unk_0 * 2)[o->unk_8] = (s32)o->next;
         }
         if (arg1 > 0) {
             __dl__FPv(o);

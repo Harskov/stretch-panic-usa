@@ -126,7 +126,7 @@ typedef struct Obj_0014F3D0 {
     u8 pad_1E0[0x184];
     /* 0x364 */ s32 unk_364;
     u8 pad_368[0x10];
-    /* 0x378 */ s32 unk_378;
+    /* 0x378 */ s32 flags;
     u8 pad_37C[0x134];
     /* 0x4B0 */ Quad unk_4B0;
     /* 0x4C0 */ Quad unk_4C0;
@@ -154,7 +154,7 @@ typedef struct Sub_0014F3D0 {
 typedef struct Sub_0014F3D0_2 {
     /* 0x00 */ Quad unk_0;
     /* 0x10 */ Quad unk_10;
-    /* 0x20 */ s32 unk_20;
+    /* 0x20 */ s32 flags;
     /* 0x24 */ f32 unk_24;
     u8 pad_28[8];
     /* 0x30 */ Quad unk_30;
@@ -361,23 +361,23 @@ s32 func_0014F3D0(Obj_0014F3D0 *o, s32 arg1)
     func_0015D650(o->unk_554, &in, arg1, &out);
     o->unk_10 = out.unk_0;
     o->unk_30 = out.unk_10;
-    if (out.unk_20 & 1) {
+    if (out.flags & 1) {
         o->unk_60 |= 0x2000000;
     }
-    if (out.unk_20 & 4) {
+    if (out.flags & 4) {
         o->unk_60 |= 2;
         o->unk_53C = func_0012E950(&o->unk_1C0.vec0, &out.unk_50);
     }
-    if (out.unk_20 & 0x10) {
+    if (out.flags & 0x10) {
         o->unk_60 |= 4;
         o->unk_4B0 = out.unk_30;
         o->unk_4C0 = out.unk_40;
         o->unk_4D0 = out.unk_24;
     }
-    if (out.unk_20 & 0x20) {
+    if (out.flags & 0x20) {
         o->unk_60 |= 0x10;
     }
-    if (o->unk_378 & 8) {
+    if (o->flags & 8) {
         func_00152400(o->unk_544, arg1);
     }
     func_0015ECA0(o->unk_550, arg1);

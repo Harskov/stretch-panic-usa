@@ -794,10 +794,7 @@ Every function whose code carries COP2 instructions, matched or not. The matched
 | `src/game_00/unit_00131800.cpp` | 12 | u128 |
 | `src/game_00/unit_00131800.cpp` | 14 | u128 |
 | `src/game_00/unit_00131800.cpp` | 184 | inline asm |
-| `src/game_00/unit_0013B1F0.cpp` | 213 | inline asm |
-| `src/game_00/unit_0013B1F0.cpp` | 214 | COP2 |
-| `src/game_00/unit_0013B1F0.cpp` | 215 | COP2 |
-| `src/game_00/unit_0013B1F0.cpp` | 216 | COP2 |
+| `src/game_00/unit_0013B1F0.cpp` | 216 | inline asm |
 | `src/game_00/unit_0013B1F0.cpp` | 217 | COP2 |
 | `src/game_00/unit_0013B1F0.cpp` | 218 | COP2 |
 | `src/game_00/unit_0013B1F0.cpp` | 219 | COP2 |
@@ -806,6 +803,9 @@ Every function whose code carries COP2 instructions, matched or not. The matched
 | `src/game_00/unit_0013B1F0.cpp` | 222 | COP2 |
 | `src/game_00/unit_0013B1F0.cpp` | 223 | COP2 |
 | `src/game_00/unit_0013B1F0.cpp` | 224 | COP2 |
+| `src/game_00/unit_0013B1F0.cpp` | 225 | COP2 |
+| `src/game_00/unit_0013B1F0.cpp` | 226 | COP2 |
+| `src/game_00/unit_0013B1F0.cpp` | 227 | COP2 |
 | `src/game_00/unit_0013BD60.c` | 123 | inline asm |
 | `src/game_00/unit_0013BD60.c` | 127 | COP2 |
 | `src/game_00/unit_0013BD60.c` | 129 | COP2 |

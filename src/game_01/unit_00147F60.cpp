@@ -14,7 +14,7 @@ public:
 typedef struct Obj_0014954C {
     /* 0x000 */ u8 pad_0[0x2E4];
     /* 0x2E4 */ s32 unk_2E4;
-    /* 0x2E8 */ s32 unk_2E8;
+    /* 0x2E8 */ s32 flags;
 } Obj_0014954C;
 
 typedef struct Obj_00149598 {
@@ -287,7 +287,7 @@ void func_0014AC30(Obj_001494C0 *o, Vec *arg1)
         o->unk_364 = 0x13;
         return;
     }
-    flags = o->unk_544->unk_2E8;
+    flags = o->unk_544->flags;
     if (flags & 0x10) {
         o->unk_364 = 6;
         return;

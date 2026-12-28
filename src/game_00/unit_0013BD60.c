@@ -163,12 +163,12 @@ void func_0013C1C0(Obj_006A6D18 *arg0)
     Obj_0013BC80 *o;
     s32 i;
 
-    for (o = D_006A6D08; o != 0; o = o->link_6C) {
+    for (o = D_006A6D08; o != 0; o = o->next) {
         i = 0;
         do {
             func_0013E080(o->unk_60[i].unk_0, o->unk_60[i].unk_4, o->unk_60[i].unk_C, o->unk_60[i].unk_8);
             i++;
-        } while (i < o->unk_64);
+        } while (i < o->count);
     }
 }
 

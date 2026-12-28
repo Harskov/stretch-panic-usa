@@ -19,10 +19,10 @@ typedef struct Obj_00167180 Obj_00167180;
 struct Obj_00167180 {
     /* 0x00 */ Obj_00135450 unk_0;
     u8 pad_98[0x8];
-    /* 0xA0 */ Obj_00167180 *link_A0;
-    /* 0xA4 */ Obj_00167180 *link_A4;
-    /* 0xA8 */ Obj_00167180 *link_A8;
-    /* 0xAC */ Obj_00167180 *link_AC;
+    /* 0xA0 */ Obj_00167180 *next;
+    /* 0xA4 */ Obj_00167180 *prev;
+    /* 0xA8 */ Obj_00167180 *parent;
+    /* 0xAC */ Obj_00167180 *child;
 };
 
 extern s32 D_0069CCD0;
@@ -211,18 +211,18 @@ Obj_00167180 *func_00167180(Obj_00167180 *arg0, s32 arg1, Obj_00167180 *arg2)
 {
     func_00135450(&arg0->unk_0, arg1, arg2);
     arg0->unk_0.unk_0 = &D_0069CCD0;
-    arg0->link_A8 = arg2;
-    if (arg0->link_A8 != 0) {
-        arg0->link_A0 = arg0->link_A8->link_AC;
-        arg0->link_A8->link_AC = arg0;
-        if (arg0->link_A0 != 0) {
-            arg0->link_A0->link_A4 = arg0;
+    arg0->parent = arg2;
+    if (arg0->parent != 0) {
+        arg0->next = arg0->parent->child;
+        arg0->parent->child = arg0;
+        if (arg0->next != 0) {
+            arg0->next->prev = arg0;
         }
     } else {
-        arg0->link_A0 = 0;
+        arg0->next = 0;
     }
-    arg0->link_A4 = 0;
-    arg0->link_AC = 0;
+    arg0->prev = 0;
+    arg0->child = 0;
     return arg0;
 }
 
@@ -232,16 +232,16 @@ Obj_00167180 *func_00167200(Obj_00167180 *arg0, s16 arg1)
 {
     if (arg0 != 0) {
         arg0->unk_0.unk_0 = &D_0069CCD0;
-        if (arg0->link_A4 == 0) {
-            if (arg0->link_A8 != 0) {
-                arg0->link_A8->link_AC = arg0->link_A0;
+        if (arg0->prev == 0) {
+            if (arg0->parent != 0) {
+                arg0->parent->child = arg0->next;
             }
         }
-        if (arg0->link_A0 != 0) {
-            arg0->link_A0->link_A4 = arg0->link_A4;
+        if (arg0->next != 0) {
+            arg0->next->prev = arg0->prev;
         }
-        if (arg0->link_A4 != 0) {
-            arg0->link_A4->link_A0 = arg0->link_A0;
+        if (arg0->prev != 0) {
+            arg0->prev->next = arg0->next;
         }
         func_001354B0(&arg0->unk_0, 0);
         if (arg1 > 0) {

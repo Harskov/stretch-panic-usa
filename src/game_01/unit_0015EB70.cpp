@@ -59,7 +59,7 @@ typedef struct Obj_0015EF70 {
     u8 pad_F0[8];
     /* 0xF8 */ u32 unk_F8;
     u8 pad_FC[4];
-    /* 0x100 */ u32 unk_100;
+    /* 0x100 */ u32 flags;
 } Obj_0015EF70;
 
 typedef struct Obj_006A6B90 {
@@ -156,9 +156,9 @@ void func_0015ED00(Obj_0015ED00 *o)
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0015EB70", func_0015ED90);
 
-/* Moves unk_60 by the vector unk_80, which bits 1 to 3 of unk_100 change, then
+/* Moves unk_60 by the vector unk_80, which bits 1 to 3 of flags change, then
    recomputes unk_70 and writes unk_D0 and unk_C0 as unk_70 and unk_60 plus the
-   offsets unk_A0 and unk_90. Bit 0 of unk_100 skips the move and reloads unk_80. */
+   offsets unk_A0 and unk_90. Bit 0 of flags skips the move and reloads unk_80. */
 void func_0015EF70(Obj_0015EF70 *o)
 {
     Quad diff;
@@ -176,18 +176,18 @@ void func_0015EF70(Obj_0015EF70 *o)
         break;
     }
 
-    if (~o->unk_100 & 1) {
+    if (~o->flags & 1) {
         inline_0015EF70_4(&diff.vec0, &o->unk_C0, &o->unk_D0);
         inline_0015EF70_5(&o->unk_E0.vec0, &diff.vec0, &diff.vec0);
         func_0012E8A0(&diff.vec0);
 
-        if (o->unk_100 & 4) {
+        if (o->flags & 4) {
             func_0012E9A0(&o->unk_80.vec0, &diff.vec0, &o->unk_80.vec0, -0.003125f);
         }
-        if (o->unk_100 & 8) {
+        if (o->flags & 8) {
             func_0012E9A0(&o->unk_80.vec0, &diff.vec0, &o->unk_80.vec0, 0.003125f);
         }
-        if (o->unk_100 & 2) {
+        if (o->flags & 2) {
             func_0012E9A0(&o->unk_80.vec0, &o->unk_E0.vec0, &o->unk_80.vec0, 0.0078125f);
         }
 

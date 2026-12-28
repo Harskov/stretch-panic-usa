@@ -10,11 +10,11 @@ typedef struct Obj_00135570 {
     /* 0x00 */ void *unk_0;
     /* 0x04 */ f32 unk_4;
     /* 0x08 */ f32 unk_8;
-    /* 0x0C */ struct Obj_00135570 *link_C;
-    /* 0x10 */ struct Obj_00135570 *link_10;
+    /* 0x0C */ struct Obj_00135570 *next_C;
+    /* 0x10 */ struct Obj_00135570 *prev_10;
     /* 0x14 */ struct Obj_00135570 **unk_14;
-    /* 0x18 */ struct Obj_00135570 *link_18;
-    /* 0x1C */ struct Obj_00135570 *link_1C;
+    /* 0x18 */ struct Obj_00135570 *next_18;
+    /* 0x1C */ struct Obj_00135570 *prev_1C;
     /* 0x20 */ struct Obj_00135570 **unk_20;
 } Obj_00135570;
 
@@ -22,8 +22,8 @@ typedef struct Obj_00135570 {
 typedef struct Obj_00135450 {
     /* 0x00 */ void *unk_0;
     /* 0x04 */ u8 pad_4[0x8C];
-    /* 0x90 */ struct Obj_00135450 *link_90;
-    /* 0x94 */ struct Obj_00135450 *link_94;
+    /* 0x90 */ struct Obj_00135450 *next;
+    /* 0x94 */ struct Obj_00135450 *prev;
 } Obj_00135450;
 
 typedef struct Obj_00135770 {

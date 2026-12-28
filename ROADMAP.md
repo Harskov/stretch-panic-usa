@@ -12,7 +12,7 @@ The project serves four purposes — preservation, recompilation, porting and le
 | M6 | Complete | later | 855/1351 game functions matched; check ok=True |
 | M7 | Documented | later | docs.py check on the tree as it stands: 34 gap(s), first: 855 matched function(s) without a purpose line: ['func_0011F5E0', 'func_0011FA00', 'func_0011FA50', 'func_0011FE50', ...; last recorded ok=None (never run) |
 | M8 | Behaviour-verified | not required | last behaviour compare ok=None at never |
-| M9 | Reverse-engineered | later | names without checked evidence: 0; matches since the last name pass: 50; named types with two layouts: 0 |
+| M9 | Reverse-engineered | done | names without checked evidence: 0; matches since the last name pass: 0; named types with two layouts: 0 |
 | M10 | Designed | later | no design document yet |
 | M11 | Finished | later | not finished: no finishing run has sealed the game |
 

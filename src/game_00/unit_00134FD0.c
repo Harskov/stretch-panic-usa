@@ -31,11 +31,11 @@ Obj_00135450 *func_00135450(Obj_00135450 *o, s32 arg1, void *arg2)
 {
     func_001318C0(o, arg1, arg2);
     o->unk_0 = &D_0069C540;
-    o->link_90 = D_006A6CF0;
-    o->link_94 = 0;
+    o->next = D_006A6CF0;
+    o->prev = 0;
     D_006A6CF0 = o;
-    if (o->link_90 != 0) {
-        o->link_90->link_94 = o;
+    if (o->next != 0) {
+        o->next->prev = o;
     }
     return o;
 }
@@ -48,13 +48,13 @@ Obj_00135450 *func_001354B0(Obj_00135450 *o, s16 flags)
         if (D_006A6CF8 == o) {
             D_006A6CF8 = 0;
         }
-        if (o->link_90 != 0) {
-            o->link_90->link_94 = o->link_94;
+        if (o->next != 0) {
+            o->next->prev = o->prev;
         }
-        if (o->link_94 != 0) {
-            o->link_94->link_90 = o->link_90;
+        if (o->prev != 0) {
+            o->prev->next = o->next;
         } else {
-            D_006A6CF0 = o->link_90;
+            D_006A6CF0 = o->next;
         }
         func_001319D0(o, 0);
         if (flags > 0) {
@@ -69,17 +69,17 @@ Obj_00135570 *func_00135570(Obj_00135570 *o, Obj_00135570 **head_a, Obj_00135570
     o->unk_0 = &D_0069C6F0;
     o->unk_14 = head_a;
     o->unk_20 = head_b;
-    o->link_C = *o->unk_14;
-    o->link_10 = 0;
+    o->next_C = *o->unk_14;
+    o->prev_10 = 0;
     *o->unk_14 = o;
-    if (o->link_C != 0) {
-        o->link_C->link_10 = o;
+    if (o->next_C != 0) {
+        o->next_C->prev_10 = o;
     }
-    o->link_18 = *o->unk_20;
-    o->link_1C = 0;
+    o->next_18 = *o->unk_20;
+    o->prev_1C = 0;
     *o->unk_20 = o;
-    if (o->link_18 != 0) {
-        o->link_18->link_1C = o;
+    if (o->next_18 != 0) {
+        o->next_18->prev_1C = o;
     }
     return o;
 }
@@ -90,21 +90,21 @@ Obj_00135570 *func_001355E0(Obj_00135570 *o, s16 flags)
 {
     if (o != 0) {
         o->unk_0 = &D_0069C6F0;
-        if (o->link_C != 0) {
-            o->link_C->link_10 = o->link_10;
+        if (o->next_C != 0) {
+            o->next_C->prev_10 = o->prev_10;
         }
-        if (o->link_10 != 0) {
-            o->link_10->link_C = o->link_C;
+        if (o->prev_10 != 0) {
+            o->prev_10->next_C = o->next_C;
         } else {
-            *o->unk_14 = o->link_C;
+            *o->unk_14 = o->next_C;
         }
-        if (o->link_18 != 0) {
-            o->link_18->link_1C = o->link_1C;
+        if (o->next_18 != 0) {
+            o->next_18->prev_1C = o->prev_1C;
         }
-        if (o->link_1C != 0) {
-            o->link_1C->link_18 = o->link_18;
+        if (o->prev_1C != 0) {
+            o->prev_1C->next_18 = o->next_18;
         } else {
-            *o->unk_20 = o->link_18;
+            *o->unk_20 = o->next_18;
         }
         if (flags > 0) {
             __dl__FPv(o);

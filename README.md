@@ -29,7 +29,7 @@ You need Linux x86-64 (WSL2 on Windows works), Python 3.9 or newer, git, and you
 
 ## Progress
 
-**855 of 1351 game functions are matched** (27,389 of 95,883 instructions, 28.57 %). 2 of the matched and 2 of all game functions carry a name whose evidence a script checked; so do 3 of 477 types, 116 of 1777 members the matched code reaches, 11 of 339 globals the matched code reaches; 1351 functions carry a subsystem label. Every name and its evidence: [docs/NAMES.md](docs/NAMES.md).
+**855 of 1351 game functions are matched** (27,389 of 95,883 instructions, 28.57 %). 2 of the matched and 2 of all game functions carry a name whose evidence a script checked; so do 3 of 477 types, 123 of 1777 members the matched code reaches, 11 of 339 globals the matched code reaches; 1351 functions carry a subsystem label. Every name and its evidence: [docs/NAMES.md](docs/NAMES.md).
 
 | Milestone | Status | Exit judged on |
 |---|---|---|
@@ -41,7 +41,7 @@ You need Linux x86-64 (WSL2 on Windows works), Python 3.9 or newer, git, and you
 | M6 Complete | later | 855/1351 game functions matched; check ok=True |
 | M7 Documented | later | docs.py check on the tree as it stands: 34 gap(s), first: 855 matched function(s) without a purpose line: ['func_0011F5E0', 'func_0011FA00', 'func_0011FA50', 'func_0011FE50', ...; last recorded ok=None (never run) |
 | M8 Behaviour-verified | not required | last behaviour compare ok=None at never |
-| M9 Reverse-engineered | later | names without checked evidence: 0; matches since the last name pass: 50; named types with two layouts: 0 |
+| M9 Reverse-engineered | done | names without checked evidence: 0; matches since the last name pass: 0; named types with two layouts: 0 |
 | M10 Designed | later | no design document yet |
 | M11 Finished | later | not finished: no finishing run has sealed the game |
 

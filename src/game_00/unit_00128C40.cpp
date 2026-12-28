@@ -47,7 +47,7 @@ public:
 
     /* 0x04 */ u8 pad_4[0x7C];
     /* 0x80 */ void *unk_80;
-    /* 0x84 */ Elem_00129240 *unk_84;
+    /* 0x84 */ Elem_00129240 *next;
 };
 
 class Obj_00129240 {
@@ -147,7 +147,7 @@ void func_00129240(Obj_00129240 *arg0, Elem_00129240 *arg1)
     Elem_00129240 *next;
 
     while (arg1 != 0) {
-        next = arg1->unk_84;
+        next = arg1->next;
         arg1->unk_14();
         if (arg1->unk_80 != 0) {
             arg0->unk_20(arg1->unk_80);

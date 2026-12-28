@@ -31,13 +31,13 @@ struct Obj_001318C0 {
     s32 unk_60;
     s32 unk_64;
     s32 unk_68;
-    /* 0x6C */ Obj_001318C0 *link_6C;
+    /* 0x6C */ Obj_001318C0 *next_6C;
     /* 0x70 */ Obj_001318C0 *link_70;
-    /* 0x74 */ Obj_001318C0 *link_74;
+    /* 0x74 */ Obj_001318C0 *next_74;
     /* 0x78 */ Obj_001318C0 *link_78;
-    /* 0x7C */ Obj_001318C0 *link_7C;
-    /* 0x80 */ Obj_001318C0 *link_80;
-    /* 0x84 */ Obj_001318C0 *link_84;
+    /* 0x7C */ Obj_001318C0 *parent;
+    /* 0x80 */ Obj_001318C0 *child;
+    /* 0x84 */ Obj_001318C0 *next_84;
     /* 0x88 */ Obj_001318C0 *link_88;
 };
 
@@ -144,31 +144,31 @@ Obj_001318C0 *func_001318C0(Obj_001318C0 *o, s32 arg1, Obj_001318C0 *arg2) {
     o->unk_64 = 0;
     o->unk_68 = 0;
     D_006A6C00 += 1;
-    o->link_6C = D_006A6C08;
+    o->next_6C = D_006A6C08;
     o->link_70 = 0;
     D_006A6C08 = o;
-    if (o->link_6C != 0) {
-        o->link_6C->link_70 = o;
+    if (o->next_6C != 0) {
+        o->next_6C->link_70 = o;
     }
-    o->link_74 = D_006A6C10[o->unk_54];
+    o->next_74 = D_006A6C10[o->unk_54];
     o->link_78 = 0;
     D_006A6C10[o->unk_54] = o;
-    if (o->link_74 != 0) {
-        o->link_74->link_78 = o;
+    if (o->next_74 != 0) {
+        o->next_74->link_78 = o;
     }
-    o->link_7C = arg2;
-    o->link_80 = 0;
-    if (o->link_7C == 0) {
-        o->link_84 = D_006A6CB0;
+    o->parent = arg2;
+    o->child = 0;
+    if (o->parent == 0) {
+        o->next_84 = D_006A6CB0;
         o->link_88 = 0;
         D_006A6CB0 = o;
     } else {
-        o->link_84 = o->link_7C->link_80;
+        o->next_84 = o->parent->child;
         o->link_88 = 0;
-        o->link_7C->link_80 = o;
+        o->parent->child = o;
     }
-    if (o->link_84 != 0) {
-        o->link_84->link_88 = o;
+    if (o->next_84 != 0) {
+        o->next_84->link_88 = o;
     }
     return o;
 }

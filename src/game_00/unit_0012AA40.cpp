@@ -56,7 +56,7 @@ typedef struct Obj_0012B1F0 {
     /* 0xC8 */ Elem_0012B800 *unk_C8;
     /* 0xCC */ Sub_0012B260 **unk_CC;
     u8 unk_D0[0x4];
-    /* 0xD4 */ Sub_0012B260 **unk_D4;
+    /* 0xD4 */ Sub_0012B260 **cursor;
     /* 0xD8 */ Sub_0012B260 **unk_D8;
     u8 unk_DC[0x14];
     /* 0xF0 */ Obj30 unk_F0;
@@ -197,7 +197,7 @@ void func_0012B1F0(Obj_0012B1F0 *o)
 {
     s32 i;
 
-    o->unk_D4 = o->unk_D8;
+    o->cursor = o->unk_D8;
     for (i = o->unk_B4; i > 0; i--) {
         func_0012B6D0(o, o->unk_B0[i]);
     }
@@ -297,8 +297,8 @@ void func_0012B6D0(Obj_0012B1F0 *o, s32 i)
         n &= ~0x8000;
         func_001269A0(D_006A6730, o->unk_CC[n], 0);
         if (o->unk_CC[n]->m1() != 0) {
-            *o->unk_D4 = o->unk_CC[n];
-            o->unk_D4++;
+            *o->cursor = o->unk_CC[n];
+            o->cursor++;
         }
     } else {
         while (n != 0) {

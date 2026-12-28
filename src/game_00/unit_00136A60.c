@@ -13,8 +13,8 @@ extern s32 D_0069C610;
 
 typedef struct Obj_001386B0 {
     u8 pad_0[0x20];
-    /* 0x20 */ struct Obj_001386B0 *link_20;
-    /* 0x24 */ struct Obj_001386B0 *link_24;
+    /* 0x20 */ struct Obj_001386B0 *prev;
+    /* 0x24 */ struct Obj_001386B0 *next;
     /* 0x28 */ struct Obj_001386B0 **unk_28;
 } Obj_001386B0;
 
@@ -81,15 +81,15 @@ Obj_001386B0 *func_001386B0(Obj_001386B0 *self, s16 flags) {
     Obj_001386B0 *link;
 
     if (self != 0) {
-        link = self->link_24;
+        link = self->next;
         if (link != 0) {
-            link->link_20 = self->link_20;
+            link->prev = self->prev;
         }
-        link = self->link_20;
+        link = self->prev;
         if (link != 0) {
-            link->link_24 = self->link_24;
+            link->next = self->next;
         } else {
-            *self->unk_28 = self->link_24;
+            *self->unk_28 = self->next;
         }
         if (flags > 0) {
             __dl__FPv(self);
