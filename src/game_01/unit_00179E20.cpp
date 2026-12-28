@@ -2,6 +2,7 @@
 #include "obj_006A6730.h"
 #include "game_00/unit_0012C810.h"
 #include "game_01/obj2F8.h"
+#include "game_01/unit_0016BDF0.h"
 #include "game_00/unit_0013DE70.h"
 #include "game_00/unit_0013BD60.h"
 
@@ -65,7 +66,6 @@ typedef struct Obj_0017C0A0 {
     /* 0xA0 */ Vec unk_A0;
 } Obj_0017C0A0;
 
-void func_0016BED0(s32, u32, Holder *, s32, f32);
 
 void func_00179F90(Obj2F8 *arg0);
 
@@ -581,7 +581,7 @@ s32 func_0017C0A0(Obj2F8 *arg0, Obj_0017C0A0 *arg1)
             if (arg0->unk_164 != 0) {
                 f32 value = arg0->unk_138;
 
-                func_0016BED0(0, arg0->unk_60, arg0->unk_10C, 2, value);
+                func_0016BED0(0, value, arg0->unk_60, arg0->unk_10C, 2);
             }
             if (arg1->unk_54 != 10 && arg1->unk_54 != 9) {
                 arg0->unk_134 = 3;

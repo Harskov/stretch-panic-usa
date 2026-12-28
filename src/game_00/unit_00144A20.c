@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game_00/unit_0013BD60.h"
 #include "obj_006A6730.h"
 #include "game_00/unit_0012C810.h"
 #include "types.h"
@@ -36,7 +37,6 @@ void func_0013BC80();
 
 void func_001319D0();
 
-extern s32 D_006A6D18;
 
 void func_0013BD20();
 

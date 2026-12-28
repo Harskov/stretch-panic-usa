@@ -6,16 +6,14 @@
 
 #include "game_01/obj2F8.h"
 #include "mw_runtime.h"
-
-void func_0016FBE0();
+#include "game_01/unit_0016FA30.h"
+#include "vec.h"
 
 void func_0016E5A0();
 
 void func_0012EA20(Vec *, f32, f32);
 
 f32 func_0012E920(Vec *a);
-
-void func_0012DD20(Elem_006A6730 *arg0, Vec *arg1);
 
 /* the two quads an Obj_0069C480 copies from its source */
 typedef struct Sub_0069C480 {
@@ -48,7 +46,7 @@ typedef struct Elem_0016E790_EC {
 typedef struct Elem_0016E790_F0 {
     /* 0x00 */ s32 unk_0;
     /* 0x04 */ s32 unk_4;
-    /* 0x08 */ s32 unk_8;
+    /* 0x08 */ f32 unk_8;
     /* 0x0C */ s32 unk_C;
 } Elem_0016E790_F0;
 
@@ -202,37 +200,14 @@ void func_0016E270(Obj2F8 *arg0, f32 scale, f32 arg2)
     }
 }
 
-// Scales the vector at +0x280 by scale, updates the vector at +0x40 with it and then with the block
-// at +0x1E0, and adds the vector at +0x40 to the one at +0x20.
+/* Scales the vector at +0x280 by scale, updates the vector at +0x40 with it and then turns the
+   rows of the block at +0x1E0 by that vector, and adds it to the one at +0x20. */
 void func_0016E2D0(Obj2F8 *arg0, f32 scale, f32 arg2)
 {
-    {
-        register Vec *a = &arg0->unk_280;
-        register f32 s = scale;
-
-        asm {
-            mfc1 v0, s
-            lqc2 vf1, 0(a)
-            qmtc2.ni v0, vf2
-            vmulx.xyz vf1, vf1, vf2x
-            sqc2 vf1, 0(a)
-        }
-    }
+    inline_00156B40_4(&arg0->unk_280, &arg0->unk_280, scale);
     func_0012E9A0(&arg0->unk_280, &arg0->unk_40, &arg0->unk_40, arg2);
     func_0012DD20(&arg0->unk_1E0, &arg0->unk_40);
-    {
-        register Vec *e;
-        register Vec *d;
-
-        d = &arg0->unk_20;
-        e = &arg0->unk_40;
-        asm {
-            lqc2 vf1, 0(d)
-            lqc2 vf2, 0(e)
-            vadd.xyz vf1, vf1, vf2
-            sqc2 vf1, 0(d)
-        }
-    }
+    inline_0015A4A0(&arg0->unk_20, &arg0->unk_40);
 }
 
 void func_0016E340(Obj2F8 *arg0)
@@ -242,7 +217,7 @@ void func_0016E340(Obj2F8 *arg0)
     func_0012C8F0(&arg0->unk_190, &arg0->unk_1E0);
 }
 
-void func_0016E390(int arg0, int arg1, int arg2) {
+void func_0016E390(s32 arg0, void *arg1, Vec *arg2) {
     func_0016FBE0(arg1, arg2);
 }
 
@@ -312,7 +287,7 @@ void func_0016E790(Obj_0016E790 *arg0, Elem_0016E790 *arg1) {
 
         arg0->unk_F0[i].unk_0 = 0;
         arg0->unk_F0[i].unk_4 = 1;
-        arg0->unk_F0[i].unk_8 = 0x3F800000; /* the bits of 1.0f */
+        arg0->unk_F0[i].unk_8 = 1.0f;
         arg0->unk_F0[i].unk_C = 2;
     }
 

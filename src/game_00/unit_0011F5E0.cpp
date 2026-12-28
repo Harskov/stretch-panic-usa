@@ -32,15 +32,6 @@ typedef struct Obj_005464F0 {
     /* 0x1C */ s32 unk_1C;
 } Obj_005464F0;
 
-typedef struct Obj_006A6D18 {
-    /* 0x00 */ u8 pad_0[0x60];
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ f32 unk_64;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ f32 unk_6C;
-    /* 0x70 */ f32 unk_70;
-} Obj_006A6D18;
-
 extern "C" {
 extern Obj_00546440 D_00546440[];
 extern Obj_005464F0 D_005464F0[];
@@ -50,8 +41,6 @@ extern Obj_006A6988 *D_006A6988;
 extern u8 D_006A69B8;
 extern u8 D_006A69C0;
 extern s32 D_006A69F8;
-extern Obj_006A6D18 *D_006A6D18;
-extern s32 D_006A6D20;
 
 s32 sceGsSyncV(s32 mode);
 s32 sceGsSyncPath(s32 mode, u16 timeout);
@@ -68,10 +57,7 @@ void func_00128C40(void);
 void func_00128CB0(void);
 void func_00129010(void);
 s32 func_00129060(void);
-void func_0013C1C0(Obj_006A6D18 *arg0);
-void func_0013C2E0(void);
 s32 func_0013C510(s32 arg0, char *arg1);
-void func_0013C7A0(s32 arg0);
 void func_0013DEA0(s32 arg0);
 void func_0013E160(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 void func_0013E1A0(s32 arg0);

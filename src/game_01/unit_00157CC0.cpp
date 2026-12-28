@@ -27,7 +27,6 @@ typedef struct Obj_00158690 {
     int unk_50;
 } Obj_00158690;
 
-extern int D_006A6D18;
 
 void func_0013BD20(...);
 

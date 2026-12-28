@@ -127,6 +127,29 @@ typedef struct Obj_001302D0 {
 
 extern "C" s32 func_001302D0(Obj_001302D0 *arg0, Vec *arg1, Vec *arg2, Quad *arg3);
 
+/* out = the vector from one point to another (to - from) */
+static inline void inline_001302D0(register Vec *out, register Vec *from, register Vec *to)
+{
+    asm {
+        lqc2 vf1, 0(to)
+        lqc2 vf2, 0(from)
+        vsub.xyz vf1, vf1, vf2
+        sqc2 vf1, 0(out)
+    }
+}
+
+/* out = the cross product of a and b */
+static inline void inline_001302D0_2(register Vec *out, register Vec *a, register Vec *b)
+{
+    asm {
+        lqc2 vf1, 0(a)
+        lqc2 vf2, 0(b)
+        vopmula.xyz ACC, vf1, vf2
+        vopmsub.xyz vf3, vf2, vf1
+        sqc2 vf3, 0(out)
+    }
+}
+
 void func_00130150(Obj_0012FF90 *arg0, Obj_00130150 *arg1)
 {
     s32 kind;
@@ -173,11 +196,6 @@ s32 func_001302D0(Obj_001302D0 *arg0, Vec *arg1, Vec *arg2, Quad *arg3)
     f32 limit;
     f32 slope;
     f32 dist;
-    register Vec *pEdge;
-    register Vec *pFrom;
-    register Vec *pTo;
-    register Vec *pSide;
-    register Vec *pHit;
 
     limit = func_0012E8E0(arg2, &dir);
     list = arg0->unk_8;
@@ -191,77 +209,20 @@ s32 func_001302D0(Obj_001302D0 *arg0, Vec *arg1, Vec *arg2, Quad *arg3)
                 func_0012E9A0(arg1, &dir, &hit, dist);
 
                 /* side = (corner 2 - corner 1) x (hit - corner 1) */
-                pTo = &elem->unk_20;
-                pFrom = &elem->unk_10;
-                pEdge = &edge;
-                asm {
-                    lqc2 vf1, 0(pTo)
-                    lqc2 vf2, 0(pFrom)
-                    vsub.xyz vf1, vf1, vf2
-                    sqc2 vf1, 0(pEdge)
-                }
-                pHit = &hit;
-                pSide = &side;
-                asm {
-                    lqc2 vf1, 0(pHit)
-                    lqc2 vf2, 0(pFrom)
-                    vsub.xyz vf1, vf1, vf2
-                    sqc2 vf1, 0(pSide)
-                    lqc2 vf1, 0(pEdge)
-                    lqc2 vf2, 0(pSide)
-                    vopmula.xyz ACC, vf1, vf2
-                    vopmsub.xyz vf3, vf2, vf1
-                    sqc2 vf3, 0(pSide)
-                }
-                if (!(func_0012E950(pSide, &elem->unk_0.vec0) < 0.0f)) {
+                inline_001302D0(&edge, &elem->unk_10, &elem->unk_20);
+                inline_001302D0(&side, &elem->unk_10, &hit);
+                inline_001302D0_2(&side, &edge, &side);
+                if (!(func_0012E950(&side, &elem->unk_0.vec0) < 0.0f)) {
                     /* side = (corner 3 - corner 2) x (hit - corner 2) */
-                    pTo = &elem->unk_30;
-                    pFrom = &elem->unk_20;
-                    pEdge = &edge;
-                    asm {
-                        lqc2 vf1, 0(pTo)
-                        lqc2 vf2, 0(pFrom)
-                        vsub.xyz vf1, vf1, vf2
-                        sqc2 vf1, 0(pEdge)
-                    }
-                    pHit = &hit;
-                    pSide = &side;
-                    asm {
-                        lqc2 vf1, 0(pHit)
-                        lqc2 vf2, 0(pFrom)
-                        vsub.xyz vf1, vf1, vf2
-                        sqc2 vf1, 0(pSide)
-                        lqc2 vf1, 0(pEdge)
-                        lqc2 vf2, 0(pSide)
-                        vopmula.xyz ACC, vf1, vf2
-                        vopmsub.xyz vf3, vf2, vf1
-                        sqc2 vf3, 0(pSide)
-                    }
-                    if (!(func_0012E950(pSide, &elem->unk_0.vec0) < 0.0f)) {
+                    inline_001302D0(&edge, &elem->unk_20, &elem->unk_30);
+                    inline_001302D0(&side, &elem->unk_20, &hit);
+                    inline_001302D0_2(&side, &edge, &side);
+                    if (!(func_0012E950(&side, &elem->unk_0.vec0) < 0.0f)) {
                         /* side = (corner 1 - corner 3) x (hit - corner 3) */
-                        pTo = &elem->unk_10;
-                        pFrom = &elem->unk_30;
-                        pEdge = &edge;
-                        asm {
-                            lqc2 vf1, 0(pTo)
-                            lqc2 vf2, 0(pFrom)
-                            vsub.xyz vf1, vf1, vf2
-                            sqc2 vf1, 0(pEdge)
-                        }
-                        pHit = &hit;
-                        pSide = &side;
-                        asm {
-                            lqc2 vf1, 0(pHit)
-                            lqc2 vf2, 0(pFrom)
-                            vsub.xyz vf1, vf1, vf2
-                            sqc2 vf1, 0(pSide)
-                            lqc2 vf1, 0(pEdge)
-                            lqc2 vf2, 0(pSide)
-                            vopmula.xyz ACC, vf1, vf2
-                            vopmsub.xyz vf3, vf2, vf1
-                            sqc2 vf3, 0(pSide)
-                        }
-                        if (!(func_0012E950(pSide, &elem->unk_0.vec0) < 0.0f)) {
+                        inline_001302D0(&edge, &elem->unk_30, &elem->unk_10);
+                        inline_001302D0(&side, &elem->unk_30, &hit);
+                        inline_001302D0_2(&side, &edge, &side);
+                        if (!(func_0012E950(&side, &elem->unk_0.vec0) < 0.0f)) {
                             arg3->unk_0 = elem->unk_0.unk_0;
                             return 1;
                         }

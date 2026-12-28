@@ -12,6 +12,7 @@
 #include "game_00/unit_0012DF10.h"
 #include "game_01/obj_006A6B80.h"
 #include "game_00/unit_0012C810.h"
+#include "game_01/unit_0016BDF0.h"
 
 extern "C" {
 
@@ -47,7 +48,8 @@ typedef struct Obj {
     u8 unk_6C[0x24];
     Obj_0015A4A0 *unk_90;
     u8 unk_94[0x1C];
-    u8 unk_B0[0xC0];
+    /* 0xB0 */ Elem_006A6730 unk_B0;
+    u8 unk_100[0x70];
     Quad unk_170;
     Quad unk_180;
     f32 unk_190;
@@ -129,7 +131,6 @@ void * __nw__FUi(u32);
 
 extern Quad D_005AFBC0;
 extern Quad D_005AFBD0;
-void func_0012DD20(void *arg0, void *arg1);
 void func_0015AD60(Obj *arg0, Quad *arg1, Quad *arg2);
 void func_0015AFB0(Obj *arg0, Quad *arg1, Quad *arg2);
 void func_0015B2C0(Obj *arg0, Quad *arg1, Quad *arg2);
@@ -183,7 +184,7 @@ bool func_0015A4A0(Obj *arg0)
     inline_0015A4A0(&arg0->unk_10.vec0, &arg0->unk_30.vec0);
     inline_0015A4A0(&arg0->unk_20.vec0, &arg0->unk_40.vec0);
 
-    func_0012DD20(arg0->unk_B0, &arg0->unk_40);
+    func_0012DD20(&arg0->unk_B0, &arg0->unk_40.vec0);
     // pi / 32 per step
     arg0->unk_190 += 3.14159265f / 32.0f;
 
@@ -316,7 +317,7 @@ s32 func_0015B800(Obj1F0 *arg0, ObjCC *arg1)
     func_0012C8F0(&mat, &arg0->unk_B0);
     arg0->unk_1E0->m3(&mat);
     if (arg0->unk_1E0->m5(arg1) != 0) {
-        arg1->unk_B0 = arg1->unk_20;
+        arg1->unk_B0 = arg1->unk_20.x;
         func_0012CA90(&mat, &mat2);
         func_0012CA60(mat2.unk_0.v0, &arg1->unk_00, &pair.unk_0);
         func_0012C9C0(mat.unk_0.v0, &arg1->unk_10, &pair.unk_10);
@@ -325,7 +326,44 @@ s32 func_0015B800(Obj1F0 *arg0, ObjCC *arg1)
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00159F10", func_0015B8E0);
+extern "C" {
+extern u8 D_005AFBB0[];
+
+void func_001348F0(void *, ObjCC *, void *, void *);
+s32 func_0015B8E0(Obj1F0 *arg0, ObjCC *arg1);
+}
+
+/* Returns 0 unless the word at +0x60 of arg1 equals the one at +0x58 of arg0. Otherwise passes
+   the vectors of arg1 through the matrix built from arg0, calls func_001348F0 on them between
+   the two groups, and returns 1. */
+s32 func_0015B8E0(Obj1F0 *arg0, ObjCC *arg1)
+{
+    Elem_006A6730 mat;
+    Elem_006A6730 mat2;
+    s32 expected;
+    f32 zero;
+
+    expected = arg0->unk_58;
+    if (arg1->unk_60 == expected) {
+        func_0012D430(&mat);
+        func_0012D450(&mat, arg0->unk_10.vec0.x, arg0->unk_10.vec0.y, arg0->unk_10.vec0.z);
+        func_0012C8F0(&mat, &arg0->unk_B0);
+        func_0012CA90(&mat, &mat2);
+        func_0012C950(mat.unk_0.v0, &arg1->unk_00);
+        func_0012C950(mat.unk_0.v0, &arg1->unk_10);
+        func_0012C950(mat.unk_0.v0, &arg1->unk_20);
+        func_001348F0(arg0->unk_90, arg1, D_005AFBB0, &arg1->unk_80);
+        func_0012CA30(mat.unk_0.v0, &arg1->unk_80);
+        func_0012CA30(mat.unk_0.v0, &arg1->unk_A0);
+        zero = 0.0f;
+        if (arg1->unk_70 != zero) {
+            arg0->unk_60 |= 0x4000000;
+            func_0016BED0(0, arg1->unk_70, arg0->unk_60, arg0->unk_264, 0);
+        }
+        return 1;
+    }
+    return 0;
+}
 
 void func_0015BA00(Obj1F0 *arg0, ObjCC *arg1) {
     f32 zero;
@@ -336,7 +374,7 @@ void func_0015BA00(Obj1F0 *arg0, ObjCC *arg1) {
         arg0->unk_60 |= 0x80000;
     }
     zero = 0.0f;
-    if ((arg1->unk_80 != zero) || (arg0->flags & 2)) {
+    if ((arg1->unk_80.x != zero) || (arg0->flags & 2)) {
         arg0->unk_60 |= 0x80000;
     }
 }

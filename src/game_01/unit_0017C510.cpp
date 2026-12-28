@@ -113,7 +113,6 @@ void func_00172DA0(void *arg0, s32 arg1, s32 arg2);
 
 Vec *func_0012ED30(f32 arg0);
 
-void func_0012DD20(Elem_006A6730 *arg0, Vec *arg1);
 
 int rand(void);
 

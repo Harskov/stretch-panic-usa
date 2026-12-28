@@ -24,6 +24,13 @@ typedef struct Elem_00125350 {
     /* 0x20 */ Quad unk_20;
 } Elem_00125350;
 
+/* One of the four blocks at +0x1710: func_0012CA60 reads unk_0 and writes unk_10. */
+typedef struct Elem_00124500 {
+    /* 0x00 */ Vec unk_0;
+    /* 0x10 */ Vec unk_10;
+    u8 pad_20[0x40];
+} Elem_00124500;
+
 /* The object func_00127FD0 returns at start-up, published in D_006A6730. cursor holds the top
    of each stack and unk_378 selects one; a function that changes a stack sets the stack's
    bit (0x100 << unk_378) in flags_350. func_001250F0 sends what the bits of flags_350 mark as
@@ -52,7 +59,11 @@ typedef struct Obj_006A6730 {
     u8 pad_37C[0x4];
     /* 0x0380 */ Quad unk_380;
     /* 0x0390 */ Quad unk_390;
-    u8 pad_3A0[0x110];
+    /* 0x03A0 */ Vec unk_3A0;
+    /* 0x03B0 */ Vec unk_3B0;
+    /* 0x03C0 */ Elem_006A6730 unk_3C0;
+    u8 pad_410[0x50];
+    /* 0x0460 */ Elem_006A6730 unk_460;
     /* 0x04B0 */ Elem_006A6730 unk_4B0;
     /* 0x0500 */ Elem_006A6730 *cursor[4];
     u8 pad_510[0x1180];
@@ -60,10 +71,15 @@ typedef struct Obj_006A6730 {
     /* 0x16A0 */ Quad unk_16A0;
     /* 0x16B0 */ Quad unk_16B0;
     /* 0x16C0 */ Elem_006A6730 unk_16C0;
-    u8 pad_1710[0x190];
+    /* 0x1710 */ Elem_00124500 unk_1710[4];
+    u8 pad_1890[0x10];
     /* 0x18A0 */ f32 unk_18A0;
     /* 0x18A4 */ f32 unk_18A4;
-    u8 pad_18A8[0x7B8];
+    u8 pad_18A8[0x18];
+    /* 0x18C0 */ s32 unk_18C0[4];
+    /* 0x18D0 */ Vec unk_18D0[4];
+    /* 0x1910 */ Vec unk_1910[4];
+    u8 pad_1950[0x710];
     /* 0x2060 */ u32 counter;
     u8 pad_2064[0xC];
     /* 0x2070 */ Elem_00125350 unk_2070[80];

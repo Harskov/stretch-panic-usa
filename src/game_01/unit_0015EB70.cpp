@@ -1,4 +1,5 @@
 #include "common.h"
+#include "vec.h"
 
 #include "game_00/unit_0012DF10.h"
 
@@ -105,19 +106,8 @@ inline void inline_0015EF70_4(register Vec *out, register Vec *from, register Ve
     }
 }
 
-/* out = a + offset */
-inline void inline_0015EF70_5(register Vec *out, register Vec *offset, register Vec *a)
-{
-    asm {
-        lqc2 vf1, 0(a)
-        lqc2 vf2, 0(offset)
-        vadd.xyz vf1, vf1, vf2
-        sqc2 vf1, 0(out)
-    }
-}
-
 /* out = the cross product of a and b */
-inline void inline_0015EF70_6(register Vec *a, register Vec *b, register Vec *out)
+inline void inline_0015EF70_5(register Vec *a, register Vec *b, register Vec *out)
 {
     asm {
         lqc2 vf1, 0(a)
@@ -125,18 +115,6 @@ inline void inline_0015EF70_6(register Vec *a, register Vec *b, register Vec *ou
         vopmula.xyz ACC, vf1, vf2
         vopmsub.xyz vf3, vf2, vf1
         sqc2 vf3, 0(out)
-    }
-}
-
-/* multiplies x, y and z of a by scale */
-inline void inline_0015EF70_7(register Vec *a, register f32 scale)
-{
-    asm {
-        mfc1 v0, scale
-        lqc2 vf1, 0(a)
-        qmtc2.ni v0, vf2
-        vmulx.xyz vf1, vf1, vf2x
-        sqc2 vf1, 0(a)
     }
 }
 
@@ -200,7 +178,7 @@ void func_0015EF70(Obj_0015EF70 *o)
 
     if (~o->unk_100 & 1) {
         inline_0015EF70_4(&diff.vec0, &o->unk_C0, &o->unk_D0);
-        inline_0015EF70_6(&o->unk_E0.vec0, &diff.vec0, &diff.vec0);
+        inline_0015EF70_5(&o->unk_E0.vec0, &diff.vec0, &diff.vec0);
         func_0012E8A0(&diff.vec0);
 
         if (o->unk_100 & 4) {
@@ -213,7 +191,7 @@ void func_0015EF70(Obj_0015EF70 *o)
             func_0012E9A0(&o->unk_80.vec0, &o->unk_E0.vec0, &o->unk_80.vec0, 0.0078125f);
         }
 
-        inline_0015EF70_5(&o->unk_60, &o->unk_80.vec0, &o->unk_60);
+        inline_00157920_2(&o->unk_60, &o->unk_60, &o->unk_80.vec0);
         func_0012E9E0(&o->unk_80.vec0, &o->unk_80.vec0, &o->unk_80.vec0, 0.03125f);
     } else {
         /* a vector kept in the scratchpad */
@@ -225,7 +203,7 @@ void func_0015EF70(Obj_0015EF70 *o)
     func_0012E9A0(&o->unk_70.vec0, &o->unk_E0.vec0, &o->unk_70.vec0, 0.75f);
 
     neg = o->unk_20;
-    inline_0015EF70_7(&neg.vec0, -1.0f);
+    inline_00156B40_4(&neg.vec0, &neg.vec0, -1.0f);
     func_0012E9A0(&o->unk_60, &neg.vec0, &o->unk_60, 0.083333336f);
 
     inline_0015EF70_4(&diff.vec0, &o->unk_60, &o->unk_70.vec0);
@@ -236,8 +214,8 @@ void func_0015EF70(Obj_0015EF70 *o)
     n = func_0012E8A0(&diff.vec0);
     func_0012E9A0(&o->unk_60, &diff.vec0, &o->unk_60, 0.33333334f * (n - 7.0f));
 
-    inline_0015EF70_5(&o->unk_D0, &o->unk_A0, &o->unk_70.vec0);
-    inline_0015EF70_5(&o->unk_C0, &o->unk_90, &o->unk_60);
+    inline_00157920_2(&o->unk_D0, &o->unk_70.vec0, &o->unk_A0);
+    inline_00157920_2(&o->unk_C0, &o->unk_60, &o->unk_90);
     func_0012E9E0(&o->unk_A0, &o->unk_A0, &o->unk_A0, 0.03125f);
     func_0012E9E0(&o->unk_90, &o->unk_90, &o->unk_90, 0.03125f);
 }

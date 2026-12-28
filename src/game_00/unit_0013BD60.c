@@ -34,8 +34,6 @@ void func_0013DE10();
 
 int func_0013DDA0();
 
-extern s32 D_006A6D20;
-
 extern s32 D_006A6D30;
 
 extern s32 D_006A6D38;
@@ -46,8 +44,6 @@ void func_0013E1A0();
 
 s32 func_0013C6D0(char *arg0, s32 *arg1, s32 *arg2);
 
-s8 func_0013C7A0(s32 arg0);
-
 char *strcpy(char *dst, const char *src);
 
 void func_0013DDF0();
@@ -55,26 +51,6 @@ void func_0013DDF0();
 void func_0013DED0();
 
 extern s32 D_001BEE08;
-
-typedef struct Elem_0013C1C0 {
-    /* 0x00 */ s32 unk_0;
-    /* 0x04 */ s32 unk_4;
-    /* 0x08 */ s32 unk_8;
-    /* 0x0C */ s32 unk_C;
-    u8 pad_10[0x10];
-} Elem_0013C1C0;
-
-typedef struct Obj_006A6D08 {
-    u8 pad_0[0x60];
-    /* 0x60 */ Elem_0013C1C0 *unk_60;
-    /* 0x64 */ s32 unk_64;
-    u8 pad_68[4];
-    /* 0x6C */ struct Obj_006A6D08 *unk_6C;
-} Obj_006A6D08;
-
-extern Obj_006A6D08 *D_006A6D08;
-
-extern s32 D_006A6D18;
 
 void func_0013BE60();
 
@@ -110,7 +86,7 @@ void func_0013BD60(s32 arg0)
     if ((p = __nw__FUi(0x80)) != 0) {
         func_0013BE60(p);
     }
-    D_006A6D18 = (s32)p;
+    D_006A6D18 = p;
     D_006A6D08 = 0;
     D_001BEE08 = 0x10000;
     D_006A6D20 = -1;
@@ -182,12 +158,12 @@ INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013BD60", func_0013BFB0);
 
 /* Calls func_0013E080 with the four words of every element of every object in the list that
    starts at D_006A6D08. Each object's first element is passed before its count is read. */
-void func_0013C1C0(void)
+void func_0013C1C0(Obj_006A6D18 *arg0)
 {
-    Obj_006A6D08 *o;
+    Obj_0013BC80 *o;
     s32 i;
 
-    for (o = D_006A6D08; o != 0; o = o->unk_6C) {
+    for (o = D_006A6D08; o != 0; o = o->link_6C) {
         i = 0;
         do {
             func_0013E080(o->unk_60[i].unk_0, o->unk_60[i].unk_4, o->unk_60[i].unk_C, o->unk_60[i].unk_8);

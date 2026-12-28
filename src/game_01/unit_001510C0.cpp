@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game_00/unit_0013BD60.h"
 #include "game_00/unit_0012C810.h"
 #include "game_01/obj430.h"
 #include "game_00/unit_0012DF10.h"
@@ -33,11 +34,9 @@ typedef struct Obj_001517A0 {
     /* 0xBC */ u8 unk_BC;
 } Obj_001517A0;
 
-extern s32 D_006A6D20;
 
 extern s32 D_006AEDE0;
 
-void func_0013C7A0(...);
 
 void func_0013C830(...);
 

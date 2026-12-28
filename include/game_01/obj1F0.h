@@ -2,6 +2,7 @@
 #define GAME_01_OBJ1F0_H
 #include "common.h"
 #include "obj_006A6730.h"
+#include "game_01/obj530.h"
 /* The object whose two quadwords at +0x10 and +0x30 are saved to and restored from
    the backup pair at +0x1F0/+0x200, agreed by func_00159E20, func_0015B500 and
    func_0015BA00. func_0015B500 writes the backup pair from +0x10/+0x30, func_0015BA00
@@ -19,10 +20,15 @@ typedef struct Sub54 {
 typedef struct ObjCC {
     /* 0x00 */ Vec unk_00;
     Vec unk_10;
-    f32 unk_20;
-    u8 pad_24[0x5C];
-    f32 unk_80;
-    u8 pad_84[0x2C];
+    Vec unk_20;
+    u8 pad_30[0x30];
+    s32 unk_60;
+    u8 pad_64[0xC];
+    f32 unk_70;
+    u8 pad_74[0xC];
+    Vec unk_80;
+    u8 pad_90[0x10];
+    Vec unk_A0;
     f32 unk_B0;
     u8 pad_B4[0xC];
     s32 unk_C0;
@@ -35,7 +41,9 @@ typedef struct Obj1F0 {
     Quad unk_10;
     unsigned char unk_20[0x10];
     u128 unk_30;
-    unsigned char unk_40[0x20];
+    unsigned char unk_40[0x18];
+    s32 unk_58;
+    unsigned char unk_5C[4];
     u32 unk_60;
     u8 pad_64[0x2C];
     void *unk_90;
@@ -54,7 +62,9 @@ typedef struct Obj1F0 {
     Quad unk_230;
     u128 unk_240;
     /* 0x250 */ Vec unk_250;
-    unsigned char unk_260[0x30];
+    unsigned char unk_260[4];
+    Holder *unk_264;
+    unsigned char unk_268[0x28];
     /* 0x290 */ Vec unk_290;
 } Obj1F0;
 #endif

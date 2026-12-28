@@ -102,7 +102,7 @@ void func_0013E690(Obj_0013E690 *o)
 void func_0013E6A0(void) {
 }
 
-void func_0013E6B0(void) {
+void func_0013E6B0(void *arg0) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013E1D0", func_0013E6C0);

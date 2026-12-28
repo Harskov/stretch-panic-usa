@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game_00/unit_0013BD60.h"
 #include "obj_006A6730.h"
 #include "game_00/unit_0012C810.h"
 
@@ -19,7 +20,6 @@ extern Node *D_006B3880;
 
 extern s32 D_006B3888;
 
-extern s32 D_006A6D18;
 
 void func_0013BD20();
 

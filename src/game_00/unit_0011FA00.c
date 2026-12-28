@@ -37,15 +37,6 @@ typedef struct Obj_001972A0 {
     /* 0x00 */ f32 unk_0[6];
 } Obj_001972A0;
 
-typedef struct Obj_006A6D18 {
-    /* 0x00 */ u8 pad_0[0x60];
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ f32 unk_64;
-    /* 0x68 */ f32 unk_68;
-    /* 0x6C */ f32 unk_6C;
-    /* 0x70 */ f32 unk_70;
-} Obj_006A6D18;
-
 extern char D_0069B250[];
 
 extern char D_0069B270[];
@@ -73,8 +64,6 @@ extern Obj_00197260 D_00197280;
 extern Obj_001972A0 D_001972A0;
 
 extern void *D_006A66E8;
-
-extern Obj_006A6D18 *D_006A6D18;
 
 extern s32 D_006A6D30;
 
@@ -113,8 +102,6 @@ void func_00121640(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_001238D0(void);
 
 void func_0012E6D0(void *arg0);
-
-void func_0013BD60(s32 arg0);
 
 s32 func_0013C510(s32 arg0, char *arg1);
 

@@ -2,6 +2,7 @@
 #include "obj_006A6730.h"
 #include "mw_runtime.h"
 #include "vec.h"
+#include "game_01/unit_0016FA30.h"
 
 extern s32 D_0062FEA0;
 
@@ -21,11 +22,9 @@ void func_00171320(s32 arg0, f32 arg1, f32 arg2, f32 arg3);
 
 void func_0017C840(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, s32 arg10);
 
-s32 func_0016FAB0(f32 arg0);
-
 void func_001711B0(s32 arg0, s32 arg1, Vec *arg2, s32 arg3);
 
-void func_001780C0(void *arg0, s32 arg1, s32 arg2, Vec *arg3, f32 arg4, f32 arg5);
+void func_001780C0(void *arg0, s32 arg1, f32 *arg2, Vec *arg3, f32 arg4, f32 arg5);
 
 void func_00171760(s32 arg0, Vec *arg1, s32 arg2, f32 arg3);
 

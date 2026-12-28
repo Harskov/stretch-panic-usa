@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "game_01/obj168.h"
+#include "game_01/unit_0016BDF0.h"
 
 #include "game_01/scratchpad.h"
 
@@ -35,11 +36,9 @@ typedef struct Obj130 {
     f32 unk_130;
 } Obj130;
 
-extern void func_0016D9F0(Obj2F4 *o, Vec *arg1);
+void func_0016D9F0(Obj2F4 *o, Vec *arg1);
 
 s32 func_00172A80(s32 arg0);
-
-void func_0016BED0(s32 arg0, f32 arg1, u32 arg2, s32 arg3, s32 arg4);
 
 void func_0016D6B0(Obj168 *arg0);
 
@@ -74,7 +73,7 @@ void func_0016D8A0(Obj130 *arg0)
     }
 }
 
-int func_0016D900(void) {
+int func_0016D900(void *arg0) {
     return 0;
 }
 

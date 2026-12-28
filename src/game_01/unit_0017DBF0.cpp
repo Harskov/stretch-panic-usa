@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game_00/unit_0013BD60.h"
 #include "game_01/obj_006A6B88.h"
 #include "obj_006A6730.h"
 #include "types.h"
@@ -89,13 +90,12 @@ typedef struct Obj_0017E270 {
     /* 0x130 */ s32 unk_130;
 } Obj_0017E270;
 
-extern s32 D_006A6D18;
 
 extern "C" Obj_00121C10 *func_00121C10(s32 arg0);
 
 extern "C" void func_0013BD20(s32 *arg0, Elem_006A6730 *arg1);
 
-extern "C" void func_0013BFB0(s32 arg0, s32 *arg1);
+extern "C" void func_0013BFB0(Obj_006A6D18 *arg0, s32 *arg1);
 
 extern "C" void func_0017E270(Obj_0017E270 *arg0);
 

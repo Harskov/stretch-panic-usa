@@ -25,6 +25,7 @@ void func_0012D900(Elem_006A6730 *arg0, f32 arg1);
 void func_0012D9E0(Elem_006A6730 *arg0, f32 arg1);
 void func_0012DAC0(Elem_006A6730 *arg0, f32 arg1);
 void func_0012DBA0(Elem_006A6730 *arg0, f32 arg1, f32 arg2, f32 arg3);
+void func_0012DD20(Elem_006A6730 *arg0, Vec *arg1);
 void func_0012DDB0(Elem_006A6730 *arg0, f32 arg1, f32 arg2, f32 arg3);
 void func_0012DE80(Elem_006A6730 *arg0, f32 arg1);
 

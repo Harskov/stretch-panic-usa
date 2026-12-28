@@ -783,7 +783,7 @@ func_00124360	unit_00123520	function	matched	gameplay/game_00.003	call-graph com
 func_00124390	unit_00123520	function	matched	gameplay/game_00.005	call-graph community of 66 function(s) from func_00123590
 func_001243D0	unit_00123520	function	matched	gameplay/game_00.005	call-graph community of 66 function(s) from func_00123590
 func_001244C0	unit_00123520	function	matched	gameplay/game_00.005	call-graph community of 66 function(s) from func_00123590
-func_00124500	unit_00123520	function	wip	gameplay/game_00.003	call-graph community of 68 function(s) from func_00121C10
+func_00124500	unit_00123520	function	matched	gameplay/game_00.003	call-graph community of 68 function(s) from func_00121C10
 func_001247B0	unit_00123520	function	wip	gameplay/game_00.003	call-graph community of 68 function(s) from func_00121C10
 func_00124900	unit_00123520	function	matched	gameplay/game_00.003	call-graph community of 68 function(s) from func_00121C10
 func_001249B0	unit_00123520	function	matched	gameplay/game_00.003	call-graph community of 68 function(s) from func_00121C10
@@ -1497,7 +1497,7 @@ func_0015B500	unit_00159F10	function	matched	gameplay/game_01.003	call-graph com
 func_0015B540	unit_00159F10	function	matched	gameplay/game_01.003	call-graph community of 38 function(s) from func_00151820
 func_0015B620	unit_00159F10	function	asm	platform	VU0 macro mode: lqc2, sqc2, vsub.xyz
 func_0015B800	unit_00159F10	function	matched	gameplay/game_01.003	call-graph community of 38 function(s) from func_00151820
-func_0015B8E0	unit_00159F10	function	wip	gameplay/game_01.003	call-graph community of 38 function(s) from func_00151820
+func_0015B8E0	unit_00159F10	function	matched	gameplay/game_01.003	call-graph community of 38 function(s) from func_00151820
 func_0015BA00	unit_00159F10	function	matched	gameplay/game_01.003	call-graph community of 38 function(s) from func_00151820
 func_0015BA80	unit_00159F10	function	matched	gameplay/game_00.013	call-graph community of 48 function(s) from func_00134CF0
 func_0015BBB0	unit_00159F10	function	wip	gameplay/game_00.013	call-graph community of 48 function(s) from func_00134CF0

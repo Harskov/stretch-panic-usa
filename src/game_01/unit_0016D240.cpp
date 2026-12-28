@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game_01/scratchpad.h"
 #include "types.h"
+#include "game_01/unit_0016BDF0.h"
 #include "game_00/unit_00132690.h"
 
 extern "C" {
@@ -139,7 +140,7 @@ typedef struct Obj_0016D430 {
     unsigned char unk_E0[0x4];
     /* 0x0E4 */ s32 unk_E4;
     unsigned char unk_E8[0x24];
-    /* 0x10C */ s32 unk_10C;
+    /* 0x10C */ Holder *unk_10C;
     unsigned char unk_110[0x24];
     /* 0x134 */ s32 unk_134;
     /* 0x138 */ f32 unk_138;
@@ -165,7 +166,6 @@ typedef struct Src_0016D430 {
     /* 0xA0 */ Quad unk_A0;
 } Src_0016D430;
 
-extern void func_0016BED0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4);
 
 extern "C" s32 func_0016D3D0(Obj_0016D560 *arg0, Src_0016D560 *arg1);
 
@@ -252,7 +252,7 @@ s32 func_0016D430(Obj_0016D430 *arg0, Src_0016D430 *arg1)
                 sqc2 vf1, 0x0(out)
             }
             if (arg0->unk_164 != 0) {
-                func_0016BED0(0, arg0->unk_60, arg0->unk_10C, 2, arg1->unk_70);
+                func_0016BED0(0, arg1->unk_70, arg0->unk_60, arg0->unk_10C, 2);
             }
         }
         arg0->unk_60 |= 0x800000;

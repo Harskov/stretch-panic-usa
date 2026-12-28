@@ -1,6 +1,7 @@
 #ifndef GAME_01_OBJ168_H
 #define GAME_01_OBJ168_H
 #include "common.h"
+#include "game_01/obj530.h"
 /* The object holding the counter pair at +0x164/+0x168, agreed by func_0016DC80 and
    func_0016DCD0: func_0016DC80 counts +0x168 down and, when it reaches zero, clears
    bit 0x04000000 of the flag word at +0x60 and zeroes +0x164; func_0016DCD0 copies
@@ -14,7 +15,7 @@ typedef struct Obj168 {
     unsigned char unk_20[0x40];
     /* 0x60 */ u32 unk_60;
     unsigned char unk_64[0xA8];
-    /* 0x10C */ s32 unk_10C;
+    /* 0x10C */ Holder *unk_10C;
     /* 0x110 */ s32 unk_110;
     unsigned char unk_114[0x20];
     /* 0x134 */ s32 unk_134;

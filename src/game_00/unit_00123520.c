@@ -79,6 +79,8 @@ f32 cosf(f32);
 
 f32 sinf(f32);
 
+void func_0012CB10(Elem_006A6730 *arg0, Elem_006A6730 *arg1);
+
 /* Sends the current buffer when it holds anything: clears the ID bits (28-30) of the last
    tag written, flushes the data cache, and starts the transfer on the object's channel. */
 void func_00123520(Obj_00123370 *o)
@@ -228,7 +230,70 @@ void func_001244C0(Obj_006A6730 *arg0)
     arg0->flags_350 |= 0xF00;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_00123520", func_00124500);
+/* Recomputes the matrices whose stacks flags_350 marks as changed, then the vectors that depend
+   on them. */
+void func_00124500(Obj_006A6730 *arg0)
+{
+    if (arg0->flags_350 & 0x100) {
+        func_0012CB10(arg0->cursor[0], &arg0->unk_460);
+    }
+    if (arg0->flags_350 & 0x700) {
+        arg0->unk_4B0 = *arg0->cursor[1];
+        func_0012C8F0(&arg0->unk_4B0, arg0->cursor[0]);
+        arg0->unk_3C0 = *arg0->cursor[2];
+        func_0012C8F0(&arg0->unk_3C0, &arg0->unk_4B0);
+    }
+
+    /* the source vector is at a fixed address in the scratchpad */
+    func_0012C9C0(arg0->cursor[1]->unk_0.v0, (Vec *)0x70000BC0, &arg0->unk_3A0);
+    func_0012C9C0(arg0->cursor[0]->unk_0.v0, &arg0->unk_3A0, &arg0->unk_3B0);
+
+    func_0012CA60(arg0->unk_460.unk_0.v0, &arg0->unk_1710[0].unk_0, &arg0->unk_1710[0].unk_10);
+    func_0012CA60(arg0->unk_460.unk_0.v0, &arg0->unk_1710[1].unk_0, &arg0->unk_1710[1].unk_10);
+    func_0012CA60(arg0->unk_460.unk_0.v0, &arg0->unk_1710[2].unk_0, &arg0->unk_1710[2].unk_10);
+    func_0012CA60(arg0->unk_460.unk_0.v0, &arg0->unk_1710[3].unk_0, &arg0->unk_1710[3].unk_10);
+
+    if (arg0->flags_360 & 0x80) {
+        switch (arg0->unk_18C0[0]) {
+        case 1:
+            func_0012C9C0(arg0->cursor[0]->unk_0.v0, &arg0->unk_18D0[0], &arg0->unk_1910[0]);
+            break;
+        case 2:
+            func_0012C9C0(arg0->unk_4B0.unk_0.v0, &arg0->unk_18D0[0], &arg0->unk_1910[0]);
+            break;
+        case 3:
+            func_0012C9C0(arg0->unk_4B0.unk_0.v0, &arg0->unk_18D0[0], &arg0->unk_1910[0]);
+            break;
+        }
+        switch (arg0->unk_18C0[1]) {
+        case 1:
+            func_0012C9C0(arg0->cursor[0]->unk_0.v0, &arg0->unk_18D0[1], &arg0->unk_1910[1]);
+            break;
+        case 2:
+            func_0012C9C0(arg0->unk_4B0.unk_0.v0, &arg0->unk_18D0[1], &arg0->unk_1910[1]);
+            break;
+        case 3:
+            func_0012C9C0(arg0->unk_4B0.unk_0.v0, &arg0->unk_18D0[1], &arg0->unk_1910[1]);
+            break;
+        }
+        switch (arg0->unk_18C0[2]) {
+        case 1:
+            func_0012C9C0(arg0->cursor[0]->unk_0.v0, &arg0->unk_18D0[2], &arg0->unk_1910[2]);
+            break;
+        case 2:
+            func_0012C9C0(arg0->unk_4B0.unk_0.v0, &arg0->unk_18D0[2], &arg0->unk_1910[2]);
+            break;
+        }
+        switch (arg0->unk_18C0[3]) {
+        case 1:
+            func_0012C9C0(arg0->cursor[0]->unk_0.v0, &arg0->unk_18D0[3], &arg0->unk_1910[3]);
+            break;
+        case 2:
+            func_0012C9C0(arg0->unk_4B0.unk_0.v0, &arg0->unk_18D0[3], &arg0->unk_1910[3]);
+            break;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00123520", func_001247B0);
 

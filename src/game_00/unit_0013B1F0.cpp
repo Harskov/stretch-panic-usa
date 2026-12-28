@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game_00/unit_0013B1F0.h"
+#include "game_00/unit_0013BD60.h"
 
 extern "C" {
 
@@ -14,18 +15,7 @@ void *__nw__FUi(u32 size);
 
 void func_00138F80(void *obj, Obj_00135570 **head_a, Obj_00135570 **head_b, f32 x, f32 y);
 
-typedef struct Obj_0013BC80 {
-    /* 0x00 */ s32 *unk_0;
-    u8 pad_4[0x5C];
-    /* 0x60 */ void *unk_60;
-    u8 pad_64[0x4];
-    /* 0x68 */ struct Obj_0013BC80 *link_68;
-    /* 0x6C */ struct Obj_0013BC80 *link_6C;
-} Obj_0013BC80;
-
 extern s32 D_0069C718;
-
-extern s32 D_006A6D08;
 
 void __dla__FPv(void *p);
 
@@ -208,7 +198,7 @@ Obj_0013BC80 *func_0013BC80(Obj_0013BC80 *o, s16 arg1)
         if (o->link_68 != 0)
             o->link_68->link_6C = o->link_6C;
         else
-            D_006A6D08 = (s32)o->link_6C;
+            D_006A6D08 = o->link_6C;
         if (arg1 > 0)
             __dl__FPv(o);
     }

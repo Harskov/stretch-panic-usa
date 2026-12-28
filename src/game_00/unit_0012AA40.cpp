@@ -1,4 +1,5 @@
 #include "common.h"
+#include "obj_006A6730.h"
 #include "game_00/obj90.h"
 #include "mw_runtime.h"
 #include "game_00/unit_0012AA40.h"
@@ -120,50 +121,17 @@ void func_0012B930(Obj_0012B1F0 *o, s32 arg1);
 
 void func_001348F0(Sub_0012B260 *arg0, Obj_0012B2E0 *arg1, s32 *arg2, Obj40 *arg3);
 
-typedef struct Obj_006A6730 {
-    u8 pad_0[0x70];
-    /* 0x70 */ u64 unk_70;
-    u8 pad_78[0x18];
-    /* 0x90 */ u8 unk_90;
-    u8 pad_91[0x2BF];
-    /* 0x350 */ u32 unk_350;
-    u8 pad_354[0xC];
-    /* 0x360 */ u32 unk_360;
-} Obj_006A6730;
-
 typedef struct Obj_0012B4A0 {
     u8 pad_0[0xD4];
     /* 0xD4 */ Sub_0012B260 **unk_D4;
     /* 0xD8 */ Sub_0012B260 **unk_D8;
 } Obj_0012B4A0;
 
-extern Obj_006A6730 *D_006A6730;
-
 void func_001269A0(Obj_006A6730 *obj, Sub_0012B260 *arg1, s32 arg2);
-
-void func_001277C0(Obj_006A6730 *obj, s32 arg1);
-
-void func_00127840(Obj_006A6730 *obj, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f32 arg5);
-
-void func_00127930(Obj_006A6730 *obj, s32 arg1);
-
-void func_00127BA0(Obj_006A6730 *obj);
 
 s32 func_00134520(Sub_0012B260 *arg0, Vec *arg1, Vec *arg2);
 
 s32 func_0012C590(Obj_006A6B88 *arg0, Elem_0012B800 *arg1);
-
-/* Stores a new flag word at 0x360. Copies its bits 12 and 13 to bits 0 and 14 of the
-   doubleword at 0x70, and records which of its low four bits changed in bits 4 to 7 of 0x350. */
-static inline void inline_0012B4A0(Obj_006A6730 *obj, u32 flags)
-{
-    obj->unk_90 = 1;
-    obj->unk_70 = ((flags & 0x1000) >> 12) | (obj->unk_70 & ~1);
-    obj->unk_90 = 1;
-    obj->unk_70 = (((flags & 0x2000) >> 13) << 14) | (obj->unk_70 & ~0x4000);
-    obj->unk_350 |= ((flags ^ obj->unk_360) & 0xF) << 4;
-    obj->unk_360 = flags;
-}
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012AA40", func_0012AA40);
 
@@ -300,7 +268,7 @@ void func_0012B4A0(Obj_0012B4A0 *o)
 
     func_00127930(D_006A6730, 0);
     func_00127930(D_006A6730, 5);
-    inline_0012B4A0(D_006A6730, D_006A6730->unk_360 | 0x400);
+    inline_00178990(D_006A6730, D_006A6730->flags_360 | 0x400);
     func_001277C0(D_006A6730, 1);
     func_00127840(D_006A6730, 0, 2, 0, 1, 0.0f);
     for (entry = o->unk_D8; entry != o->unk_D4; entry++) {

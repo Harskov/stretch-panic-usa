@@ -1,6 +1,6 @@
 #include "common.h"
 #include "game_01/rec10.h"
-#include "game_01/obj530.h"
+#include "game_01/unit_0016BDF0.h"
 #include "vec.h"
 #include "game_00/unit_0012DF10.h"
 #include "game_01/obj_006A6B80.h"
@@ -79,7 +79,7 @@ bool func_0016BEB0(s32 *arg0)
     return r;
 }
 
-void func_0016BED0(s32 mode, u32 flags, Holder *o, s32 idx, f32 v)
+void func_0016BED0(s32 mode, f32 v, u32 flags, Holder *o, s32 idx)
 {
     s32 sel;
     u8 big;
