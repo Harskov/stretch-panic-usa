@@ -2,6 +2,8 @@
 #include "game_00/obj90.h"
 #include "mw_runtime.h"
 #include "game_00/unit_0012AA40.h"
+#include "game_00/unit_0012DF10.h"
+#include "game_01/obj_006A6B88.h"
 
 extern "C" {
 
@@ -16,7 +18,10 @@ typedef struct Obj30 {
 typedef struct Obj40 {
     /* 0x00 */ Quad unk_0;
     /* 0x10 */ Quad unk_10;
-    /* 0x20 */ Quad unk_20;
+    /* 0x20 */ union {
+        u128 q0;
+        s32 i0[4];
+    } unk_20;
     /* 0x30 */ Quad unk_30;
 } Obj40;
 
@@ -26,17 +31,32 @@ typedef struct Obj50 {
     /* 0x40 */ Quad unk_40;
 } Obj50;
 
+class Sub_0012B260 {
+public:
+    virtual void m0();
+    virtual s32 m1();
+    virtual void m2();
+};
+
+typedef struct Elem_0012B800 {
+    /* 0x00 */ Vec unk_0;
+    u8 unk_10[0x4];
+    /* 0x14 */ f32 unk_14;
+    u8 unk_18[0x8];
+} Elem_0012B800;
+
 typedef struct Obj_0012B1F0 {
     u8 unk_00[0x58];
     /* 0x58 */ s32 unk_58;
     u8 unk_5C[0x54];
     /* 0xB0 */ s32 *unk_B0;
     /* 0xB4 */ s32 unk_B4;
-    u8 unk_B8[0x14];
-    /* 0xCC */ s32 *unk_CC;
+    u8 unk_B8[0x10];
+    /* 0xC8 */ Elem_0012B800 *unk_C8;
+    /* 0xCC */ Sub_0012B260 **unk_CC;
     u8 unk_D0[0x4];
-    /* 0xD4 */ s32 unk_D4;
-    /* 0xD8 */ s32 unk_D8;
+    /* 0xD4 */ Sub_0012B260 **unk_D4;
+    /* 0xD8 */ Sub_0012B260 **unk_D8;
     u8 unk_DC[0x14];
     /* 0xF0 */ Obj30 unk_F0;
     /* 0x120 */ Obj40 unk_120;
@@ -47,7 +67,7 @@ typedef struct Obj_0012B1F0 {
     /* 0x1D4 */ f32 unk_1D4;
 } Obj_0012B1F0;
 
-void func_0012B6D0(...);
+void func_0012B6D0(Obj_0012B1F0 *o, s32 i);
 
 extern s32 D_0069C270;
 
@@ -70,13 +90,6 @@ typedef struct Obj_0012B0F0 {
     u8 unk_4[0x1C];
     void *unk_20;
 } Obj_0012B0F0;
-
-class Sub_0012B260 {
-public:
-    virtual void m0();
-    virtual void m1();
-    virtual void m2();
-};
 
 struct Obj_0012B260 {
     u8 unk_00[0xB8];
@@ -105,7 +118,7 @@ s32 func_0012B800(Obj_0012B1F0 *o, s32 arg1);
 
 void func_0012B930(Obj_0012B1F0 *o, s32 arg1);
 
-void func_001348F0(s32 arg0, Obj_0012B2E0 *arg1, s32 *arg2, Obj40 *arg3);
+void func_001348F0(Sub_0012B260 *arg0, Obj_0012B2E0 *arg1, s32 *arg2, Obj40 *arg3);
 
 typedef struct Obj_006A6730 {
     u8 pad_0[0x70];
@@ -120,13 +133,13 @@ typedef struct Obj_006A6730 {
 
 typedef struct Obj_0012B4A0 {
     u8 pad_0[0xD4];
-    /* 0xD4 */ s32 *unk_D4;
-    /* 0xD8 */ s32 *unk_D8;
+    /* 0xD4 */ Sub_0012B260 **unk_D4;
+    /* 0xD8 */ Sub_0012B260 **unk_D8;
 } Obj_0012B4A0;
 
 extern Obj_006A6730 *D_006A6730;
 
-void func_001269A0(Obj_006A6730 *obj, s32 arg1, s32 arg2);
+void func_001269A0(Obj_006A6730 *obj, Sub_0012B260 *arg1, s32 arg2);
 
 void func_001277C0(Obj_006A6730 *obj, s32 arg1);
 
@@ -135,6 +148,10 @@ void func_00127840(Obj_006A6730 *obj, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f3
 void func_00127930(Obj_006A6730 *obj, s32 arg1);
 
 void func_00127BA0(Obj_006A6730 *obj);
+
+s32 func_00134520(Sub_0012B260 *arg0, Vec *arg1, Vec *arg2);
+
+s32 func_0012C590(Obj_006A6B88 *arg0, Elem_0012B800 *arg1);
 
 /* Stores a new flag word at 0x360. Copies its bits 12 and 13 to bits 0 and 14 of the
    doubleword at 0x70, and records which of its low four bits changed in bits 4 to 7 of 0x350. */
@@ -274,12 +291,12 @@ s32 func_0012B2E0(Obj_0012B1F0 *o, Obj_0012B2E0 *arg1)
 void func_0012B490(void) {
 }
 
-/* Sets flag 0x400 in the object D_006A6730 points to, then calls func_001269A0 with each word
+/* Sets flag 0x400 in the object D_006A6730 points to, then calls func_001269A0 with each object
    from unk_D8 up to unk_D4. The two func_00127930 calls before the loop probably pair with the
    two func_00127BA0 calls after it. */
 void func_0012B4A0(Obj_0012B4A0 *o)
 {
-    s32 *entry;
+    Sub_0012B260 **entry;
 
     func_00127930(D_006A6730, 0);
     func_00127930(D_006A6730, 5);
@@ -295,9 +312,61 @@ void func_0012B4A0(Obj_0012B4A0 *o)
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012AA40", func_0012B5E0);
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012AA40", func_0012B6D0);
+/* Walks the word table at 0xB0 from entry i: the low half selects an element for func_0012C590,
+   and the walk ends there when it returns 0. The high half is either a flagged index into the
+   object table at 0xCC or a count of following entries, each visited in turn. An object whose m1
+   returns nonzero is appended to the list at 0xD4. */
+void func_0012B6D0(Obj_0012B1F0 *o, s32 i)
+{
+    u32 word;
+    u32 n;
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012AA40", func_0012B800);
+    word = o->unk_B0[i];
+    n = (word >> 16) & 0xFFFF;
+    if (func_0012C590(D_006A6B88, &o->unk_C8[word & 0xFFFF]) == 0)
+        return;
+    if (n & 0x8000) {
+        n &= ~0x8000;
+        func_001269A0(D_006A6730, o->unk_CC[n], 0);
+        if (o->unk_CC[n]->m1() != 0) {
+            *o->unk_D4 = o->unk_CC[n];
+            o->unk_D4++;
+        }
+    } else {
+        while (n != 0) {
+            i++;
+            n--;
+            func_0012B6D0(o, o->unk_B0[i]);
+        }
+    }
+}
+
+/* Probably a walk over a tree packed into the word table at 0xB0: an entry's low half picks an
+   element of the table at 0xC8, its high half either counts the child entries that follow it or,
+   with bit 0x8000 set, selects an object of the table at 0xCC, which goes to func_00134520. */
+s32 func_0012B800(Obj_0012B1F0 *o, s32 arg1)
+{
+    u32 word;
+    s32 count;
+    s32 elem;
+
+    word = o->unk_B0[arg1];
+    count = (word >> 16) & 0xFFFF;
+    elem = word & 0xFFFF;
+    if (func_0012E870(&o->unk_F0.unk_0.vec0, &o->unk_C8[elem].unk_0) <= o->unk_C8[elem].unk_14) {
+        if (count & 0x8000) {
+            o->unk_120.unk_20.i0[1] = count & ~0x8000;
+            return func_00134520(o->unk_CC[o->unk_120.unk_20.i0[1]], &o->unk_F0.unk_0.vec0, &o->unk_120.unk_0.vec0);
+        }
+        while (count != 0) {
+            arg1++;
+            count--;
+            if (func_0012B800(o, o->unk_B0[arg1]) != 0)
+                return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012AA40", func_0012B930);
 

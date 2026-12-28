@@ -3,6 +3,7 @@
 #include "game_01/scratchpad.h"
 #include "game_00/unit_0013DE70.h"
 #include "game_00/unit_0013BD60.h"
+#include "mw_runtime.h"
 
 typedef struct Obj_001530C0 {
     /* 0x00 */ s32 unk_0;
@@ -38,6 +39,44 @@ f32 cosf(f32);
 
 f32 sinf(f32);
 
+typedef struct Obj_001561B0 {
+    /* 0x000 */ u8 pad_0[0x160];
+    /* 0x160 */ Quad unk_160;
+} Obj_001561B0;
+
+typedef struct Sub_001561B0 {
+    /* 0x00 */ Quad unk_0;
+    /* 0x10 */ Quad unk_10;
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ f32 unk_24;
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ s32 unk_2C;
+    /* 0x30 */ s32 unk_30;
+} Sub_001561B0;
+
+f32 func_0016B6B0(f32, f32);
+
+void func_00164040();
+
+/* Writes the block's first values: the quad at 0x70000BE0 of the scratchpad twice, two floats and
+   three integers. */
+static inline void inline_001561B0(Sub_001561B0 *p, f32 x, f32 y)
+{
+    p->unk_0 = *(Quad *)0x70000BE0;
+    p->unk_10 = *(Quad *)0x70000BE0;
+    p->unk_20 = x;
+    p->unk_24 = y;
+    p->unk_28 = 16;
+    p->unk_2C = 3;
+    p->unk_30 = 2;
+}
+
+/* Returns a random value between 1 / a and 1 / b. */
+static inline f32 inline_001561B0_2(f32 a, f32 b)
+{
+    return func_0016B6B0(1.0f / a, 1.0f / b);
+}
+
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_001530C0", func_001530C0);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_001530C0", func_001535C0);
@@ -62,7 +101,29 @@ INCLUDE_ASM("asm/nonmatchings/game_01/unit_001530C0", func_00155CC0);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_001530C0", func_00155F90);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_001530C0", func_001561B0);
+/* Allocates an object of 0x70 bytes; func_00164040 fills it from a block of parameters, so it is
+   probably the constructor. The block starts with its first values, then takes the quad at
+   +0x160 of arg0 and a random float between 1/6 and 1/4. */
+void func_001561B0(Obj_001561B0 *arg0)
+{
+    Sub_001561B0 params;
+    void *obj;
+    f32 divisor = 6.0f;
+
+    inline_001561B0(&params, 1.0f, 1.0f);
+
+    params.unk_0 = arg0->unk_160;
+    params.unk_10 = *(Quad *)0x70000BE0;
+    params.unk_20 = 0.0f;
+    params.unk_24 = inline_001561B0_2(divisor, 4.0f);
+    params.unk_2C = 0;
+    params.unk_30 = 0;
+    params.unk_28 = 6;
+
+    if ((obj = __nw__FUi(0x70)) != 0) {
+        func_00164040(obj, &params);
+    }
+}
 
 void func_001562A0(Obj_001530C0_3 *arg0) {
     Obj_001530C0_2 *mid;

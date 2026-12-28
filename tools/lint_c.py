@@ -104,7 +104,9 @@ A game compiled by ee-gcc (remediation 2026-12-22-remediation-202; the repositor
 spelling: ee-gcc knows only GNU's statement, `__asm__ __volatile__ ("..." : outputs : inputs : clobbers)`. There such a
 statement is judged as the block is above, by the instructions of its template: all COP2 is `vu0-asm`, `min.s`/`max.s` is
 `fpu-asm`, `sync`/`ei`/`di` is `kernel-asm`, and anything else is `inline-asm` (error), a float conversion included, since ee-gcc
-compiles the plain cast inline. A `long` is 8 bytes there (CodeWarrior's is 4), which `member-offset` counts with.
+compiles the plain cast inline. `abs.s`, `sqrt.s` and a truncation whose value stays in the FPU (`cvt.w.s` with the `cvt.s.w` of
+its result, and a `mfc1` that reads it on the way) are `fpu-asm` too, and so are a conversion through an FPU register the statement names itself and the `mtc1` of a value that the VU0 statement
+before it wrote. A `long` is 8 bytes there (CodeWarrior's is 4), which `member-offset` counts with.
 
 Readability debt at bank time (round 26, WP8; BFM's inversions in this project's terms):
 `register-pin` (advisory) — a function whose body keeps a `register` declaration, or an
@@ -125,6 +127,7 @@ the match record (`match.lint`) with a note, so S8 consolidate finds them;
 
 import argparse
 import bisect
+import functools
 import json
 import re
 import struct
@@ -147,9 +150,12 @@ BYTE_CASTS = {"u8", "s8", "char", "void"}  # a cast back to bytes reinterprets n
 
 RULES = [
     # ((Ent *)&D_x[i])->f  — an element address re-typed as a different, overlapping struct
-    ("overlay-cast", "error", re.compile(CAST_TYPE + r"\s*&\s*[A-Za-z_]\w*\s*\[")),
+    # (a cast to a byte pointer re-types nothing: `stream->read((char *)&score[0], 160)`; bytes counted from it are byte-offset's)
+    ("overlay-cast", "error", re.compile(r"(?!" + BYTE_TYPE + r"|\(\s*(?:const\s+)?void\s*\*\s*\))" + CAST_TYPE + r"\s*&\s*[A-Za-z_]\w*\s*\[")),
     # (u8 *)p + 0x1c, (char *)this + 1  — bytes counted from a pointer to reach a field
-    ("byte-offset", "error", re.compile(BYTE_TYPE + r"\s*\(?\s*[A-Za-z_][\w>.-]*\s*\)?\s*[+-]\s*(?:0[xX][0-9A-Fa-f]+|\d+|[A-Za-z_]\w*)")),
+    # (`*(u8 *)a - *(u8 *)b` subtracts two bytes read, and `(char *)img + img->dataoffset` follows an offset the data itself holds)
+    ("byte-offset", "error", re.compile(r"(?<!\*)" + BYTE_TYPE + r"\s*\(?\s*[A-Za-z_][\w>.-]*\s*\)?\s*[+-]\s*"
+                                        r"(?:0[xX][0-9A-Fa-f]+|\d+|[A-Za-z_]\w*\b(?!\s*(?:->|\.)))")),
     # s->pad_28 + 0x34, &o.pad_34  — a padding member is bytes no code reaches (K1 §4), so code that reaches one counts
     # bytes to a field (fate run 2026-10-23-050 F-2 and F-3: memset(s->pad_28 + 0x34, 0, 0x34) and pad_34 passed by
     # address linted clean; both rewritten as members at 100)
@@ -181,6 +187,7 @@ RULES = [
 # the shared rules of the contract the PS2 project's lint did not carry (remediation 2026-10-14-remediation-16, the migration):
 # a placeholder a draft or an operator left, and a debug print the function's draft does not have
 PLACEHOLDER = re.compile(r"\b(?:TODO|FIXME|XXX)\b|\?\?\?")
+MACRO = re.compile(r"^[ \t]*#[ \t]*define\b(?:\\\n|[^\n])*", re.M)
 M2C_PLACEHOLDER = re.compile(r"\bM2C_[A-Z_]+\b")
 TRACE_CALL = re.compile(r"\b(?:printf|scePrintf|sceDevConsPrintf|puts|Kprintf)\s*\(")
 
@@ -199,8 +206,8 @@ TYPEDEF_REDECLARE = re.compile(r"^\s*typedef\s+[\w\s]+?\s+(u8|u16|u32|u64|u128|s
 # 2026-10-17-remediation-37, redakai run 2026-10-17-043 F-3)
 PROCESS_COMMENT = re.compile(r"\brun \d{3,}\b|\bruns?/|\bwip/|\b\d{4}-\d{2}-\d{2}-\d{3,}\b|\bK[1-9]\s*§?\s*\d|\bcalibration candidate\b|\bremediation\b"
                              r"|\bmatched\b|\bnormali[sz]ers?\b|\bK[1-9]-"
-                             r"|\bF-\d+\b|\bRUN-|\b[A-Za-z_]\w*\.py\b|\bpermuter\b|\battempt[- ]#?\d|\bMatchRunner\b"
-                             r"|\bobjdiff\b|\bscor(?:e|ed)(?: at)?\s*[:=]?\s*\d|\bmatch\w*\s+(?:at\s+)?\d{1,3}(?:\.\d+)?\s?%"
+                             r"|\bF-\d+\b|\b(?-i:RUN-)|\b[A-Za-z_]\w*\.py\b|\bpermuter\b|\battempt[- ]#?\d|\bMatchRunner\b"
+                             r"|\bobjdiff\b|\bscor(?:e|ed)(?: at)?\s*[:=]?\s*\d{2,3}\b|\bmatch\w*\s+(?:at\s+)?\d{1,3}(?:\.\d+)?\s?%"
                              r"|\b\d{1,3}(?:\.\d+)?\s?%\s+match|\breference/|\b(?:MANIFEST|pack)\.json\b|\bthe pack'?s\b"
                              r"|\bGhidra\b|\bPS2Recomp\b|\bsce-symbol-scanner\b|\bm2c\b|\bmwccgap\b", re.I)
 COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
@@ -256,6 +263,9 @@ COP1_CONV_MNEMONIC = re.compile(r"^(?:cvt\.[ws]\.[ws]|trunc\.w\.[sd]|round\.w\.[
 # the FPU's minimum and maximum (remediation 2026-12-19-remediation-193, stretch-panic run 2026-12-19-064 F-2): a C clamp is
 # compares and branches on both pinned builds, so a block of them is `fpu-asm` as well
 COP1_MINMAX = re.compile(r"^(?:min|max)\.s$", re.I)
+# FPU instructions ee-gcc does not write for the C that means the same: `fabsf`, `sqrtf` and `(float)(int)f` compile to other bytes
+# (SSX 3: 75, 63 and 12 functions stop matching when the C takes the place of the helper's asm)
+COP1_ONE = re.compile(r"^(?:abs|sqrt)\.s$", re.I)
 # EE kernel macro instructions (remediation 28, fate-unlimited-codes-jp run 2026-09-30-022 F-1):
 # the SDK's ExitHandler() (`sync; ei`) at the end of an INTC handler, and EI()/DI(). No C
 # spelling emits them, so a block of nothing else is reported as `kernel-asm` (advisory).
@@ -306,7 +316,7 @@ def gnu_asm_statements(text):
             else:
                 depth += {"(": 1, ")": -1}.get(ch, 0)
             i += 1
-        out.append((text.count("\n", 0, m.start()) + 1, text.count("\n", 0, i) + 1, _statements("".join(template))))
+        out.append((line_at(text, m.start()), line_at(text, i), _statements("".join(template))))
     return out
 
 
@@ -316,13 +326,42 @@ def fpu_statement(mn):
     return bool(COP1_CONV_MNEMONIC.match(mn) or COP1_MINMAX.match(mn)) or mn.lower() == "nop"
 
 
+def fpu_only(stmts):
+    """Whether a GNU statement holds only what ee-gcc writes for no C: `abs.s` or `sqrt.s`, or a truncation that stays in the FPU,
+    `cvt.w.s f, x` with the `cvt.s.w` of the same register after it and at most a `mfc1` that reads it between the two, or a
+    conversion to an integer through a register it names itself (`cvt.w.s $f4, x` and `mfc1 r, $f4`: a library's own helper,
+    where a cast takes the first free register). Any other conversion alone is a cast, which the compiler writes itself."""
+    rows = [(mn.lower(), ops) for mn, ops in stmts if mn.lower() != "nop"]
+    if len(rows) == 1:
+        return bool(COP1_ONE.match(rows[0][0]))
+    if len(rows) == 2 and rows[0][0] in ("cvt.w.s", "trunc.w.s") and rows[1][0] == "mfc1" and rows[0][1]:
+        return bool(re.fullmatch(r"\$?f\d+", rows[0][1][0])) and rows[1][1][1:] == rows[0][1][:1]
+    if len(rows) not in (2, 3) or rows[0][0] != "cvt.w.s" or rows[-1][0] != "cvt.s.w" or not rows[0][1]:
+        return False
+    whole = rows[0][1][0]
+    return rows[-1][1][1:] == [whole] and all(mn == "mfc1" and ops[1:] == [whole] for mn, ops in rows[1:-1])
+
+
+ASM_OPERANDS = re.compile(r'"([^"]*)"\s*\(\s*([A-Za-z_]\w*)\s*\)')
+
+
+def vu0_move_apart(text, before, here):
+    """Whether the statement on the lines `here` (first, last) is the one `mtc1` of a value that the VU0 statement on `before`
+    wrote: one transfer in two statements, which lets the compiler put an instruction between them."""
+    def operands(span):
+        return ASM_OPERANDS.findall("\n".join(text.splitlines()[span[0] - 1:span[1]]))
+    read = {v for c, v in operands(here) if not c.startswith(("=", "+"))}
+    return bool(read & {v for c, v in operands(before) if c.startswith("=")})
+
+
 def vu0_neutral(mn, ops):
-    """A statement a VU0 block may carry besides COP2 instructions and the scalar transfer
+    """A statement a VU0 block, or a block of the FPU's conversions, may carry besides its own instructions and the scalar transfer
     (remediation 28, stretch-panic-usa run 2026-09-30-023 F-1): `nop` (padding the target
     carries, 112 of 112 bytes on func_00121A60 with it) and `.set noreorder` / `.set reorder`,
     which keep the pinned assembler from putting a hazard nop between `mfc1 g, f` and
     `qmtc2 g, vfN` (36 of 36 bytes on func_0012EE90 and func_0012EA50 with the pair scoped), and `.set noat` / `.set at`
-    around a block that moves a vector through `$at` (fate's func_00302978, 100 with the pair; remediation-32)."""
+    around a block that moves a vector through `$at` (fate's func_00302978, 100 with the pair; remediation-32). A conversion needs the pair as
+    well where the compiler would move the code around it: stretch-panic's func_001278A0 scores 100 with it and 34 without (remediation-248)."""
     low = mn.lower()
     return low == "nop" or (low == ".set" and ops in (["reorder"], ["noreorder"], ["at"], ["noat"]))
 
@@ -341,7 +380,7 @@ def asm_statements(text):
                 if depth == 0:
                     break
             i += 1
-        out.append((text.count("\n", 0, m.start()) + 1, _statements(text[m.end():i])))
+        out.append((line_at(text, m.start()), _statements(text[m.end():i])))
     return out
 
 
@@ -371,7 +410,7 @@ def asm_function_statements(text):
             i += 1
         end = _body_end(text, i) if i < len(text) and text[i] == "{" else -1
         if end >= 0:
-            out.append((text.count("\n", 0, m.start()) + 1, _statements(text[i + 1:end])))
+            out.append((line_at(text, m.start()), _statements(text[i + 1:end])))
     return out
 
 
@@ -527,6 +566,7 @@ def word_copies(stmts):
     return keep
 
 
+@functools.lru_cache(maxsize=8)
 def strip_comments(text):
     text = re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), text, flags=re.S)
     return re.sub(r"//[^\n]*", "", text)
@@ -599,17 +639,27 @@ OFFSET_NAME = re.compile(r"^_?unk_?(?:0x)?([0-9A-Fa-f]+)$")
 AGGREGATE = re.compile(r"\b(typedef\s+)?(struct|union)\s*(\w+)?\s*\{")
 
 
+BRACE = re.compile(r"[{}]")
+
+
 def _body_end(text, i):
     depth = 0
-    while i < len(text):
-        if text[i] == "{":
-            depth += 1
-        elif text[i] == "}":
-            depth -= 1
-            if depth == 0:
-                return i
-        i += 1
+    for m in BRACE.finditer(text, i):
+        depth += 1 if m.group() == "{" else -1
+        if depth == 0 and m.group() == "}":
+            return m.start()
     return -1
+
+
+@functools.lru_cache(maxsize=8)
+def _newlines(text):
+    return [m.start() for m in re.finditer("\n", text)]
+
+
+def line_at(text, pos):
+    """The number of the line that holds the offset `pos`. Counting from the head of the file for each finding took a quarter of the
+    lint's time on a tree of 750 long files."""
+    return bisect.bisect_left(_newlines(text), pos if pos >= 0 else len(text) + pos) + 1
 
 
 def _const(expr):
@@ -710,7 +760,7 @@ def struct_layouts(text, gcc=False):
         for n in names:
             known[n] = (size, align)
             known["struct " + n] = (size, align)
-        structs.append((names[-1] if names else "<anonymous>", text.count("\n", 0, m.start()) + 1, members))
+        structs.append((names[-1] if names else "<anonymous>", line_at(text, m.start()), members))
     return known, structs
 
 
@@ -818,7 +868,7 @@ def comment_field_findings(text, path=""):
             sm = SYSTEMATIC_MEMBER.match(nm.group(1))
             if sm and int(sm.group(1), 16) in cited:
                 lead = decl.group(0)[:len(decl.group(0)) - len(decl.group(0).lstrip())]      # the newlines before the member
-                ln = stripped.count("\n", 0, body_start + decl.start()) + 1 + lead.count("\n")
+                ln = line_at(stripped, body_start + decl.start()) + lead.count("\n")
                 out.append({"path": path, "line": ln, "rule": "comment-named-field", "severity": "advisory",
                             "source": f"{nm.group(1)}: the comment above says what +0x{int(sm.group(1), 16):X} holds; name the member "
                                       "through ledger.py rename --kind field with those facts, or say less in the comment"})
@@ -831,6 +881,10 @@ def lint_text(text, path="", draft=None, gcc=False):
     lines = stripped.splitlines()
     gnu = gnu_asm_statements(stripped) if gcc else []
     gnu_lines = {ln for ln, _end, _stmts in gnu}
+    apart = {here[0] for before, here in zip(gnu, gnu[1:])
+             if [mn.lower() for mn, _ in here[2]] == ["mtc1"] and here[0] - before[1] <= 2
+             and before[2] and all(COP2_MNEMONIC.match(mn) or vu0_neutral(mn, ops) for mn, ops in before[2])
+             and vu0_move_apart(stripped, before[:2], here[:2])}
     for lineno, stmts in asm_statements(stripped) + [(ln, stmts) for ln, _end, stmts in gnu]:
         mnemonics = [mn for mn, _ in stmts]
         src = lines[lineno - 1].strip() if lineno <= len(lines) else "asm {"
@@ -838,13 +892,16 @@ def lint_text(text, path="", draft=None, gcc=False):
         scalar = scalar_transfers(stmts) | into | vector_stores(stmts, into) | word_copies(stmts)
         foreign = [mn for i, (mn, ops) in enumerate(stmts)
                    if not COP2_MNEMONIC.match(mn) and i not in scalar and not vu0_neutral(mn, ops)]
-        foreign_fpu = [x for x in mnemonics if not fpu_statement(x)]
+        foreign_fpu = [mn for mn, ops in stmts if not (fpu_statement(mn) or vu0_neutral(mn, ops))]
         if mnemonics and not foreign and any(COP2_MNEMONIC.match(x) for x in mnemonics):
             findings.append({"path": path, "line": lineno, "rule": "vu0-asm", "severity": "advisory",
                              "source": f"{src}  [{', '.join(mnemonics)}]"})
         elif mnemonics and not foreign_fpu and any(COP1_MINMAX.match(x) or (COP1_CONV_ONLY.match(x) and not gcc) for x in mnemonics):
             # a float-to-int conversion block: no C spelling reaches the inline
             # 0x46000024 under the pinned 2.x build (K9 C12, remediation 17); or a min.s/max.s clamp (remediation-193)
+            findings.append({"path": path, "line": lineno, "rule": "fpu-asm", "severity": "advisory",
+                             "source": f"{src}  [{', '.join(mnemonics)}]"})
+        elif lineno in gnu_lines and (fpu_only(stmts) or lineno in apart):
             findings.append({"path": path, "line": lineno, "rule": "fpu-asm", "severity": "advisory",
                              "source": f"{src}  [{', '.join(mnemonics)}]"})
         elif mnemonics and all(KERNEL_MNEMONIC.match(x) for x in mnemonics):
@@ -865,7 +922,10 @@ def lint_text(text, path="", draft=None, gcc=False):
             findings.append({"path": path, "line": lineno, "rule": "inline-asm", "severity": "error",
                              "source": f"{src}  [not COP2: {', '.join(foreign) or 'empty block'}{hint}]"})
     vu0_fn = {ln: stmts for ln, stmts in asm_function_statements(stripped) if vu0_float_return(stmts)}
+    macro_lines = {n for m in MACRO.finditer(stripped) for n in range(line_at(stripped, m.start()), line_at(stripped, m.end()) + 1)}
     for lineno, line in enumerate(lines, 1):
+        if not line.strip():
+            continue                                        # no rule reads a blank line, which every comment is by now
         if ASM_FUNC.search(line) and lineno in vu0_fn:
             # the VU0 float return: the one asm function that reaches its bytes (K1 §6 item 11, remediation 33)
             findings.append({"path": path, "line": lineno, "rule": "vu0-asm", "severity": "advisory",
@@ -877,24 +937,26 @@ def lint_text(text, path="", draft=None, gcc=False):
             hits = [h for h in hits if h[0] != "inline-asm"]
         if ("reinterpret-lvalue", "error") in hits:  # `*(T *)&x[0]` is one finding, not two
             hits = [h for h in hits if h[0] != "overlay-cast"]
+        if ("do-while-zero", "error") in hits and lineno in macro_lines:      # how a macro of several statements is written
+            hits = [h for h in hits if h[0] != "do-while-zero"]
         for rule, sev in dict.fromkeys(hits):  # one finding per rule and line (register-name has two patterns)
             findings.append({"path": path, "line": lineno, "rule": rule, "severity": sev, "source": line.strip()})
     cast_spelled = {f["line"] for f in findings if f["rule"] == "byte-offset"}
     findings.extend(f for f in byte_pointer_findings(stripped, path) if f["line"] not in cast_spelled)
     if not str(path).endswith("types.h"):
         for m in TYPEDEF_REDECLARE.finditer(stripped):
-            findings.append({"path": path, "line": stripped.count("\n", 0, m.start()) + 1, "rule": "typedef-redeclare",
+            findings.append({"path": path, "line": line_at(stripped, m.start()), "rule": "typedef-redeclare",
                              "severity": "error", "source": f"{m.group(0).strip()}  [use include/types.h]"})
     defined = {m.group(1) for m in FUNC_DEF.finditer(stripped)} - NOT_FUNCS
     for m in EXTERN_FUNC.finditer(stripped):
         if m.group(1) in defined:
-            findings.append({"path": path, "line": stripped.count("\n", 0, m.start()) + 1, "rule": "self-extern",
+            findings.append({"path": path, "line": line_at(stripped, m.start()), "rule": "self-extern",
                              "severity": "advisory", "source": f"extern declaration of {m.group(1)}, which this file defines"})
     # one data object declared twice, spelled differently (`extern int D_x[];` beside `extern s32 D_x[];`): one declaration
     # per object (remediation 2026-10-15-remediation-19, fate run 031 F-5 and NEW-8)
     first = {}
     for m in EXTERN_DATA.finditer(undecorated(stripped)):
-        decl, ln = " ".join(stripped[m.start():m.end()].split()), stripped.count("\n", 0, m.start()) + 1
+        decl, ln = " ".join(stripped[m.start():m.end()].split()), line_at(stripped, m.start())
         name = data_name(m.group(0))
         if name in first and first[name][1] != decl:
             findings.append({"path": path, "line": ln, "rule": "extern-redeclare", "severity": "advisory",
@@ -903,16 +965,16 @@ def lint_text(text, path="", draft=None, gcc=False):
     for m in COMMENT.finditer(text):
         pm = PROCESS_COMMENT.search(m.group(0))
         if pm:
-            ln = text.count("\n", 0, m.start() + pm.start()) + 1
+            ln = line_at(text, m.start() + pm.start())
             findings.append({"path": path, "line": ln, "rule": "process-comment", "severity": "error",
                              "source": " ".join(m.group(0).split())[:100] + "  [a comment says what the code does, not how it was matched]"})
     for m in COMMENT.finditer(text):
         ph = PLACEHOLDER.search(m.group(0))
         if ph:
-            findings.append({"path": path, "line": text.count("\n", 0, m.start() + ph.start()) + 1, "rule": "placeholder-left", "severity": "error",
+            findings.append({"path": path, "line": line_at(text, m.start() + ph.start()), "rule": "placeholder-left", "severity": "error",
                              "source": " ".join(m.group(0).split())[:100] + "  [a placeholder left in accepted source]"})
     for m in M2C_PLACEHOLDER.finditer(stripped):
-        findings.append({"path": path, "line": stripped.count("\n", 0, m.start()) + 1, "rule": "placeholder-left", "severity": "error",
+        findings.append({"path": path, "line": line_at(stripped, m.start()), "rule": "placeholder-left", "severity": "error",
                          "source": f"{m.group(0)}  [an m2c placeholder: write what the instructions do]"})
     findings.extend(trace_findings(text, stripped, path, draft))
     findings.extend(member_offset_findings(text, path, gcc))
@@ -932,6 +994,7 @@ FAKE_MARK = re.compile(r"//[ \t]*!FAKE:?[ \t]*([^\n]*)")
 MOVE_MNEMONIC = re.compile(r"^(?:move|nop|or|addu|daddu|dmove)$", re.I)
 
 
+@functools.lru_cache(maxsize=8)
 def function_spans(stripped):
     """[(name, start_line, end_line)] for every function definition in comment-stripped text."""
     spans = []
@@ -939,7 +1002,7 @@ def function_spans(stripped):
         if m.group(1) in NOT_FUNCS:
             continue
         end = _body_end(stripped, m.end() - 1)
-        spans.append((m.group(1), stripped.count("\n", 0, m.start()) + 1, stripped.count("\n", 0, end) + 1))
+        spans.append((m.group(1), line_at(stripped, m.start()), line_at(stripped, end)))
     return spans
 
 
@@ -982,7 +1045,7 @@ def readability_debt(text, path="", gcc=False):
                              "source": f"{name}: register pin at line(s) {', '.join(map(str, pins[name]))}"})
     fake = []
     for m in FAKE_MARK.finditer(text):
-        ln = text.count("\n", 0, m.start()) + 1
+        ln = line_at(text, m.start())
         # the marker sits above the function (its line is before the definition) or inside it
         fn = _function_at(spans, ln) or next((n for n, a, _b in spans if a > ln), None)
         why = m.group(1).strip()
@@ -1013,7 +1076,7 @@ def trace_findings(text, stripped, path, draft):
         return []
     want = len(TRACE_CALL.findall(strip_comments(draft)))
     hits = list(TRACE_CALL.finditer(stripped))
-    return [{"path": path, "line": stripped.count("\n", 0, m.start()) + 1, "rule": "trace-leftover", "severity": "error",
+    return [{"path": path, "line": line_at(stripped, m.start()), "rule": "trace-leftover", "severity": "error",
              "source": f"{m.group(0)}  [a debug print the draft does not have]"} for m in hits[want:]]
 
 
@@ -1046,7 +1109,7 @@ def float_bits_findings(stripped, path=""):
     for m in FLOAT_BITS.finditer(stripped):
         s = float_bits_value(int(m.group(1), 16))
         if s is not None:
-            out.append({"path": path, "line": stripped.count("\n", 0, m.start()) + 1, "rule": "float-bits", "severity": "advisory",
+            out.append({"path": path, "line": line_at(stripped, m.start()), "rule": "float-bits", "severity": "advisory",
                         "source": f"{' '.join(m.group(0).split())}  [{m.group(1)} is the float {s}f: an f32 member, or a union of both views]"})
     return out
 
@@ -1273,7 +1336,7 @@ def inline_helper_findings(repo, texts):
             name = m.group(1)
             if name in recorded or INLINE_PLACEHOLDER.fullmatch(name):
                 continue
-            out.append({"path": rel, "line": code.count("\n", 0, m.start(1)) + 1, "rule": "invented-name", "severity": "error",
+            out.append({"path": rel, "line": line_at(code, m.start(1)), "rule": "invented-name", "severity": "error",
                         "source": f"inline helper {name}: a helper the source defines keeps the placeholder inline_<ADDR> (the address "
                                   "of the first function that uses it, `_<n>` for a further one) until a name pass has a checked fact for it"})
     return out
@@ -1337,8 +1400,19 @@ def call_shape_args(text):
     return out + ["".join(cur)]
 
 
+# a macro call that stands alone on its line at the left margin (`SYSCALL_STUB(func_0042C2F0, 116)`): it ends no declaration, so the
+# text after it is read as if the line were empty
+CALL_SHAPE_MACRO = re.compile(r"^[A-Z][A-Z0-9_]*\([^()\n]*\)[ \t]*$", re.M)
+
+
+def call_shape_text(code):
+    """The code with each such line as spaces; the positions stay."""
+    return CALL_SHAPE_MACRO.sub(lambda m: " " * len(m.group(0)), code)
+
+
 def call_shape_definitions(code):
     """{name, params, variadic, void, static, line} of every function defined at brace depth 0."""
+    code = call_shape_text(code)
     out, depth, start = [], 0, 0
     for i, ch in enumerate(code):
         if ch == "{":
@@ -1352,7 +1426,7 @@ def call_shape_definitions(code):
                     args = [] if args == ["void"] else args
                     out.append({"name": m.group(1), "params": sum(1 for a in args if a != "..."), "variadic": "..." in args,
                                 "void": bool(re.search(r"\bvoid\s*$", head)), "static": bool(re.search(r"\bstatic\b", head)),
-                                "line": code.count("\n", 0, m.start()) + 1})
+                                "line": line_at(code, m.start())})
             depth += 1
         elif ch == "}":
             depth = max(0, depth - 1)
@@ -1365,6 +1439,7 @@ def call_shape_definitions(code):
 
 def call_shape_calls(code, names):
     """{name, args, line, used} of every call of a name in `names`; a declaration, at file or block scope, is no call."""
+    code = call_shape_text(code)
     out = []
     for m in CALL_SHAPE_NAME.finditer(code):
         name = m.group(1)
@@ -1379,7 +1454,7 @@ def call_shape_calls(code, names):
         close = call_shape_close(code, m.end() - 1)
         if close < 0:
             continue
-        out.append({"name": name, "args": len(call_shape_args(code[m.end():close])), "line": code.count("\n", 0, m.start()) + 1,
+        out.append({"name": name, "args": len(call_shape_args(code[m.end():close])), "line": line_at(code, m.start()),
                     "used": bool(CALL_SHAPE_USED.search(before))})
     return out
 
@@ -1656,7 +1731,7 @@ def main():
         findings.extend(lint_file(p, rel, gcc))
     if (repo / "config" / "ps2-mwcc" / "tree.json").is_file():       # an adopted tree (S15)
         import tree_lint
-        findings = [f for f in findings if not tree_lint.symbol_label(f)]
+        findings = tree_lint.settle(repo, findings)
     findings.extend(invented_name_findings(repo, paths))
     if (Path(__file__).resolve().parent / "pooled_c.py").is_file():       # they read the split's data and code; the public tree has neither
         import pooled_c

@@ -36,6 +36,32 @@ void func_00125350(Obj_006A6730 *arg0);
 
 void func_0012EE10(Vec *arg0, Vec *arg1, Vec *arg2);
 
+extern f32 D_006AF4F0;
+
+extern f32 D_006AF4F4;
+
+extern f32 D_006AF4F8;
+
+s32 rand(void);
+
+f32 cosf(f32);
+
+f32 sinf(f32);
+
+/* Converts an integer to a float; the block keeps the constants that follow it from moving
+   ahead of the conversion. */
+static inline f32 inline_0016FAB0(register s32 n)
+{
+    register f32 value;
+    register f32 bits;
+
+    asm volatile {
+        mtc1 n, bits
+        cvt.s.w value, bits
+    }
+    return value;
+}
+
 static inline void inline_001702A0(Obj_006A6730 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4)
 {
     arg0->unk_1690 = arg1;
@@ -82,7 +108,31 @@ s32 func_0016FA80(s32 mask)
     return (D_00601A50 >> 8) & mask;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016FA30", func_0016FAB0);
+/* Returns the address of a random point: two angles from -pi to pi (rand() scaled by pi times
+   2^-30) and a length from -arg0 to arg0 (rand() scaled by 2^-30), stored as x, y and z. */
+f32 *func_0016FAB0(f32 arg0)
+{
+    f32 theta;
+    f32 s;
+    f32 t;
+    f32 x;
+    f32 phi;
+    f32 z;
+
+    phi = 3.1415927f - 2.9258362e-9f * inline_0016FAB0(rand());
+    theta = 3.1415927f - 2.9258362e-9f * inline_0016FAB0(rand());
+    arg0 -= 9.313226e-10f * arg0 * inline_0016FAB0(rand());
+
+    s = sinf(theta);
+    x = arg0 * sinf(phi);
+    D_006AF4F0 = x * s;
+    D_006AF4F4 = arg0 * cosf(theta);
+    t = sinf(theta);
+    z = arg0 * cosf(phi);
+    z *= t;
+    D_006AF4F8 = z;
+    return &D_006AF4F0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016FA30", func_0016FBE0);
 

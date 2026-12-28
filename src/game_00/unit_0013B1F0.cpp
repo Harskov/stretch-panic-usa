@@ -50,7 +50,18 @@ struct Obj_0013B720 {
 
 extern "C" s32 func_0013B720(Obj_0013B720 *arg0);
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013B1F0", func_0013B1F0);
+class Obj_0013B1F0 {
+public:
+    virtual ~Obj_0013B1F0();
+};
+
+extern "C" void func_0013B1F0(Obj_0013B1F0 *arg0);
+
+/* Destroys the object through its virtual destructor and frees it; a null pointer is skipped. */
+void func_0013B1F0(Obj_0013B1F0 *arg0)
+{
+    delete arg0;
+}
 
 void *func_0013B220(void)
 {

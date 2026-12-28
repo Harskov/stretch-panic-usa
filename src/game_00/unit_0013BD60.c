@@ -46,7 +46,7 @@ void func_0013E1A0();
 
 s32 func_0013C6D0(char *arg0, s32 *arg1, s32 *arg2);
 
-void func_0013C7A0(s32 arg0);
+s8 func_0013C7A0(s32 arg0);
 
 char *strcpy(char *dst, const char *src);
 
@@ -56,7 +56,23 @@ void func_0013DED0();
 
 extern s32 D_001BEE08;
 
-extern s32 D_006A6D08;
+typedef struct Elem_0013C1C0 {
+    /* 0x00 */ s32 unk_0;
+    /* 0x04 */ s32 unk_4;
+    /* 0x08 */ s32 unk_8;
+    /* 0x0C */ s32 unk_C;
+    u8 pad_10[0x10];
+} Elem_0013C1C0;
+
+typedef struct Obj_006A6D08 {
+    u8 pad_0[0x60];
+    /* 0x60 */ Elem_0013C1C0 *unk_60;
+    /* 0x64 */ s32 unk_64;
+    u8 pad_68[4];
+    /* 0x6C */ struct Obj_006A6D08 *unk_6C;
+} Obj_006A6D08;
+
+extern Obj_006A6D08 *D_006A6D08;
 
 extern s32 D_006A6D18;
 
@@ -79,6 +95,10 @@ void func_0013C420(s32, s32, s32);
 extern s32 D_001BEE10[];
 
 extern s32 D_001BEE14;
+
+extern s8 D_006AED90;
+
+s32 func_0013E080(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* builds the 0x80-byte object (func_0013BE60 is probably its constructor), resets the
    unit's state words, then passes arg0 * 4 to func_001006F0, probably an allocation;
@@ -160,7 +180,21 @@ void func_0013BF30(register Obj0013BF30 *o, register Vec *m)
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013BD60", func_0013BFB0);
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013BD60", func_0013C1C0);
+/* Calls func_0013E080 with the four words of every element of every object in the list that
+   starts at D_006A6D08. Each object's first element is passed before its count is read. */
+void func_0013C1C0(void)
+{
+    Obj_006A6D08 *o;
+    s32 i;
+
+    for (o = D_006A6D08; o != 0; o = o->unk_6C) {
+        i = 0;
+        do {
+            func_0013E080(o->unk_60[i].unk_0, o->unk_60[i].unk_4, o->unk_60[i].unk_C, o->unk_60[i].unk_8);
+            i++;
+        } while (i < o->unk_64);
+    }
+}
 
 // binds the RPC client D_006AED50 to the IOP server 0x534D5300, retrying until the server answers.
 // D_006AED74 is 0x24 into D_006AED50, probably the client data's server pointer, which the bind fills
@@ -287,7 +321,13 @@ s32 func_0013C6D0(char *arg0, s32 *arg1, s32 *arg2)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_0013BD60", func_0013C7A0);
+/* Passes 0xE and the address and size of its argument word to func_0013C420, then returns
+   the signed byte at D_006AED90: probably the reply to that request. */
+s8 func_0013C7A0(s32 arg0)
+{
+    func_0013C420(0xE, (s32)&arg0, sizeof(arg0));
+    return D_006AED90;
+}
 
 void func_0013C7D0(s32 arg0)
 {

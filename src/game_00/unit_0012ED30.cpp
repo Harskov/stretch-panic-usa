@@ -90,6 +90,29 @@ extern Handler_0012F110 D_001A0A80[];
 
 extern "C" void func_0012F110(Obj_0012EEC0 *a, Obj_0012F110 *o, s32 b, s32 c);
 
+/* out = the vector from one point to another (to - from) */
+static inline void inline_0012F300(register Vec *out, register Vec *to, register Vec *from)
+{
+    asm {
+        lqc2 vf1, 0(to)
+        lqc2 vf2, 0(from)
+        vsub.xyz vf1, vf1, vf2
+        sqc2 vf1, 0(out)
+    }
+}
+
+/* out = the cross product of lhs and rhs */
+static inline void inline_0012F300_2(register Vec *out, register Vec *lhs, register Vec *rhs)
+{
+    asm {
+        lqc2 vf1, 0(lhs)
+        lqc2 vf2, 0(rhs)
+        vopmula.xyz ACC, vf1, vf2
+        vopmsub.xyz vf3, vf2, vf1
+        sqc2 vf3, 0(out)
+    }
+}
+
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012ED30", func_0012ED30);
 
 void func_0012EDF0(register Vec *in, register Vec *out, register f32 s)
@@ -250,7 +273,26 @@ void func_0012F190(Obj_0012F440 *a, Vec *b)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012ED30", func_0012F300);
+/* Passes each element's three points through b with func_0012CA30, then writes the plane through
+   them to unk_0: the cross product of two sides, passed to func_0012E8A0, and in w the negated
+   result of func_0012E950 for the first point and that vector. */
+void func_0012F300(Obj_0012F440 *a, Vec *b)
+{
+    s32 i;
+    Vec diff1;
+    Vec diff2;
+
+    for (i = 0; i < a->count; i++) {
+        func_0012CA30(b, &a->unk_10[i].unk_10);
+        func_0012CA30(b, &a->unk_10[i].unk_20);
+        func_0012CA30(b, &a->unk_10[i].unk_30);
+        inline_0012F300(&diff1, &a->unk_10[i].unk_20, &a->unk_10[i].unk_10);
+        inline_0012F300(&diff2, &a->unk_10[i].unk_30, &a->unk_10[i].unk_10);
+        inline_0012F300_2(&a->unk_10[i].unk_0, &diff1, &diff2);
+        func_0012E8A0(&a->unk_10[i].unk_0);
+        a->unk_10[i].unk_0.w = -func_0012E950(&a->unk_10[i].unk_10, &a->unk_10[i].unk_0);
+    }
+}
 
 s32 func_0012F440(Obj_0012F440 *a, Vec *b)
 {

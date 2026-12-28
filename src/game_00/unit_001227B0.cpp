@@ -30,8 +30,19 @@ typedef struct Elem_00122FE0 {
     /* 0x00 */ u64 unk_0;
     /* 0x08 */ s32 *unk_8;
     /* 0x0C */ u16 unk_C;
-    /* 0x0E */ u16 pad_E;
+    /* 0x0E */ u16 unk_E;
 } Elem_00122FE0;
+
+typedef struct Elem_00123150 {
+    /* 0x00 */ u64 unk_0;
+    /* 0x08 */ u64 unk_8;
+    /* 0x10 */ u64 unk_10;
+    /* 0x18 */ u64 unk_18;
+    /* 0x20 */ u64 unk_20;
+    /* 0x28 */ u64 unk_28;
+    /* 0x30 */ u64 unk_30;
+    /* 0x38 */ u64 unk_38;
+} Elem_00123150;
 
 typedef struct Obj_00122FE0 {
     /* 0x00 */ s32 unk_0;
@@ -39,7 +50,7 @@ typedef struct Obj_00122FE0 {
     /* 0x08 */ s32 unk_8;
     /* 0x0C */ u32 unk_C;
     /* 0x10 */ Elem_00122FE0 *unk_10;
-    /* 0x14 */ void *unk_14;
+    /* 0x14 */ Elem_00123150 *unk_14;
     /* 0x18 */ struct Obj_00122FE0 *link_18;
     /* 0x1C */ struct Obj_00122FE0 *link_1C;
 } Obj_00122FE0;
@@ -171,7 +182,43 @@ void func_00122FE0(Obj_00122FE0 *o, u32 i)
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_001227B0", func_00123080);
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_001227B0", func_00123150);
+/* Fills entry i and its 0x40-byte packet (probably a GIF tag and three GS register writes,
+   0x50, 0x52 and 0x53), then visits the four children 4*i+1 .. 4*i+4 while i is below the
+   count, each one level smaller and arg2 advanced by a quarter step. */
+void func_00123150(Obj_00122FE0 *o, u32 i, u32 arg2, u32 arg3, u32 arg4)
+{
+    u32 n;
+    u32 m;
+    u32 k;
+    u32 step;
+
+    o->unk_10[i].unk_0 = 0;
+    o->unk_10[i].unk_8 = 0;
+    o->unk_10[i].unk_C = arg3;
+    o->unk_10[i].unk_E = arg2 >> 6;
+    if (arg3 < 7)
+        n = 1;
+    else
+        n = 1 << (arg3 - 6);
+    o->unk_14[i].unk_0 = 0x1000000000008003;
+    m = 1 << arg3;
+    o->unk_14[i].unk_8 = 0xE;
+    o->unk_14[i].unk_10 = ((u64)n << 48) | ((u64)o->unk_10[i].unk_E << 32) | ((u64)(u32)(o->unk_8 * 10) << 56);
+    o->unk_14[i].unk_18 = 0x50;
+    o->unk_14[i].unk_20 = (u64)m | ((u64)m << 32);
+    o->unk_14[i].unk_28 = 0x52;
+    o->unk_14[i].unk_30 = 0;
+    o->unk_14[i].unk_38 = 0x53;
+    if (i < o->unk_C) {
+        i *= 4;
+        func_00123150(o, i + 1, arg2, arg3 - 1, arg4);
+        k = 1 << (arg3 - 1);
+        step = arg4 * (k * k) / 4;
+        func_00123150(o, i + 2, arg2 + step, arg3 - 1, arg4);
+        func_00123150(o, i + 3, arg2 + step * 2, arg3 - 1, arg4);
+        func_00123150(o, i + 4, arg2 + step * 3, arg3 - 1, arg4);
+    }
+}
 
 /* Takes DMA channel 1, sets bit 6 of its control word, and allocates two 0x80000-byte buffers,
    each entry's second pointer starting at its first. */

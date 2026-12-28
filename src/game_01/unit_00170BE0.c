@@ -27,6 +27,10 @@ void func_001711B0(s32 arg0, s32 arg1, Vec *arg2, s32 arg3);
 
 void func_001780C0(void *arg0, s32 arg1, s32 arg2, Vec *arg3, f32 arg4, f32 arg5);
 
+void func_00171760(s32 arg0, Vec *arg1, s32 arg2, f32 arg3);
+
+void func_00173180(void *arg0, s32 arg1, Vec *arg2, Vec *arg3, Vec *arg4, s32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10, f32 arg11, f32 arg12);
+
 void func_00170BE0(void) {
     func_00125D20(D_006A6730, 0, &D_0062FEA0);
 }
@@ -139,7 +143,37 @@ INCLUDE_ASM("asm/nonmatchings/game_01/unit_00170BE0", func_00171760);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00170BE0", func_00171960);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00170BE0", func_00171B90);
+/* Allocates an object of 0xB0 bytes between its two other calls; func_00173180 fills it from two
+   zero vectors, a third and seven constants, so it is probably the constructor. */
+void func_00171B90(s32 arg0)
+{
+    Vec vec0;
+    Vec vec1;
+    Vec vec2;
+    void *obj;
+    f32 k = 0.999f;
+
+    func_00171760(arg0, &vec0, 0, 1.05f);
+    vec0.x = 1.0f;
+    vec0.y = 1.0f;
+    vec0.z = 0.5f;
+    vec0.w = 1.0f;
+    vec1.x = 0.0f;
+    vec2.x = 0.0f;
+    vec1.y = 0.0f;
+    vec2.y = 0.0f;
+    vec1.z = 0.0f;
+    vec2.z = 0.0f;
+    obj = __nw__FUi(0xB0);
+    if (obj != 0) {
+        func_00173180(obj, arg0, &vec1, &vec2, &vec0, 0, 1.0f, 1.07f, k, 2.0f, k, 0.0f, 0.015625f);
+    }
+    vec0.x = 0.0f;
+    vec0.y = 0.3f;
+    vec0.z = 1.0f;
+    vec0.w = 1.0f;
+    func_001711B0(arg0, 0x70000BA0, &vec0, 0x80);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00170BE0", func_00171CC0);
 

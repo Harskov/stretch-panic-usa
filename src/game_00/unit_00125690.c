@@ -54,7 +54,26 @@ INCLUDE_ASM("asm/nonmatchings/game_00/unit_00125690", func_00125B50);
 
 INCLUDE_ASM("asm/nonmatchings/game_00/unit_00125690", func_00125C30);
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_00125690", func_00125C90);
+/* Replaces bits 1 to 13 of the 64-bit word at +0xF0: arg1 from bit 1, arg3 scaled by 128
+   from bit 4, arg2 from bit 12. Sets the byte at +0x110 as func_00125CF0 does. */
+void func_00125C90(Obj_00125CF0 *arg0, s32 arg1, s32 arg2, f32 arg3)
+{
+    register f32 scaled;
+    register s32 fixed;
+    u64 bits;
+
+    scaled = arg3 * 128.0f;
+    /* converts the scaled value to an integer in place */
+    asm {
+        .set noreorder
+        cvt.w.s scaled, scaled
+        mfc1 fixed, scaled
+        .set reorder
+    }
+    arg0->unk_110 = 1;
+    bits = (arg2 << 12) | ((arg1 << 1) | (fixed << 4));
+    arg0->unk_F0 = bits | (arg0->unk_F0 & ~0x3FFE);
+}
 
 void func_00125CF0(Obj_00125CF0 *arg0, s32 arg1)
 {

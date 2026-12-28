@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game_00/unit_0012C810.h"
 #include "game_00/unit_0012DF10.h"
+#include "obj_006A6730.h"
 
 extern Vec *D_006A6BC0;
 
@@ -367,7 +368,49 @@ void func_0012DBA0(Elem_006A6730 *arg0, f32 arg1, f32 arg2, f32 arg3)
     func_0012C840(D_006A6BD0, D_006A6BB0, arg0->unk_0.v0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_00/unit_0012C810", func_0012DD20);
+/* Turns the three rows of arg0 by the small rotation arg1: adds to each row the cross product of
+   arg1 and that row. Then scales the first row to length 1, takes the first row's part out of the
+   second and scales it to length 1, and writes the cross product of the two as the third. */
+void func_0012DD20(register Elem_006A6730 *arg0, register Vec *arg1)
+{
+    asm {
+        lqc2 vf1, 0(arg1)
+        lqc2 vf2, 0(arg0)
+        vopmula.xyz ACC, vf1, vf2
+        vopmsub.xyz vf5, vf2, vf1
+        lqc2 vf3, 16(arg0)
+        vopmula.xyz ACC, vf1, vf3
+        vopmsub.xyz vf6, vf3, vf1
+        vadd.xyz vf2, vf2, vf5
+        lqc2 vf4, 32(arg0)
+        vopmula.xyz ACC, vf1, vf4
+        vopmsub.xyz vf7, vf4, vf1
+        vmul.xyz vf5, vf2, vf2
+        vadd.xyz vf3, vf3, vf6
+        vadd.xyz vf4, vf4, vf7
+        vaddy.x vf5, vf5, vf5y
+        vaddz.x vf5, vf5, vf5z
+        vrsqrt Q, vf0w, vf5x
+        vwaitq
+        vmulq.xyz vf2, vf2, Q
+        vmul.xyz vf5, vf3, vf2
+        vaddy.x vf5, vf5, vf5y
+        vaddz.x vf5, vf5, vf5z
+        vmulx.xyz vf6, vf2, vf5x
+        vsub.xyz vf3, vf3, vf6
+        vmul.xyz vf6, vf3, vf3
+        vaddy.x vf6, vf6, vf6y
+        vaddz.x vf6, vf6, vf6z
+        vrsqrt Q, vf0w, vf6x
+        vwaitq
+        vmulq.xyz vf3, vf3, Q
+        vopmula.xyz ACC, vf2, vf3
+        vopmsub.xyz vf4, vf3, vf2
+        sqc2 vf2, 0(arg0)
+        sqc2 vf3, 16(arg0)
+        sqc2 vf4, 32(arg0)
+    }
+}
 
 /* Probably a scale along three axes: unless arg1, arg2 and arg3 are all 1, the diagonal of
    D_006A6BD8 takes them and the product goes back to arg0, whose word at +0x40 is cleared first. */

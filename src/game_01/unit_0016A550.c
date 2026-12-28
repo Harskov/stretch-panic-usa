@@ -36,6 +36,22 @@ typedef struct Obj_0016A550 {
     /* 0x194 */ f32 unk_194;
 } Obj_0016A550;
 
+int rand(void);
+
+/* Converts an integer to a float; the block keeps the constants that follow it from moving
+   ahead of the conversion. */
+static inline f32 inline_0016B6B0(register s32 n)
+{
+    register f32 value;
+    register f32 bits;
+
+    asm volatile {
+        mtc1 n, bits
+        cvt.s.w value, bits
+    }
+    return value;
+}
+
 /* Runs the stage that unk_188 selects and counts its calls in counter: unk_194 moves a quarter
    of the way to 1.5, then to 1.0, while unk_40 is added to unk_20. After 16 calls the second
    stage sets unk_180 and writes the block at +0xA0 instead. */
@@ -139,7 +155,15 @@ int func_0016B690(void) {
 void func_0016B6A0(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016A550", func_0016B6B0);
+/* Returns a random value between min and max: rand() scaled by 2^-30 gives a number from
+   -1 to 1, which is moved to the range 0 to 1 and then to the range asked for. */
+f32 func_0016B6B0(f32 min, f32 max)
+{
+    f32 t = (1.0f + (1.0f - 9.313226e-10f * inline_0016B6B0(rand()))) / 2.0f;
+
+    t = min + t * (max - min);
+    return t;
+}
 
 void func_0016B730(Vec *arg0, Vec *arg1, Vec *arg2) {
     Vec v;

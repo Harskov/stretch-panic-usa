@@ -382,6 +382,12 @@ def _fix_vu_operands(ln):
     return ln
 
 
+def fix_vu_text(text):
+    """_fix_vu_operands on every instruction line of a listing."""
+    return "\n".join(_fix_vu_operands(ln) if "*/" in ln and not ln.lstrip().startswith((".", "glabel", "jlabel", "dlabel")) else ln
+                     for ln in text.split("\n"))
+
+
 def fix_nonmatchings(root, asm_root="asm"):
     """splat writes the INCLUDE_ASM sources of C segments (asm/nonmatchings/) with rabbitizer's
     GNU mode off, so a VU0 macro instruction's accumulator operand reads `ACC`, which GNU as
@@ -392,8 +398,7 @@ def fix_nonmatchings(root, asm_root="asm"):
     d = Path(root) / asm_root / "nonmatchings"
     for p in sorted(d.rglob("*.s")) if d.is_dir() else []:
         t = p.read_text(encoding="utf-8")
-        new = "\n".join(_fix_vu_operands(ln) if "*/" in ln and not ln.lstrip().startswith((".", "glabel", "jlabel", "dlabel")) else ln
-                        for ln in t.split("\n"))
+        new = fix_vu_text(t)
         if new != t:
             p.write_text(new, encoding="utf-8")
             n += 1
@@ -428,6 +433,19 @@ def fix_jtbl_zero_words(root, asm_root="asm", siblings=()):
         if "\n".join(out) != t:                 # a file left as it was keeps its time, by which a split that stands is known
             p.write_text("\n".join(out), encoding="utf-8")
     return n
+
+
+# The whole environment CodeWarrior's compiler runs in, for every compile. Its register allocation can follow the layout of the
+# process's start-up strings, and the environment is most of them: below about 2,500 bytes two units of one game compile to
+# other registers than the original has, and at every size above that each unit gives the original's bytes. The third
+# variable is there for its size alone.
+MWCC_PAD = 6000
+MWCC_ENV = {"PATH": "/usr/bin:/bin", "DPS2_PAD": " " * MWCC_PAD}
+
+
+def mwcc_env_prefix():
+    """MWCC_ENV in front of a command of a POSIX shell."""
+    return f'env -i PATH={MWCC_ENV["PATH"]} DPS2_PAD="$(printf %{MWCC_PAD}s)"'
 
 
 def mwccgap_command(*, python, mwccgap, wibo, mwcc, as_path, as_flags, cflags):
@@ -1006,7 +1024,8 @@ def ninja_text(root, basename, objs, *, as_path, as_flags, ld_path, cc_prefix, e
     as_path/ld_path    the MIPS assembler and linker; env_prefix goes before both
                        (LD_LIBRARY_PATH for the Debian binutils' libbfd)
     cc_prefix          the compile command up to the source: `<wibo> <mwccps2.exe> -c <flags>
-                       -nostdinc -stderr -i include`; empty when no compiler is pinned
+                       -nostdinc -stderr -i include`; empty when no compiler is pinned. CodeWarrior's
+                       rules start it, and mwccgap, under MWCC_ENV whatever the caller's environment is
     ld_scripts         extra -T files (undefined_syms.txt and splat's two auto lists)
     mwccgap            the command (with $in and $out in place) that compiles a C file
                        carrying INCLUDE_ASM, or None (such a file is then a build error, named)
@@ -1047,6 +1066,7 @@ def ninja_text(root, basename, objs, *, as_path, as_flags, ld_path, cc_prefix, e
         merge = f" && {lit_cmd} $out.sections.o" + merge
     ldtag = f"ld_{version}" if version else "ld"
     cpp = CPP_FLAGS if cpp_flags is None else cpp_flags
+    env = "" if obj_cmd else "$mwccenv "          # ee-gcc's prefix brings its own (ee_gcc_prefix)
     lines = [header or f"# build.ninja for {basename}; do not edit, re-run configure.py"] if rules else [f"# {basename} ({version or 'primary'})"]
     if not rules:
         lines += _version_edges(root, basename, objs, build_root=build_root, version=version, vsrc_cmd=vsrc_cmd, mwccgap=mwccgap or unit_cmd,
@@ -1054,17 +1074,18 @@ def ninja_text(root, basename, objs, *, as_path, as_flags, ld_path, cc_prefix, e
                                 asm_root=asm_root, primary_version=primary_version, elf=elf, report_cmd=report_cmd, symbols=symbols)
         return "\n".join(lines) + "\n"
     lines += [f"asflags = {as_flags}",
+             *([] if obj_cmd else ["mwccenv = " + mwcc_env_prefix().replace("$", "$$")]),
              "rule as",
              f"  command = {env_prefix}{shlex.quote(str(as_path))} $asflags -I include -o $out $in",
              "  description = as $in",
              "rule cc",
-             f"  command = {cc_prefix} $in -o $out.sections.o{merge}" if cc_prefix else f"  command = {no_cc}",
+             f"  command = {env}{cc_prefix} $in -o $out.sections.o{merge}" if cc_prefix else f"  command = {no_cc}",
              "  description = cc $in",
              # C++ (a .cp source): the same pinned build and flags plus -Cpp_exceptions off, which
              # removes the .exceptix section the original image has no room for and leaves .text
              # byte-identical (K1 §12)
              "rule ccp",
-             f"  command = {cc_prefix} " + " ".join(cpp) + f" $in -o $out.sections.o{merge}" if cc_prefix else f"  command = {no_cc}",
+             f"  command = {env}{cc_prefix} " + " ".join(cpp) + f" $in -o $out.sections.o{merge}" if cc_prefix else f"  command = {no_cc}",
              "  description = c++ $in"]
     if unit_cmd:
         for rule, extra, ext, what in (("ccgap", "", ".c", "cc"), ("ccgapp", " " + " ".join(cpp), ".cp", "c++")):
@@ -1075,11 +1096,11 @@ def ninja_text(root, basename, objs, *, as_path, as_flags, ld_path, cc_prefix, e
         # the template carries $in and $out where mwccgap wants them: its own options,
         # then the source and the object, then the flags it passes to the compiler
         gap_cmd = mwccgap.replace(" $out ", " $out.sections.o ", 1)
-        lines += ["rule ccgap", f"  command = {env_prefix}{gap_cmd}{merge}", "  description = cc (INCLUDE_ASM) $in"]
+        lines += ["rule ccgap", f"  command = {env}{env_prefix}{gap_cmd}{merge}", "  description = cc (INCLUDE_ASM) $in"]
         # a C++ unit through mwccgap: it hands the compiler a preprocessed `.c`, so the language
         # is forced with -lang c++ (mwccps2 picks the front end from the extension otherwise;
         # round 23 WP2: the pinned 2.3.3 build accepts `-lang c++`, and C++ in a .c fails without it)
-        lines += ["rule ccgapp", f"  command = {env_prefix}{gap_cmd} -lang c++ " + " ".join(CPP_FLAGS) + merge,
+        lines += ["rule ccgapp", f"  command = {env}{env_prefix}{gap_cmd} -lang c++ " + " ".join(CPP_FLAGS) + merge,
                   "  description = c++ (INCLUDE_ASM) $in"]
     lines += ["rule ld",
               f"  command = {env_prefix}{shlex.quote(str(ld_path))} -EL -T $ldscript $ldscripts -Map $ldmap -o $out",

@@ -29,20 +29,21 @@ You need Linux x86-64 (WSL2 on Windows works), Python 3.9 or newer, git, and you
 
 ## Progress
 
-**836 of 1351 game functions are matched** (26,111 of 95,883 instructions, 27.23 %). 2 of the matched and 2 of all game functions carry a name whose evidence a script checked; so do 3 of 464 types, 116 of 1705 members the matched code reaches, 11 of 334 globals the matched code reaches; 1351 functions carry a subsystem label. Every name and its evidence: [docs/NAMES.md](docs/NAMES.md).
+**853 of 1351 game functions are matched** (27,151 of 95,883 instructions, 28.32 %). 2 of the matched and 2 of all game functions carry a name whose evidence a script checked; so do 3 of 480 types, 116 of 1778 members the matched code reaches, 11 of 338 globals the matched code reaches; 1351 functions carry a subsystem label. Every name and its evidence: [docs/NAMES.md](docs/NAMES.md).
 
 | Milestone | Status | Exit judged on |
 |---|---|---|
 | M1 Contributable | done | public-build.json ok=True; matched outside their unit: 0 |
-| M2 Identified | current | name pass closed: True; unlabelled game functions: 0; review pending: 9 |
-| M3 Platform boundary | later | 125/293 platform functions matched; PLATFORM.md present |
-| M4 Core | later | 32/52 core functions matched; FORMATS.md missing |
-| M5 Gameplay | later | 679/1006 gameplay functions matched |
-| M6 Complete | later | 836/1351 game functions matched; check ok=True |
-| M7 Documented | later | docs.py check on the tree as it stands: 34 gap(s), first: 836 matched function(s) without a purpose line: ['func_0011F5E0', 'func_0011FA00', 'func_0011FA50', 'func_0011FE50', ...; last recorded ok=None (never run) |
+| M2 Identified | current | name pass closed: True; unlabelled game functions: 0; review pending: 15 |
+| M3 Platform boundary | later | 129/293 platform functions matched; PLATFORM.md present |
+| M4 Core | later | 35/52 core functions matched; FORMATS.md missing |
+| M5 Gameplay | later | 689/1006 gameplay functions matched |
+| M6 Complete | later | 853/1351 game functions matched; check ok=True |
+| M7 Documented | later | docs.py check on the tree as it stands: 34 gap(s), first: 853 matched function(s) without a purpose line: ['func_0011F5E0', 'func_0011FA00', 'func_0011FA50', 'func_0011FE50', ...; last recorded ok=None (never run) |
 | M8 Behaviour-verified | not required | last behaviour compare ok=None at never |
-| M9 Reverse-engineered | later | names without checked evidence: 0; matches since the last name pass: 31; named types with two layouts: 0 |
+| M9 Reverse-engineered | later | names without checked evidence: 0; matches since the last name pass: 48; named types with two layouts: 0 |
 | M10 Designed | later | no design document yet |
+| M11 Finished | later | not finished: no finishing run has sealed the game |
 
 The milestones and why they come in this order: [ROADMAP.md](ROADMAP.md).
 

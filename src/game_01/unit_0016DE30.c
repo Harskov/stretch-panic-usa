@@ -5,6 +5,7 @@
 #include "game_00/unit_0012DF10.h"
 
 #include "game_01/obj2F8.h"
+#include "mw_runtime.h"
 
 void func_0016FBE0();
 
@@ -15,6 +16,66 @@ void func_0012EA20(Vec *, f32, f32);
 f32 func_0012E920(Vec *a);
 
 void func_0012DD20(Elem_006A6730 *arg0, Vec *arg1);
+
+/* the two quads an Obj_0069C480 copies from its source */
+typedef struct Sub_0069C480 {
+    /* 0x00 */ u128 unk_0;
+    /* 0x10 */ u128 unk_10;
+} Sub_0069C480;
+
+/* The 0x40-byte object whose first word points to the table D_0069C480. */
+typedef struct Obj_0069C480 {
+    /* 0x00 */ void **unk_0;
+    /* 0x04 */ s32 unk_4;
+    u8 pad_8[0x8];
+    /* 0x10 */ Sub_0069C480 unk_10;
+    /* 0x30 */ Sub_0069C480 *unk_30;
+} Obj_0069C480;
+
+typedef struct Elem_0016E790 {
+    /* 0x00 */ f32 unk_0;
+    /* 0x04 */ Sub_0069C480 *unk_4;
+} Elem_0016E790;
+
+typedef struct Elem_0016E790_EC {
+    u8 pad_0[0x20];
+    /* 0x20 */ f32 unk_20;
+    /* 0x24 */ Obj_0069C480 *unk_24;
+    /* 0x28 */ u8 unk_28;
+    u8 pad_29[0x7];
+} Elem_0016E790_EC;
+
+typedef struct Elem_0016E790_F0 {
+    /* 0x00 */ s32 unk_0;
+    /* 0x04 */ s32 unk_4;
+    /* 0x08 */ s32 unk_8;
+    /* 0x0C */ s32 unk_C;
+} Elem_0016E790_F0;
+
+typedef struct Sub_0016E790 {
+    /* 0x00 */ s32 unk_0;
+    /* 0x04 */ Elem_0016E790_EC *unk_4;
+    /* 0x08 */ Elem_0016E790_F0 *unk_8;
+    /* 0x0C */ s32 unk_C;
+} Sub_0016E790;
+
+typedef struct Obj_0016E790 {
+    u8 pad_0[0x50];
+    /* 0x050 */ f32 unk_50;
+    u8 pad_54[0x94];
+    /* 0x0E8 */ s32 unk_E8;
+    /* 0x0EC */ Elem_0016E790_EC *unk_EC;
+    /* 0x0F0 */ Elem_0016E790_F0 *unk_F0;
+    /* 0x0F4 */ s32 unk_F4;
+    /* 0x0F8 */ Sub_0016E790 *unk_F8;
+    /* 0x0FC */ Quad *unk_FC;
+    /* 0x100 */ Quad *unk_100;
+    /* 0x104 */ Quad *unk_104;
+} Obj_0016E790;
+
+extern void *D_0069C300[];
+
+extern void *D_0069C480[];
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016DE30", func_0016DE30);
 
@@ -222,4 +283,41 @@ void func_0016E760(Obj2F8 *arg0) {
 void func_0016E780(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016DE30", func_0016E790);
+/* Sets the unk_E8 entries of each array and creates one object per entry from the pairs at arg1,
+   then copies the count, the two array pointers and unk_F4 to the block at +0xF8. */
+void func_0016E790(Obj_0016E790 *arg0, Elem_0016E790 *arg1) {
+    s32 i;
+    Obj_0069C480 *obj;
+    Sub_0069C480 *src;
+
+    for (i = 0; i != arg0->unk_E8; i++) {
+        /* 0x70000BE0 is a quad in the scratchpad */
+        arg0->unk_FC[i] = *(Quad *)0x70000BE0;
+        arg0->unk_100[i] = *(Quad *)0x70000BE0;
+        arg0->unk_104[i] = *(Quad *)0x70000BE0;
+        arg0->unk_EC[i].unk_20 = arg0->unk_50 * arg1[i].unk_0;
+
+        obj = __nw__FUi(sizeof(Obj_0069C480));
+        if (obj != 0) {
+            src = arg1[i].unk_4;
+            /* two tables in turn, probably a base class's and then the object's own */
+            obj->unk_0 = D_0069C300;
+            obj->unk_0 = D_0069C480;
+            obj->unk_30 = src;
+            obj->unk_4 = 0;
+            obj->unk_10 = *obj->unk_30;
+        }
+        arg0->unk_EC[i].unk_24 = obj;
+        arg0->unk_EC[i].unk_28 = 1;
+
+        arg0->unk_F0[i].unk_0 = 0;
+        arg0->unk_F0[i].unk_4 = 1;
+        arg0->unk_F0[i].unk_8 = 0x3F800000; /* the bits of 1.0f */
+        arg0->unk_F0[i].unk_C = 2;
+    }
+
+    arg0->unk_F8->unk_0 = arg0->unk_E8;
+    arg0->unk_F8->unk_4 = arg0->unk_EC;
+    arg0->unk_F8->unk_8 = arg0->unk_F0;
+    arg0->unk_F8->unk_C = arg0->unk_F4;
+}
