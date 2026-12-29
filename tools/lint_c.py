@@ -87,6 +87,8 @@ the pinned build (K9 C12). Reported as `fpu-asm` (advisory). So is a block of th
 `min.s` and `max.s` (remediation 2026-12-19-remediation-193, stretch-panic run 2026-12-19-064
 F-2): both pinned builds compile a C clamp to compares and branches, and 58 unmatched
 functions of stretch-panic hold the instructions. Either form may carry the `nop` the target has.
+On a 2.x pin so is a block of `sqrt.s`: those builds compile `sqrtf(x)` to a call, whatever the function is named, and the
+builds of the 3.x line write the instruction for the call, so there the block stays an error.
 The third form is the EE kernel macro block (remediation 28, fate-unlimited-codes-jp run
 2026-09-30-022 F-1): `sync` (`.l`/`.p`), `ei`, `di` and nothing else — the SDK's
 ExitHandler() at the end of an interrupt handler, and EI()/DI(). Reported as `kernel-asm`
@@ -266,6 +268,7 @@ COP1_MINMAX = re.compile(r"^(?:min|max)\.s$", re.I)
 # FPU instructions ee-gcc does not write for the C that means the same: `fabsf`, `sqrtf` and `(float)(int)f` compile to other bytes
 # (SSX 3: 75, 63 and 12 functions stop matching when the C takes the place of the helper's asm)
 COP1_ONE = re.compile(r"^(?:abs|sqrt)\.s$", re.I)
+COP1_SQRT = re.compile(r"^sqrt\.s$", re.I)      # no C reaches it under CodeWarrior's 2.x builds (sqrt_is_a_call)
 # EE kernel macro instructions (remediation 28, fate-unlimited-codes-jp run 2026-09-30-022 F-1):
 # the SDK's ExitHandler() (`sync; ei`) at the end of an INTC handler, and EI()/DI(). No C
 # spelling emits them, so a block of nothing else is reported as `kernel-asm` (advisory).
@@ -277,9 +280,9 @@ GNU_ASM = re.compile(r"(?<![\w.])(?:__asm__|__asm|asm)\s*(?:(?:__volatile__|__vo
 ASM_TEXT_ESCAPES = {"n": "\n", "t": "\t", '"': '"', "\\": "\\"}
 
 
-def is_gcc_repo(repo):
-    """Whether the repository's pinned compiler is an ee-gcc build: the workbench's config/toolchain.json, the public
-    repository's config/<SERIAL>/build.json."""
+def pinned_compiler(repo):
+    """The id of the repository's pinned compiler, or "": the workbench's config/toolchain.json, the public repository's
+    config/<SERIAL>/build.json."""
     cfg = Path(repo) / "config"
     for p in [cfg / "toolchain.json", *sorted(cfg.glob("*/build.json"))]:
         try:
@@ -288,8 +291,19 @@ def is_gcc_repo(repo):
             continue
         cid = doc.get("compiler_id") or doc.get("version") if p.name == "toolchain.json" else (doc.get("compiler") or {}).get("id")
         if cid:
-            return str(cid).startswith("ee-gcc")
-    return False
+            return str(cid)
+    return ""
+
+
+def is_gcc_repo(repo):
+    """Whether the repository's pinned compiler is an ee-gcc build."""
+    return pinned_compiler(repo).startswith("ee-gcc")
+
+
+def sqrt_is_a_call(repo):
+    """Whether the pinned compiler is a CodeWarrior build of the 2.x line, which compiles `sqrtf(x)` to a call (measured on
+    2.3.3); 3.0.1 writes `sqrt.s` for it."""
+    return bool(re.match(r"mwcps2-2\.", pinned_compiler(repo)))
 
 
 def gnu_asm_statements(text):
@@ -875,7 +889,8 @@ def comment_field_findings(text, path=""):
     return out
 
 
-def lint_text(text, path="", draft=None, gcc=False):
+def lint_text(text, path="", draft=None, gcc=False, sqrt=False):
+    """`gcc`: the pin is an ee-gcc build; `sqrt`: it compiles `sqrtf` to a call, so a block of `sqrt.s` is the only form."""
     findings = []
     stripped = strip_comments(text)
     lines = stripped.splitlines()
@@ -892,13 +907,15 @@ def lint_text(text, path="", draft=None, gcc=False):
         scalar = scalar_transfers(stmts) | into | vector_stores(stmts, into) | word_copies(stmts)
         foreign = [mn for i, (mn, ops) in enumerate(stmts)
                    if not COP2_MNEMONIC.match(mn) and i not in scalar and not vu0_neutral(mn, ops)]
-        foreign_fpu = [mn for mn, ops in stmts if not (fpu_statement(mn) or vu0_neutral(mn, ops))]
+        foreign_fpu = [mn for mn, ops in stmts if not (fpu_statement(mn) or vu0_neutral(mn, ops) or sqrt and COP1_SQRT.match(mn))]
         if mnemonics and not foreign and any(COP2_MNEMONIC.match(x) for x in mnemonics):
             findings.append({"path": path, "line": lineno, "rule": "vu0-asm", "severity": "advisory",
                              "source": f"{src}  [{', '.join(mnemonics)}]"})
-        elif mnemonics and not foreign_fpu and any(COP1_MINMAX.match(x) or (COP1_CONV_ONLY.match(x) and not gcc) for x in mnemonics):
+        elif mnemonics and not foreign_fpu and any(COP1_MINMAX.match(x) or (COP1_CONV_ONLY.match(x) and not gcc)
+                                                     or (sqrt and COP1_SQRT.match(x)) for x in mnemonics):
             # a float-to-int conversion block: no C spelling reaches the inline
-            # 0x46000024 under the pinned 2.x build (K9 C12, remediation 17); or a min.s/max.s clamp (remediation-193)
+            # 0x46000024 under the pinned 2.x build (K9 C12, remediation 17); or a min.s/max.s clamp (remediation-193);
+            # or sqrt.s on a 2.x pin
             findings.append({"path": path, "line": lineno, "rule": "fpu-asm", "severity": "advisory",
                              "source": f"{src}  [{', '.join(mnemonics)}]"})
         elif lineno in gnu_lines and (fpu_only(stmts) or lineno in apart):
@@ -919,6 +936,8 @@ def lint_text(text, path="", draft=None, gcc=False):
                         " sw/sd/sq of their rows are part of a VU0 block only on the path of a qmtc2/qmfc2 in the same block (K1 §6 item 12)")
             elif gcc and any(COP1_CONV_ONLY.match(x) for x in mnemonics):
                 hint = "; ee-gcc compiles the plain cast inline: write (s32)f or (f32)n"
+            elif not gcc and any(COP1_SQRT.match(x) for x in mnemonics):
+                hint = "; a 3.x build compiles sqrtf(x) inline: write the call"
             findings.append({"path": path, "line": lineno, "rule": "inline-asm", "severity": "error",
                              "source": f"{src}  [not COP2: {', '.join(foreign) or 'empty block'}{hint}]"})
     vu0_fn = {ln: stmts for ln, stmts in asm_function_statements(stripped) if vu0_float_return(stmts)}
@@ -1359,8 +1378,12 @@ CALL_SHAPE_USED = re.compile(r"(?:=|\breturn|[(!,&|+\-*/<>?%^~])\s*$")
 
 
 def call_shape_code(text):
-    """C text with comments, string and character contents and preprocessor lines blanked; the line numbers stay."""
-    blanked = CALL_SHAPE_BLANKS.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
+    """C text with comments, string and character contents and preprocessor lines blanked; the line numbers stay, and so do a
+    literal's quotes, since `f("text")` passes an argument."""
+    def blank(m):
+        s = m.group(0)
+        return s[0] + " " * (len(s) - 2) + s[-1] if s[0] in "\"'" else re.sub(r"[^\n]", " ", s)
+    blanked = CALL_SHAPE_BLANKS.sub(blank, text)
     out, more = [], False
     for ln in blanked.split("\n"):
         hit = more or ln.lstrip().startswith("#")
@@ -1687,8 +1710,8 @@ def call_shape_rows(repo, paths, whole):
     return list(dict.fromkeys(out))
 
 
-def lint_file(p, rel=None, gcc=False):
-    return lint_text(p.read_text(encoding="utf-8", errors="replace"), rel or str(p), draft_beside(p), gcc)
+def lint_file(p, rel=None, gcc=False, sqrt=False):
+    return lint_text(p.read_text(encoding="utf-8", errors="replace"), rel or str(p), draft_beside(p), gcc, sqrt)
 
 
 def main():
@@ -1720,7 +1743,7 @@ def main():
     else:
         paths = (sorted(p for p in (repo / "src").rglob("*") if p.suffix in SOURCE_SUFFIXES and p.is_file())
                  + sorted((repo / "include").rglob("*.h")))
-    findings, gcc = [], is_gcc_repo(repo)
+    findings, gcc, sqrt = [], is_gcc_repo(repo), sqrt_is_a_call(repo)
     own = len(paths)
     paths += headers_of_attempts(repo, [p for p in paths if p.is_file()]) if a.files else []
     for p in paths:
@@ -1728,7 +1751,7 @@ def main():
             print(f"not a file: {p}", file=sys.stderr)
             return 2
         rel = str(p.relative_to(repo)) if p.is_relative_to(repo) else str(p)
-        findings.extend(lint_file(p, rel, gcc))
+        findings.extend(lint_file(p, rel, gcc, sqrt))
     if (repo / "config" / "ps2-mwcc" / "tree.json").is_file():       # an adopted tree (S15)
         import tree_lint
         findings = tree_lint.settle(repo, findings)

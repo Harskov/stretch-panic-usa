@@ -5,6 +5,7 @@
 #include "game_01/unit_0016BDF0.h"
 #include "game_00/unit_0013DE70.h"
 #include "game_00/unit_0013BD60.h"
+#include "game_01/unit_0016FA30.h"
 
 extern "C" {
 
@@ -12,7 +13,7 @@ void func_00179E80(Obj2F8 *arg0);
 
 void func_0016E760(Obj2F8 *arg0);
 
-void func_0017AFC0(...);
+void func_0017AFC0(Obj2F8 *arg0);
 
 typedef struct Obj4E8 {
     u8 pad0[0x4E8];
@@ -80,6 +81,8 @@ void func_0017AC80(Obj2F8 *arg0);
 void func_0017B050(Obj2F8 *arg0);
 
 void func_0017BD40(Obj2F8 *arg0);
+
+extern Vec *D_006AF090;
 
 void func_00179E20(Obj2F8 *o)
 {
@@ -325,7 +328,34 @@ void func_0017ABC0(Obj2F8 *arg0)
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00179E20", func_0017AC80);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00179E20", func_0017AFC0);
+/* Enters state 9. Adds six percent of the scratchpad vector at 0x70000BA0
+   to +0x30 and a random offset of up to pi/6 to +0x40. */
+void func_0017AFC0(Obj2F8 *arg0)
+{
+    register f32 *offset;
+    register Vec *dst;
+    f32 scale;
+
+    arg0->unk_2B0 = 9;
+    arg0->unk_178 = 0;
+    arg0->unk_180 = 0.0f;
+    arg0->unk_2BC = 0;
+    arg0->unk_2B8 = 0;
+    arg0->unk_2B4 = 0;
+    arg0->unk_64 = 0;
+    arg0->unk_68 = 0x40;
+
+    scale = 0.06f;
+    func_0012E9A0(&arg0->unk_30, (void *)0x70000BA0, &arg0->unk_30, scale);
+    offset = func_0016FAB0(0.5235988f);
+    dst = &arg0->unk_40;
+    asm {
+        lqc2 vf1, 0(dst)
+        lqc2 vf2, 0(offset)
+        vadd.xyz vf1, vf1, vf2
+        sqc2 vf1, 0(dst)
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00179E20", func_0017B050);
 
@@ -491,10 +521,11 @@ void func_0017BE20(Obj2F8 *arg0)
     func_00132780(arg0->unk_D0, &arg0->unk_190, arg0->unk_D4, arg0);
 }
 
+/* Clears the word at +0x16C before the object enters state 9. */
 void func_0017BEE0(Obj2F8 *arg0)
 {
     arg0->unk_16C = 0;
-    func_0017AFC0();
+    func_0017AFC0(arg0);
 }
 
 /* Per message number: copies the current list entry's quads into the object, or passes a
@@ -634,7 +665,35 @@ s32 func_0017C3C0(Obj_0017C3C0 *arg0)
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00179E20", func_0017C430);
+/* Tests whether the second vector in D_006AF090 lies inside the sphere
+   centred at +0x120 with radius +0x4F0. */
+s32 func_0017C430(Obj2F8 *arg0)
+{
+    Vec diff;
+    register Vec *out;
+    register Quad *centre;
+    register Vec *point;
+    Vec *base;
+    f32 radius;
+    f32 radiusSq;
+
+    out = &diff;
+    centre = &arg0->unk_120;
+    base = D_006AF090;
+    point = base + 1;
+    asm {
+        lqc2 vf1, 0(point)
+        lqc2 vf2, 0(centre)
+        vsub.xyz vf1, vf1, vf2
+        sqc2 vf1, 0(out)
+    }
+    radius = arg0->unk_4F0;
+    radiusSq = radius * radius;
+    if (func_0012E850(&diff) < radiusSq) {
+        return 1;
+    }
+    return 0;
+}
 
 s32 func_0017C4A0(Obj2F8 *arg0)
 {

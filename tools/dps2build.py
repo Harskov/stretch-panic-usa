@@ -519,6 +519,7 @@ class Original:
         lo, size = self.sections.get(".lit4", (0, 0))
         self.lit4 = (lo, lo + size)
         self.names = {}             # address -> name, of the symbols the target names itself (pooled_literals)
+        self.sized = []             # (address, size, name) of the ones with a size (own_constants)
 
     def read(self, addr, n):
         for v, d, _m in self.segs:
@@ -898,26 +899,157 @@ def pooled_literals(data, original, addr_of=None):
     return bytes(b), []
 
 
+OWN_SECTIONS = (".data", ".rodata")        # where CodeWarrior's builds put a string literal and a local array's initialiser
+
+
+def own_constants(data, original, addr_of=None):
+    """(a CodeWarrior object whose string literals and local initialisers are the original image's, [text of each one that is not]).
+
+    CodeWarrior writes each constant a function brings along (`"%f"`, the values of `f32 up[3] = {0.0f, 1.0f, 0.0f};`) as an item `@<n>` in a
+    section of its own, and the code takes its address with a `%hi`/`%lo` pair. The original's code at that place holds the address the
+    constant got in the game, and the split's data holds the bytes. So each such pair is read in the original too: when the instructions are
+    the same, every pair of an item gives one address, and the image holds the item's bytes there, the pairs take a weak absolute symbol of
+    that address, under the split's name, and the item leaves the object. A pointer inside an item is compared as the address it will
+    have. A jump table (its words point into the function) keeps its place in the object, as does any item that one of these tests fails:
+    the caller then sees the section in the object. An item gets a text when the code is the original's and the bytes are not."""
+    o = Obj(data)
+    held = {}                                                    # section -> the item it holds
+    for i, n in enumerate(o.names):
+        own = [y for y in o.syms if y["sec"] == i and y["type"] != 3]
+        if n in OWN_SECTIONS and o.secs[i][1] == 1 and o.secs[i][5] and len(own) == 1 and own[0]["value"] == 0 and own[0]["bind"] == 0 \
+                and re.fullmatch(r"@\d+", own[0]["name"]):
+            held[i] = own[0]
+    if not held:
+        return o.b, []
+
+    def address(name):
+        m = ADDRESS_NAME.match(name)
+        return (addr_of(name) if addr_of else None) or (int(m.group(1), 16) if m else None)
+
+    uses, at_code, bad = {i: set() for i in held}, [], set()     # section -> the addresses its uses in the original give it
+    for i, s in enumerate(o.secs):
+        rows = o.targets(i) if s[1] == 1 and o.names[i] == ".text" else []
+        if not any(o.syms[r[3]]["sec"] in held for r in rows):
+            continue
+        for k, (at, off, typ, sym, add) in enumerate(rows):
+            y = o.syms[sym]
+            if y["sec"] not in held:
+                continue
+            f = next((f for f in o.syms if f["type"] == 2 and f["sec"] == i and f["value"] <= off < f["value"] + f["size"]), None)
+            start = address(f["name"]) if f else None
+            pair = next((r for r in (rows[k + 1:] if typ == 5 else reversed(rows[:k])) if r[2] == 11 - typ and r[3] == sym), None)
+            words = [original.read(start + p - f["value"], 4) if start is not None else None for p in ((off, pair[1]) if pair else (off,))]
+            if typ not in (5, 6) or pair is None or None in words:
+                bad.add(y["sec"])
+                continue
+            here, there = (struct.unpack("<I", w)[0] for w in words)
+            hi, lo = (here, there) if typ == 5 else (there, here)
+            if (o.word(i, off) ^ here) >> 16 or (o.word(i, pair[1]) ^ there) >> 16:
+                bad.add(y["sec"])
+                continue
+            to = ((hi & 0xFFFF) << 16) + ((lo & 0xFFFF) ^ 0x8000) - 0x8000
+            uses[y["sec"]].add(to - y["value"] - add)
+            at_code.append((y["sec"], at, i, off, typ, to))
+    inner = {i: [(off, typ, sym, add) for _at, off, typ, sym, add in o.targets(i)] for i in held}
+    todo = list(held)
+    while todo:                                                  # an item only another item points to (a string of a list) lies where the image's word says
+        i = todo.pop()
+        if i in bad or len(uses[i]) != 1:
+            continue
+        for off, typ, sym, add in inner[i]:
+            j, word = o.syms[sym]["sec"], original.read(next(iter(uses[i])) + off, 4)
+            if j in held and typ == 2 and word is not None and struct.unpack("<I", word)[0] - add not in uses[j]:
+                uses[j].add(struct.unpack("<I", word)[0] - add)
+                todo.append(j)
+    moved, wrong = {}, []
+    for i in held:
+        mine = bytearray(o.b[o.secs[i][4]:o.secs[i][4] + o.secs[i][5]])
+        for off, typ, sym, add in inner[i]:
+            y = o.syms[sym]
+            to = next(iter(uses[y["sec"]])) if y["sec"] in held and len(uses[y["sec"]]) == 1 else address(y["name"]) if y["sec"] is None else None
+            if typ != 2 or to is None:
+                bad.add(i)
+            else:
+                struct.pack_into("<I", mine, off, (to + add) & 0xFFFFFFFF)
+        if i in bad or len(uses[i]) != 1:
+            continue
+        a = next(iter(uses[i]))
+        image = original.read(a, len(mine)) or b""
+        if image == bytes(mine):
+            moved[i] = a
+        else:
+            k = next((k for k in range(0, len(mine), 4) if image[k:k + 4] != mine[k:k + 4]), 0)
+            wrong.append(f"the constant {held[i]['name']} ({len(mine)} bytes) stands at 0x{a:08X} in the original, which holds {image[k:k + 4].hex(' ')} at "
+                         f"+0x{k:X} where this one has {mine[k:k + 4].hex(' ')}")
+    # a list and the texts it points to leave the object together or not at all
+    links = [(i, o.syms[sym]["sec"]) for i in held for _off, _typ, sym, _add in inner[i] if o.syms[sym]["sec"] in held]
+    while any((i in moved) != (j in moved) for i, j in links):
+        for i, j in links:
+            if (i in moved) != (j in moved):
+                moved.pop(i, None)
+                moved.pop(j, None)
+    if not moved:
+        return o.b, wrong
+    b, taken = bytearray(o.b), {}
+    for k, y in enumerate(o.syms):
+        if y["bind"] != 0 and y["sec"] is None and y["name"]:
+            taken.setdefault(y["name"], k)
+    tab, strs = o.secs[o.symtab], o.secs[o.secs[o.symtab][6]]
+    syms, names = bytearray(o.b[tab[4]:tab[4] + tab[5]]), bytearray(o.b[strs[4]:strs[4] + strs[5]])
+    for sec, at, i, off, typ, to in at_code:
+        if sec not in moved:
+            continue
+        label, base = next(((n, a) for a, size, n in original.sized if a <= to < a + size), (None, to))
+        label = label or original.names.get(to) or f"D_{to:08X}"
+        if label not in taken:
+            taken[label] = len(syms) // 16
+            syms += struct.pack("<IIIBBH", len(names), base, 0, 2 << 4, 0, 0xFFF1)
+            names += label.encode() + b"\0"
+        struct.pack_into("<I", b, at + 4, taken[label] << 8 | typ)
+        struct.pack_into("<H", b, o.secs[i][4] + off, (to - base + 0x8000 >> 16 if typ == 5 else to - base) & 0xFFFF)
+    for i, y in enumerate(o.syms):
+        if y["sec"] in moved:
+            struct.pack_into("<II", syms, 16 * i + 4, 0, 0)     # the emptied section's own symbols
+    for idx, body in ((o.symtab, syms), (tab[6], names)):
+        b += b"\0" * (-len(b) % 16)
+        struct.pack_into("<II", b, o.shoff + 40 * idx + 16, len(b), len(body))
+        b += body
+    for i, s in enumerate(o.secs):
+        if i in moved or s[1] == 9 and s[7] in moved:
+            struct.pack_into("<I", b, o.shoff + 40 * i + 20, 0)
+    return bytes(b), wrong
+
+
 def symbol_addresses(text):
     """{name: address} of a splat symbol_addrs.txt."""
     return {m.group(1): int(m.group(2), 16) for m in re.finditer(r"^\s*([\w.$]+)\s*=\s*(0x[0-9A-Fa-f]+)\s*;", text, re.M)}
 
 
+def symbol_sizes(text):
+    """[(address, size, name)] of the data symbols of a splat symbol_addrs.txt that carry a size: the split writes a place inside one as
+    `name + 0x<offset>`."""
+    return [(int(a, 16), int(size, 0), n) for n, a, rest in re.findall(r"^\s*([\w.$]+)\s*=\s*(0x[0-9A-Fa-f]+)\s*;(.*)$", text, re.M)
+            if "type:func" not in rest for size in re.findall(r"\bsize:(\w+)", rest)[:1]]
+
+
 def name_literals(path, original, symbols=None):
-    """An object file of CodeWarrior with its pooled constants named (pooled_literals), rewritten only when it has some; `original`
-    is an Original or a path, `symbols` {name: address} or a symbol_addrs.txt. [text of each constant that is not the original's]."""
+    """An object file of CodeWarrior with its constants named as the split names them (pooled_literals, own_constants), rewritten only
+    when it has some; `original` is an Original or a path, `symbols` {name: address} or a symbol_addrs.txt. [text of each constant that is
+    not the original's]."""
     data = Path(path).read_bytes()
-    if not any(p.encode() + b"\0" in data for p in POOLS):
+    if not any(p.encode() + b"\0" in data for p in POOLS + OWN_SECTIONS):
         return []
     if not isinstance(original, Original):
         original = Original(original)
     if symbols is not None and not isinstance(symbols, dict):
-        symbols = symbol_addresses(Path(symbols).read_text(encoding="utf-8")) if Path(symbols).is_file() else {}
+        text = Path(symbols).read_text(encoding="utf-8") if Path(symbols).is_file() else ""
+        symbols, original.sized = symbol_addresses(text), symbol_sizes(text)
     original.names = {a: n for n, a in (symbols or {}).items()}
     new, wrong = pooled_literals(data, original, (symbols or {}).get)
+    new, other = own_constants(new, original, (symbols or {}).get)
     if new != data:
         Path(path).write_bytes(new)
-    return wrong
+    return wrong + other
 
 
 def report_object(built, expected, original, symbols=None):

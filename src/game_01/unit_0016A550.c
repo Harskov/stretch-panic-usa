@@ -2,6 +2,7 @@
 #include "game_00/unit_0012C810.h"
 
 #include "game_00/unit_0012DF10.h"
+#include "game_00/unit_0013BD60.h"
 
 typedef struct Obj_0016B1D0 {
     u8 unk_0[0x40];
@@ -37,6 +38,47 @@ typedef struct Obj_0016A550 {
 } Obj_0016A550;
 
 int rand(void);
+
+typedef struct Elem_0016B000 {
+    /* 0x00 */ s32 unk_0;
+    /* 0x04 */ s32 unk_4;
+    /* 0x08 */ s32 unk_8;
+    /* 0x0C */ s32 unk_C;
+    u8 pad_10[8];
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ f32 unk_1C;
+    /* 0x20 */ s32 unk_20;
+} Elem_0016B000;
+
+typedef struct Sub_0016B000 {
+    u8 pad_0[0x60];
+    /* 0x60 */ Elem_0016B000 *unk_60;
+} Sub_0016B000;
+
+typedef struct Obj_0016B000 {
+    u8 pad_0[0x10];
+    /* 0x010 */ Vec unk_10;
+    u8 pad_20[0x10];
+    /* 0x030 */ Vec unk_30;
+    u8 pad_40[0x20];
+    /* 0x060 */ s32 unk_60;
+    u8 pad_64[0x10C];
+    /* 0x170 */ Vec unk_170;
+    u8 pad_180[8];
+    /* 0x188 */ s32 unk_188;
+    /* 0x18C */ s32 unk_18C;
+    u8 pad_190[0x10];
+    /* 0x1A0 */ f32 unk_1A0;
+    /* 0x1A4 */ u8 unk_1A4;
+    u8 pad_1A5[0xF];
+    /* 0x1B4 */ Sub_0016B000 *unk_1B4;
+} Obj_0016B000;
+
+s32 func_0013DF50(s32, s32, s32, s32, s32, s32);
+
+void func_0013E050(s32);
+
+void func_0016B250(Obj_0016B000 *arg0);
 
 /* Converts an integer to a float; the block keeps the constants that follow it from moving
    ahead of the conversion. */
@@ -106,7 +148,49 @@ INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016A550", func_0016A970);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016A550", func_0016ACC0);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016A550", func_0016B000);
+/* Adds the vector at +0x30 to the position at +0x10 until the value at +0x1A0
+   falls below zero. State 0 starts state 1 on the same call. */
+void func_0016B000(Obj_0016B000 *arg0) {
+    Sub_0016B000 *sub;
+    f32 remaining;
+    register Vec *delta;
+    register Vec *position;
+
+    switch (arg0->unk_188) {
+    case 0:
+        func_0013E050(arg0->unk_1B4->unk_60->unk_20);
+        arg0->unk_1B4->unk_60->unk_18 = 1.0f;
+        arg0->unk_1B4->unk_60->unk_1C = 0.125f;
+        sub = arg0->unk_1B4;
+        sub->unk_60->unk_0 = func_0013DF50(sub->unk_60->unk_0, D_006A6D10[1], 0x16,
+                                           sub->unk_60->unk_4, sub->unk_60->unk_C, sub->unk_60->unk_8);
+        arg0->unk_18C = 0;
+        arg0->unk_188++;
+        /* fallthrough */
+    case 1:
+        func_0012E9A0(&arg0->unk_30, &arg0->unk_170, &arg0->unk_30, 1.0f / 2048.0f);
+        func_0016B250(arg0);
+        remaining = arg0->unk_1A0 - 1.0f / 128.0f;
+        arg0->unk_1A0 = remaining;
+        if (remaining < 0.6f) {
+            arg0->unk_1A4 = 1;
+        }
+        if (arg0->unk_1A0 < 0.0f) {
+            arg0->unk_60 |= 0x10000;
+            return;
+        }
+        break;
+    }
+    func_0012E9E0(&arg0->unk_30, &arg0->unk_30, &arg0->unk_30, 0.125f);
+    position = &arg0->unk_10;
+    delta = &arg0->unk_30;
+    asm {
+        lqc2 vf1, 0(position)
+        lqc2 vf2, 0(delta)
+        vadd.xyz vf1, vf1, vf2
+        sqc2 vf1, 0(position)
+    }
+}
 
 /* the angle at +0x1A8 advances by pi/48 (0.06544985) a call; +0x1AC takes half its sine */
 void func_0016B170(Obj_0016B170 *arg0) {

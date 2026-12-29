@@ -8,13 +8,19 @@ extern "C" {
 
 typedef struct Ent {
     /* 0x00 */ unsigned char unk_0;
-    unsigned char unk_01[0x2F];
+    unsigned char pad_01[0xF];
+    /* 0x10 */ Vec unk_10;
+    unsigned char pad_20[4];
+    /* 0x24 */ f32 unk_24;
+    unsigned char pad_28[8];
 } Ent;
 
 typedef struct Obj {
     unsigned char unk_00[0x50];
     int count;
-    unsigned char unk_54[0x14];
+    unsigned char pad_54[4];
+    /* 0x58 */ f32 unk_58;
+    unsigned char pad_5C[0xC];
     /* 0x68 */ Ent *unk_68;
 } Obj;
 
@@ -166,7 +172,27 @@ INCLUDE_ASM("asm/nonmatchings/game_01/unit_00164040", func_001647D0);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00164040", func_00164930);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_00164040", func_00164A80);
+/* Shrinks the vector by five percent and frees the slot below length 0.05.
+   The upper limit uses the PS2 min.s instruction, which a C comparison cannot express. */
+void func_00164A80(Obj *o, Ent *e)
+{
+    register f32 value;
+    register f32 limit;
+    f32 scale;
+
+    e->unk_24 += o->unk_58;
+    value = e->unk_24;
+    limit = 1.0f;
+    asm {
+        min.s value, limit, value
+    }
+    e->unk_24 = value;
+    scale = 0.95f;
+    inline_00156B40_4(&e->unk_10, &e->unk_10, scale);
+    if (func_0012E820(&e->unk_10) < 0.05f) {
+        e->unk_0 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_00164040", func_00164B10);
 

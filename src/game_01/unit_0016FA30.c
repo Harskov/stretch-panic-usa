@@ -1,5 +1,6 @@
 #include "common.h"
 #include "obj_006A6730.h"
+#include "game_00/unit_0012C810.h"
 #include "game_01/unit_0016FA30.h"
 
 extern s32 D_00601A50;
@@ -27,6 +28,27 @@ s32 rand(void);
 f32 cosf(f32);
 
 f32 sinf(f32);
+
+extern Quad D_00601A60;
+
+extern Quad D_00601A70;
+
+f32 atan2f(f32, f32);
+
+/* Returns the square root of x. */
+static inline f32 inline_0016FBE0(register f32 x)
+{
+    asm volatile {
+        sqrt.s x, x
+    }
+    return x;
+}
+
+/* Returns the angle of the point (x, y). */
+static inline f32 inline_0016FBE0_2(f32 y, f32 x)
+{
+    return atan2f(y, x);
+}
 
 /* Converts an integer to a float; the block keeps the constants that follow it from moving
    ahead of the conversion. */
@@ -92,7 +114,27 @@ f32 *func_0016FAB0(f32 arg0)
     return &D_006AF4F0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016FA30", func_0016FBE0);
+/* Extracts three angles from the matrix. The first two angles determine
+   the rotation applied to the second vector before measuring the third. */
+void func_0016FBE0(void *arg0, Vec *arg1)
+{
+    Vec *angles = arg1;
+    Elem_006A6730 *matrix = arg0;
+    Quad a;
+    Quad b;
+
+    a = D_00601A60;
+    b = D_00601A70;
+    func_0012CA30(matrix->unk_0.v0, &a.vec0);
+    func_0012CA30(matrix->unk_0.v0, &b.vec0);
+    angles->y = inline_0016FBE0_2(a.vec0.x, a.vec0.z);
+    angles->x = -inline_0016FBE0_2(a.vec0.y, inline_0016FBE0(a.vec0.x * a.vec0.x + a.vec0.z * a.vec0.z));
+    func_0012D430(matrix);
+    func_0012D9E0(matrix, angles->y);
+    func_0012D900(matrix, angles->x);
+    func_0012C950(matrix->unk_0.v0, &b.vec0);
+    angles->z = -inline_0016FBE0_2(b.vec0.x, b.vec0.y);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_0016FA30", func_0016FCC0);
 

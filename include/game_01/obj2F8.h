@@ -112,7 +112,7 @@ typedef struct Obj2F8 {
     /* 0x4E9 */ u8 unk_4E9;
     unsigned char unk_4EA[0x2];
     /* 0x4EC */ f32 unk_4EC;
-    unsigned char unk_4F0[0x4];
+    /* 0x4F0 */ f32 unk_4F0;
     /* 0x4F4 */ f32 unk_4F4;
     unsigned char unk_4F8[0x4];
     /* 0x4FC */ f32 unk_4FC;

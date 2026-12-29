@@ -71,6 +71,17 @@ typedef struct Obj_001574B0 {
     /* 0x0C */ s32 unk_C;
 } Obj_001574B0;
 
+typedef struct Obj_001571D0 {
+    u8 pad_0[0x10];
+    /* 0x10 */ Vec unk_10;
+    u8 pad_20[0x38];
+    /* 0x58 */ f32 unk_58;
+    u8 pad_5C[4];
+    /* 0x60 */ f32 unk_60;
+    u8 pad_64[4];
+    /* 0x68 */ f32 unk_68;
+} Obj_001571D0;
+
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_001569A0", func_001569A0);
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_001569A0", func_00156A70);
@@ -148,7 +159,49 @@ s32 **func_00157010(s32 **self, s16 flags) {
 
 INCLUDE_ASM("asm/nonmatchings/game_01/unit_001569A0", func_00157070);
 
-INCLUDE_ASM("asm/nonmatchings/game_01/unit_001569A0", func_001571D0);
+/* Draws four corners around the point at +0x10. The angle at +0x58 sets the
+   two axes before the matrix at cursor[1] transforms them. */
+void func_001571D0(Obj_001571D0 *p)
+{
+    Vec axis0;
+    Vec axis1;
+
+    inline_00157920(&axis0, cosf(p->unk_58), sinf(p->unk_58), 0.0f, 0.0f);
+    inline_00157920(&axis1, -axis0.y, axis0.x, 0.0f, 0.0f);
+    func_0012C950(D_006A6730->cursor[1]->unk_0.v0, &axis0);
+    func_0012C950(D_006A6730->cursor[1]->unk_0.v0, &axis1);
+    inline_00156B40_4(&axis0, &axis0, p->unk_60);
+    inline_00156B40_4(&axis1, &axis1, p->unk_60);
+
+    func_001250F0(D_006A6730, 4);
+    inline_00156B40_3(D_006A6730, 0.5f, 0.5f, 0.5f, 0.3f * p->unk_68);
+
+    inline_00156B40(D_006A6730, 1.0f, 0.0f);
+    inline_00156B40_2(D_006A6730,
+                      p->unk_10.x + (-axis0.x - axis1.x),
+                      p->unk_10.y + (-axis0.y - axis1.y),
+                      p->unk_10.z + (-axis0.z - axis1.z));
+
+    inline_00156B40(D_006A6730, 1.0f, 1.0f);
+    inline_00156B40_2(D_006A6730,
+                      p->unk_10.x + (-axis0.x + axis1.x),
+                      p->unk_10.y + (-axis0.y + axis1.y),
+                      p->unk_10.z + (-axis0.z + axis1.z));
+
+    inline_00156B40(D_006A6730, 0.0f, 0.0f);
+    inline_00156B40_2(D_006A6730,
+                      p->unk_10.x + (axis0.x - axis1.x),
+                      p->unk_10.y + (axis0.y - axis1.y),
+                      p->unk_10.z + (axis0.z - axis1.z));
+
+    inline_00156B40(D_006A6730, 0.0f, 1.0f);
+    inline_00156B40_2(D_006A6730,
+                      p->unk_10.x + (axis0.x + axis1.x),
+                      p->unk_10.y + (axis0.y + axis1.y),
+                      p->unk_10.z + (axis0.z + axis1.z));
+
+    func_00125260(D_006A6730);
+}
 
 Obj *func_001574B0(Obj *arg0, Obj_001574B0 *arg1)
 {
