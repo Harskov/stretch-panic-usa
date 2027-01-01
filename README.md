@@ -1,5 +1,15 @@
 # Stretch Panic
 
+> [!IMPORTANT]
+> **This decompilation is retired.** Work on it stopped on 1 January 2027 with 861 of 1,351 game functions matched, and nobody maintains it now.
+>
+> **You are welcome to take it over.** The source here is in the public domain under [CC0 1.0 Universal](LICENSE): you may copy,
+> change, continue and publish it under your own name, without asking and without giving credit. The licence does not cover
+> the game itself, so building needs your own copy of it.
+>
+> To start, fork this repository. [CONTRIBUTING.md](CONTRIBUTING.md) explains how a function is matched, and
+> [ROADMAP.md](ROADMAP.md) shows what is still open. A pull request or an issue here may get no answer.
+
 [![Audit](https://github.com/Harskov/stretch-panic-usa/actions/workflows/audit.yml/badge.svg)](https://github.com/Harskov/stretch-panic-usa/actions/workflows/audit.yml)
 [![Code](https://bytematch.dev/Harskov/stretch-panic-usa.svg?label=Code&measure=matched_code_percent&category=game)](https://bytematch.dev/Harskov/stretch-panic-usa)
 [![Functions](https://bytematch.dev/Harskov/stretch-panic-usa.svg?label=Functions&measure=matched_functions&category=game)](https://bytematch.dev/Harskov/stretch-panic-usa)

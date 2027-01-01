@@ -1,5 +1,8 @@
 # Contributing to Stretch Panic
 
+> **This decompilation is retired**, and nobody reviews pull requests here ([README.md](README.md)). The rules below describe how the
+> source was made, for anyone who continues it in a repository of their own.
+
 Pull requests are welcome on `src/`. The maintainer's tooling imports a merged pull request's source at the next run,
 rebuilds it with the pinned toolchain and records a match only when the rebuilt code matches the original under the
 project's criterion (the compiled code must be byte for byte the original's); a function that does not match stays as the reference line. Everything outside
